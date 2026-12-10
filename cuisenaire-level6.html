@@ -6,6 +6,9 @@
 <meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。目標棒已放好一部分，找出缺少的那一根補上去，讓兩根接起來剛好等於目標長度。訓練「補」的概念。共約 12 題。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
+.nav-bar{margin-bottom:12px}
+.home-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;font-size:.9rem;font-weight:700;transition:border-color .15s}
+.home-btn:hover{border-color:var(--accent);color:var(--accent)}
 :root{--bg:#eaf1f6;--fg:#1d2b36;--card:#fff;--line:#c9d6e0;--accent:#0b7a75;--accent-fg:#fff;--ok:#2b8a3e;--bad:#c92a2a;--soft:#dbe7ef;--u:clamp(18px,5.8vw,34px);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14202a;--fg:#e8f0f6;--card:#1d2d3a;--line:#385064;--accent:#4fd1c5;--accent-fg:#0b2a2a;--ok:#69db7c;--bad:#ff8787;--soft:#26394a}}
@@ -59,6 +62,9 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 </head>
 <body>
 <main>
+<div class="nav-bar">
+  <a href="index.html" class="home-btn">← 回首頁 <span class="zy" style="font-size:.75rem;font-weight:500">ㄏㄨㄟˊ ㄕㄡˇ ㄧㄝˋ</span> <span class="en" style="font-size:.75rem;font-weight:500">Home</span></a>
+</div>
 <h1 class="bilingual"><div class="zh">關卡 6：找出缺少的數棒</div><div class="zy">ㄍㄨㄢ ㄎㄚˇ ㄌㄧㄡˋ：ㄓㄠˇ ㄔㄨ ㄑㄩㄝ ㄕㄠˇ ㄉㄜ˙ ㄕㄨˋ ㄅㄤˋ</div><div class="en">Level 6: Find the Missing Rod</div></h1>
 <p class="sub bilingual"><span class="zh">目標已經放了一部分，找出缺少的那一根補上去，接起來剛好一樣長。</span><br><span class="zy">ㄇㄨˋ ㄅㄧㄠ ㄧˇ ㄐㄧㄥ ㄈㄤˋ ㄌㄜ˙ ㄧ ㄅㄨˋ ㄈㄣˋ，ㄓㄠˇ ㄔㄨ ㄑㄩㄝ ㄕㄠˇ ㄉㄜ˙ ㄋㄚˋ ㄧ ㄍㄣ ㄅㄨˇ ㄕㄤˋ ㄑㄩˋ，ㄐㄧㄝ ㄑㄧˇ ㄌㄞˊ ㄍㄤ ㄏㄠˇ ㄧ ㄧㄤˋ ㄔㄤˊ。</span><br><span class="en">Part of the target is already placed. Find the missing rod to complete the length.</span></p>
 <div class="tabs"><button id="tL" aria-pressed="true">先看看<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄒㄧㄢ ㄎㄢˋ ㄎㄢˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Look first</span></button><button id="tP" aria-pressed="false">開始練習<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Practice</span></button></div>

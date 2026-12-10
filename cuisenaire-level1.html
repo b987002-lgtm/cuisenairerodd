@@ -6,6 +6,9 @@
 <meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。先認識 1 到 10 的數棒顏色、格數與數值,再用拖曳完成 12 題練習,包含配對數字、找顏色、比長短、用白棒排出長度。數棒由一格一格的方塊組成。類似數棒教具或數學小遊戲。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
+.nav-bar{margin-bottom:12px}
+.home-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;font-size:.9rem;font-weight:700;transition:border-color .15s}
+.home-btn:hover{border-color:var(--accent);color:var(--accent)}
 :root{--bg:#eaf1f6;--fg:#1d2b36;--card:#fff;--line:#c9d6e0;--accent:#0b7a75;--accent-fg:#fff;--ok:#2b8a3e;--bad:#c92a2a;--soft:#dbe7ef;--u:clamp(22px,7.4vw,40px);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14202a;--fg:#e8f0f6;--card:#1d2d3a;--line:#385064;--accent:#4fd1c5;--accent-fg:#0b2a2a;--ok:#69db7c;--bad:#ff8787;--soft:#26394a}}
@@ -63,6 +66,10 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 </head>
 <body>
 <main>
+<div class="nav-bar">
+  <a href="index.html" class="home-btn">← 回首頁 <span class="zy" style="font-size:.75rem;font-weight:500">ㄏㄨㄟˊ ㄕㄡˇ ㄧㄝˋ</span> <span class="en" style="font-size:.75rem;font-weight:500">Home</span></a>
+</div>
+<h1 class="bilingual">...
 <h1 class="bilingual"><div class="zh">關卡 1：認識數棒</div><div class="zy">ㄍㄨㄢ ㄎㄚˇ ㄧ：ㄖㄣˋ ㄕˋ ㄕㄨˋ ㄅㄤˋ</div><div class="en">Level 1: Meet the Rods</div></h1>
 <p class="sub bilingual"><span class="zh">每一格是 1，數棒有幾格，數值就是幾。</span><br><span class="zy">ㄇㄟˇ ㄧ ㄍㄜˊ ㄕˋ 1，ㄕㄨˋ ㄅㄤˋ ㄧㄡˇ ㄐㄧˇ ㄍㄜˊ，ㄕㄨˋ ㄓˊ ㄐㄧㄡˋ ㄕˋ ㄐㄧˇ。</span><br><span class="en">Each square is 1. The number of squares is the value of the rod.</span></p>
 <div class="tabs"><button id="tL" aria-pressed="true">先認識<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄒㄧㄢ ㄖㄣˋ ㄕˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Learn first</span></button><button id="tP" aria-pressed="false">開始練習<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Practice</span></button></div>
