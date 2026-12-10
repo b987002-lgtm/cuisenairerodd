@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>古氏數棒・關卡 2 排列數棒</title>
-<meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。把直立的數棒由矮到高、由高到矮排成階梯,也能把數棒插到正確的位置、補上階梯缺少的一根。數棒由一格一格的方塊組成,用拖曳操作,共 11 題。類似數棒教具或數學小遊戲。">
+<meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。把直立的數棒由矮到高排成階梯,也能把數棒插到正確的位置、補上階梯缺少的一根。數棒由一格一格的方塊組成,用拖曳操作,共 11 題。類似數棒教具或數學小遊戲。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 .nav-bar{margin-bottom:12px}
@@ -26,8 +26,8 @@ h2{font-size:1.1rem;margin:0 0 10px}
 .tabs button{min-height:3.2em}
 .tabs button[aria-pressed="true"],.btn.main{background:var(--accent);color:var(--accent-fg)}
 button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.rod{display:inline-flex;flex-direction:column-reverse;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(0,0,0,.6);background:var(--c)}
-.cell{width:var(--u);height:var(--u);border-top:1.5px solid rgba(0,0,0,.38)}
+.rod{display:inline-flex;flex-direction:column-reverse;border-radius:5px;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.6);background:var(--c)}
+.cell{width:var(--u);height:var(--u);border-top:1.5px solid rgba(0,0,0,.38);box-sizing:border-box}
 .cell:last-child{border-top:0}
 .cols{display:flex;align-items:flex-end;gap:5px;overflow-x:auto;padding:6px 2px;width:100%}
 .cols.center{justify-content:center}
@@ -57,7 +57,6 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .bilingual{line-height:1.35}
 .bilingual .zy{font-size:.82rem;opacity:.75;letter-spacing:.02em;margin-top:1px}
 .bilingual .en{font-size:.85rem;opacity:.7;margin-top:2px;font-weight:500}
-
 .line{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:6px}
 </style>
 </head>
@@ -75,7 +74,8 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <script>
 (function(){
 var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
-var SEQ=['S3','S3','S4','I','G','S5','I','G','D4','S6','S10'],KEY='cuisenaire-l2-stars';
+// 全部改為「由矮到高」：S=排階梯, I=插到對的位置, M=補上缺少的一根
+var SEQ=['S3','S3','S4','I','M','S5','I','M','S4','S6','S10'],KEY='cuisenaire-l2-stars';
 var $=function(id){return document.getElementById(id)};
 var Q=[],qi=0,busy=false,score=0,best=0,sel=0,drag=null,hot=null;
 try{best=+localStorage.getItem(KEY)||0}catch(e){}
@@ -85,22 +85,20 @@ function rod(n){var h='<span class="rod" style="--c:'+C[n]+'">';for(var i=0;i<n;
 function sample(k,gap){var a=[],tries=0;while(a.length<k&&tries++<500){var v=rnd(1,10);if(a.every(function(x){return Math.abs(x-v)>=gap}))a.push(v)}return a}
 function sameArr(a,b){return a.join()===b.join()}
 
-/* ---- 先看看 ---- */
 function renderLearn(){
   var h='<h2>點一根數棒看看</h2><div class="cols center stair">';
   for(var n=1;n<=10;n++)h+='<button data-n="'+n+'" aria-pressed="'+(sel===n)+'" aria-label="第 '+n+' 階">'+rod(n)+'</button>';
-  h+='</div><div class="info">'+(sel===0?'一階比一階高,每一根都比左邊那根多 1 格。':sel===1?'最矮的是白棒,只有 1 格。':'這根比左邊那根高 1 格。')+'</div>';
+  h+='</div><div class="info">'+(sel===0?'一階比一階高，從最矮到最高慢慢往上排。':sel===1?'最矮的是白棒，只有 1 格。':'這根比左邊那根高。')+'</div>';
   h+='<div class="line" style="margin-top:14px"><button class="btn main" id="go">我看懂了，開始練習<br><span class="zy" style="font-size:.75rem">ㄨㄛˇ ㄎㄢˋ ㄉㄨㄥˇ ㄌㄜ˙，ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem">I got it — start</span></button></div>';
   $('learn').innerHTML=h;
 }
 
-/* ---- 出題 ---- */
 function makeQ(code){
   var t=code[0],q={t:t,miss:0,placed:0};
-  if(t==='S'||t==='D'){
-    var k=+code.slice(1);q.k=k;q.desc=t==='D';
+  if(t==='S'){
+    var k=+code.slice(1);q.k=k;
     var v=k===10?[1,2,3,4,5,6,7,8,9,10]:sample(k,k<=4?2:1);
-    q.ord=v.slice().sort(function(a,b){return q.desc?b-a:a-b});
+    q.ord=v.slice().sort(function(a,b){return a-b});
     q.tray=shuffle(v.slice());var g=0;while(sameArr(q.tray,q.ord)&&g++<20)shuffle(q.tray);
     q.max=Math.max.apply(0,v);
   }else if(t==='I'){
@@ -123,18 +121,18 @@ function dr(v){return '<div class="dr" data-drag="'+v+'">'+rod(v)+'</div>'}
 function renderQ(){
   if(qi>=Q.length)return renderEnd();
   var q=Q[qi],h=dots(),i;
-  if(q.t==='S'||q.t==='D'){
-    h+='<h2>把數棒由'+(q.desc?'高到矮':'矮到高')+'排排看。</h2><div class="cols center">';
+  if(q.t==='S'){
+    h+='<h2>把數棒由矮到高排排看。</h2><div class="cols center">';
     for(i=0;i<q.k;i++)h+='<div class="slot" data-drop="'+i+'" '+zh(q)+'></div>';
-    h+='</div><p class="arrow">'+(q.desc?'高 → 矮':'矮 → 高')+'</p><div class="cols center">'+q.tray.map(dr).join('')+'</div>';
+    h+='</div><p class="arrow">矮 → 高</p><div class="cols center">'+q.tray.map(dr).join('')+'</div>';
   }else if(q.t==='I'){
-    h+='<h2>這根棒要排在哪裡?拖到對的空位。</h2><div class="cols center"><div class="slot gp" data-drop="0" '+zh(q)+'></div>';
+    h+='<h2>這根棒由矮到高要排在哪裡？拖到對的空位。</h2><div class="cols center"><div class="slot gp" data-drop="0" '+zh(q)+'></div>';
     q.line.forEach(function(v,j){h+='<div class="dr" style="cursor:default;touch-action:auto">'+rod(v)+'</div><div class="slot gp" data-drop="'+(j+1)+'" '+zh(q)+'></div>'});
-    h+='</div><p class="arrow">這根棒:</p><div class="cols center">'+dr(q.v)+'</div>';
+    h+='</div><p class="arrow">這根棒：</p><div class="cols center">'+dr(q.v)+'</div>';
   }else{
-    h+='<h2>階梯少了一根,把它拖到空位。</h2><div class="cols center">';
+    h+='<h2>由矮到高的階梯少了一根，把它拖到空位。</h2><div class="cols center">';
     q.vals.forEach(function(v,j){h+=j===q.mi?'<div class="slot" data-drop="0" '+zh(q)+'></div>':'<div class="dr" style="cursor:default;touch-action:auto">'+rod(v)+'</div>'});
-    h+='</div><p class="arrow">選一根:</p><div class="cols center">'+q.opts.map(dr).join('')+'</div>';
+    h+='</div><p class="arrow">選一根：</p><div class="cols center">'+q.opts.map(dr).join('')+'</div>';
   }
   $('play').innerHTML=h+'<p class="msg" id="msg" aria-live="polite"></p>';
 }
@@ -150,21 +148,20 @@ function fill(z,v,el){z.innerHTML=rod(v);z.classList.add('filled');z.dataset.don
 
 function onDrop(v,z,el){
   if(busy||z.dataset.done)return;var q=Q[qi],j=+z.dataset.drop;v=+v;
-  if(q.t==='S'||q.t==='D'){
+  if(q.t==='S'){
     var e=q.ord[j];
     if(v===e){fill(z,v,el);q.placed++;
-      if(q.placed===q.k)right(q.desc?'排好了!一階比一階矮。':'排好了!一階比一階高。');else say('對了!','ok')}
-    else{var left=q.desc?v>e:v<e;wrong('這根比較'+(v<e?'矮':'高')+',要放在更'+(left?'左':'右')+'邊。',z)}
+      if(q.placed===q.k)right('排好了！由矮到高，一階比一階高。');else say('對了！','ok')}
+    else{wrong('這根比較'+(v<e?'矮':'高')+'，要放在更'+(v<e?'左':'右')+'邊。',z)}
   }else if(q.t==='I'){
-    if(j===q.pos){fill(z,v,el);right('對了!它比左邊的高,比右邊的矮。')}
-    else wrong(j<q.pos?'這根比左邊的還高,往右邊放放看。':'這根比右邊的還矮,往左邊放放看。',z);
+    if(j===q.pos){fill(z,v,el);right('對了！它比左邊的高，比右邊的矮。')}
+    else wrong(j<q.pos?'這根比左邊的還高，往右邊放放看。':'這根比右邊的還矮，往左邊放放看。',z);
   }else{
-    if(v===q.ans){fill(z,v,el);right('對了!階梯補好了。')}
-    else wrong('這根'+(v<q.ans?'太矮':'太高')+'了,再看看左右兩根的高度。',z);
+    if(v===q.ans){fill(z,v,el);right('對了！階梯補好了。')}
+    else wrong('這根'+(v<q.ans?'太矮':'太高')+'了，再看看左右兩根的高度。',z);
   }
 }
 
-/* ---- 拖曳 ---- */
 function zoneAt(x,y){var t=document.elementFromPoint(x,y);return t&&t.closest?t.closest('[data-drop]'):null}
 document.addEventListener('pointerdown',function(e){
   var el=e.target.closest('#play [data-drag]');if(!el||busy||drag)return;
@@ -189,7 +186,6 @@ function endDrag(e,cancel){
 document.addEventListener('pointerup',function(e){endDrag(e,false)});
 document.addEventListener('pointercancel',function(e){endDrag(e,true)});
 
-/* ---- 事件 ---- */
 function show(p){
   $('learn').hidden=p;$('play').hidden=!p;
   $('tL').setAttribute('aria-pressed',!p);$('tP').setAttribute('aria-pressed',p);
@@ -209,3 +205,6 @@ renderLearn();
 </script>
 </body>
 </html>
+```[cite: 6]
+
+現在關卡 2 到關卡 5 的方向與對齊都整理好了，你可以直接存檔測試看看！

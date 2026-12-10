@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>古氏數棒・關卡 3 找好朋友</title>
-<meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。找兩根接起來剛好等於 10（橙棒）的「好朋友」數棒。左邊固定一根，右邊拖曳正確的數棒進來湊十。包含認識配對、拖曳湊十、數字提示等題型，共約 12 題。類似數棒教具或數學小遊戲。">
+<meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。找兩根接起來剛好等於 10（橙棒）的「好朋友」數棒。拖曳候選數棒到參考棒旁並排比對長度，找出湊 10 的好朋友。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 .nav-bar{margin-bottom:12px}
@@ -26,26 +26,30 @@ h2{font-size:1.1rem;margin:0 0 10px}
 .tabs button{min-height:3.2em}
 .tabs button[aria-pressed="true"],.btn.main{background:var(--accent);color:var(--accent-fg)}
 button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.rod{display:inline-flex;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(0,0,0,.6);vertical-align:middle;background:var(--c)}
+.rod{display:inline-flex;border-radius:5px;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.6);vertical-align:middle;background:var(--c)}
 .cell{width:var(--u);height:var(--u);border-right:1.5px solid rgba(0,0,0,.38);display:grid;place-items:center;font-weight:800;font-size:calc(var(--u)*.42);color:var(--t)}
 .cell:last-child{border-right:0}
+.train{display:inline-flex;align-items:center;gap:0;vertical-align:middle}
+.train .rod{border-radius:0;box-shadow:none}
+.train .rod:first-child{border-top-left-radius:5px;border-bottom-left-radius:5px;box-shadow:inset 1.5px 0 0 rgba(0,0,0,.6),inset 0 1.5px 0 rgba(0,0,0,.6),inset 0 -1.5px 0 rgba(0,0,0,.6)}
+.train .rod:last-child{border-top-right-radius:5px;border-bottom-right-radius:5px;box-shadow:inset -1.5px 0 0 rgba(0,0,0,.6),inset 0 1.5px 0 rgba(0,0,0,.6),inset 0 -1.5px 0 rgba(0,0,0,.6)}
+.train .rod:first-child:last-child{border-radius:5px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.6)}
+.train .rod:not(:last-child) .cell:last-child{border-right:1.5px solid rgba(0,0,0,.55)}
 .pair-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:8px 0;padding:8px;border-radius:10px;border:2px solid transparent;cursor:pointer}
 .pair-row[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
 .orange-ref{display:flex;align-items:center;gap:8px;margin:10px 0 4px;flex-wrap:wrap}
-.train{display:inline-flex;align-items:center;gap:0;border-radius:5px;overflow:hidden} /* 兩根緊貼在一起看起來是接起來 */
 .info{margin-top:12px;padding:12px;border-radius:10px;background:var(--soft);font-weight:600;min-height:3.4em}
 .dots{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
 .dots i{width:14px;height:14px;border-radius:50%;background:var(--soft);border:1.5px solid var(--line)}
 .dots i.on{background:var(--accent);border-color:var(--accent)}
 .dots i.cur{outline:2px solid var(--fg);outline-offset:1px}
 .line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
-.zone{min-width:calc(var(--u)*1.8);min-height:calc(var(--u) + 18px);border:3px dashed var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;padding:6px;font-size:1.2rem;font-weight:800;opacity:.95}
-.zone.hot{background:var(--soft);border-style:solid}
-.zone.shake{animation:sh .4s}
-.train .zone{margin:0}
+.compare-stage{padding:12px;border-radius:12px;border:2px dashed var(--line);background:var(--bg);margin:8px 0 12px;transition:border-color .15s,background .15s}
+.compare-stage.hot{border-color:var(--accent);border-style:solid;background:var(--soft)}
+.compare-stage.shake{animation:sh .4s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.stage-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
 .opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.opts.col{flex-direction:column;align-items:flex-start;gap:8px}
 .dr{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:3px;border-radius:8px;border:2px solid transparent}
 .dr:hover{border-color:var(--line)}
 .lifted{opacity:.3}
@@ -58,11 +62,8 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .bilingual{line-height:1.35}
 .bilingual .zy{font-size:.82rem;opacity:.75;letter-spacing:.02em;margin-top:1px}
 .bilingual .en{font-size:.85rem;opacity:.7;margin-top:2px;font-weight:500}
-
 .arrow{text-align:center;font-weight:700;margin:4px 0 10px;opacity:.85}
-.ref-bar{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
 .big-num{font-size:2.4rem;font-weight:800;min-width:1.6em;text-align:center}
-.snap{transition:transform .25s ease}
 </style>
 </head>
 <body>
@@ -81,11 +82,11 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
 var T=['','#1a1a1a','#fff','#1a1a1a','#fff','#1a1a1a','#fff','#fff','#fff','#fff','#1a1a1a'];
 var N=['','白','紅','淺綠','紫','黃','深綠','黑','棕','深藍','橙'];
-var FRIEND=[0,9,8,7,6,5,4,3,2,1,0]; // 1↔9, 2↔8 ... 5↔5
-var SEQ=['A','A','A','A','A','B','A','B','C','A','B','A']; // 12 題
+var FRIEND=[0,9,8,7,6,5,4,3,2,1,0];
+var SEQ=['A','A','A','A','A','B','A','B','C','A','B','A'];
 var KEY='cuisenaire-l3-stars';
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,score=0,best=0,sel=0,drag=null,hot=null;
+var Q=[],qi=0,busy=false,score=0,best=0,sel=-1,drag=null,hot=null;
 try{best=+localStorage.getItem(KEY)||0}catch(e){}
 function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
@@ -99,7 +100,6 @@ function near(n,k){
   shuffle(p);return p.slice(0,k);
 }
 
-/* ---- 先看看 ---- */
 function renderLearn(){
   var h='<h2>點一組好朋友看看</h2>';
   h+='<div class="orange-ref">'+rod(10)+'<span class="hint">橙棒（10 格）是目標長度</span></div>';
@@ -123,23 +123,17 @@ function infoText(i){
   return N[a]+'棒('+a+') 和 '+N[b]+'棒('+b+') 接起來，剛好和橙棒一樣長。它們是好朋友。';
 }
 
-/* ---- 出題 ---- */
 function makeQ(code,prev){
-  var t=code,q={t:t,miss:0};
+  var t=code,q={t:t,miss:0,placed:[]};
   if(t==='A'||t==='B'){
-    // A: 給左棒找右棒；B: 給數字找棒
     var n;
     do{n=rnd(1,9)}while(prev&&n===prev);
     q.n=n;q.ans=FRIEND[n];
-    var opts=[q.ans].concat(near(n,3));
-    q.opts=shuffle(opts);
+    q.opts=shuffle([q.ans].concat(near(n,3)));
   }else if(t==='C'){
-    // C: 兩邊都空，選一對完整好朋友（給提示數字）
     var n=rnd(1,5);
     q.n=n;q.ans=FRIEND[n];
     q.opts=shuffle([n,q.ans].concat(near(n,2)));
-    // 兩次拖曳，先左後右，或任意順序但檢查總和
-    q.placed=[];
   }
   return q;
 }
@@ -150,28 +144,33 @@ function newRound(){
 }
 function dots(){var h='<div class="dots">';for(var i=0;i<Q.length;i++)h+='<i class="'+(i<qi?'on':'')+(i===qi?' cur':'')+'"></i>';return h+'</div>'}
 
+function renderStage(q){
+  var h='<div class="compare-stage" data-stage="1">';
+  h+='<div class="stage-row">'+rod(10)+'<span class="hint">橙棒基準</span></div>';
+  if(q.t==='A'){
+    h+='<div class="stage-row"><span class="train" id="joined">'+rod(q.n)+(q.placed.length?rod(q.placed[0]):'')+'</span></div>';
+  }else if(q.t==='B'){
+    h+='<div class="stage-row"><span class="big-num">'+q.n+'</span><span class="train" id="joined">'+(q.placed.length?rod(q.placed[0]):'')+'</span></div>';
+  }else if(q.t==='C'){
+    h+='<div class="stage-row"><span class="train" id="joined">'+q.placed.map(function(v){return rod(v)}).join('')+'</span></div>';
+  }
+  h+='</div>';
+  return h;
+}
+
 function renderQ(){
   if(qi>=Q.length)return renderEnd();
   var q=Q[qi],h=dots(),n=q.n;
   if(q.t==='A'){
-    h+='<h2>找出 '+N[n]+'棒 的好朋友，拖到空位，接起來剛好和橙棒一樣長。</h2>';
-    h+='<div class="ref-bar">'+rod(10)+'<span class="hint">目標長度</span></div>';
-    h+='<div class="line"><span class="train">'+rod(n)+'<div class="zone" data-drop="1">?</div></span></div>';
-    h+='<p class="arrow">選一根好朋友：</p>';
-    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="dr" data-drag="'+v+'">'+rod(v)+'</div>'}).join('')+'</div>';
+    h+='<h2>找出 '+N[n]+'棒 的好朋友，拖過來比比看，接起來剛好和橙棒一樣長。</h2>';
   }else if(q.t==='B'){
-    h+='<h2>數字 '+n+' 的好朋友是哪一根？拖進來接成和橙棒一樣長。</h2>';
-    h+='<div class="ref-bar">'+rod(10)+'<span class="hint">目標長度</span></div>';
-    h+='<div class="line"><div class="big-num">'+n+'</div><div class="zone" data-drop="1">?</div></div>';
-    h+='<p class="arrow">選一根：</p>';
-    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="dr" data-drag="'+v+'">'+rod(v)+'</div>'}).join('')+'</div>';
+    h+='<h2>數字 '+n+' 的好朋友是哪一根？拖過來接成和橙棒一樣長。</h2>';
   }else if(q.t==='C'){
-    h+='<h2>選一對好朋友，兩根都拖到空位，接起來剛好和橙棒一樣長。</h2>';
-    h+='<div class="ref-bar">'+rod(10)+'<span class="hint">目標長度</span></div>';
-    h+='<div class="line"><span class="train"><div class="zone" data-drop="0">?</div><div class="zone" data-drop="1">?</div></span></div>';
-    h+='<p class="arrow">選兩根：</p>';
-    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="dr" data-drag="'+v+'">'+rod(v)+'</div>'}).join('')+'</div>';
+    h+='<h2>選一對好朋友，拖兩根過來比比看，接起來剛好和橙棒一樣長。</h2>';
   }
+  h+=renderStage(q);
+  h+='<p class="arrow">'+(q.t==='C'?'拖兩根過來比比看：':'拖一根過來比比看：')+'</p>';
+  h+='<div class="opts">'+q.opts.map(function(v){return '<div class="dr" data-drag="'+v+'">'+rod(v)+'</div>'}).join('')+'</div>';
   h+='<p class="msg" id="msg" aria-live="polite"></p>';
   $('play').innerHTML=h;
 }
@@ -187,49 +186,47 @@ function right(txt){
   say(txt,'ok');
   setTimeout(function(){qi++;busy=false;renderQ()},1500);
 }
-function wrong(txt,z){
+function wrong(txt,stage){
   Q[qi].miss=1;say(txt,'bad');
-  if(z){z.classList.remove('shake');void z.offsetWidth;z.classList.add('shake')}
+  if(stage){stage.classList.remove('shake');void stage.offsetWidth;stage.classList.add('shake')}
 }
-function onDrop(v,z,el){
-  if(busy||z.dataset.done)return;
-  var q=Q[qi],val=+v,j=+z.dataset.drop;
+function onDrop(v,stage,el){
+  if(busy)return;
+  var q=Q[qi],val=+v;
   if(q.t==='A'||q.t==='B'){
+    q.placed=[val];
+    var joined=$('joined');
+    if(joined)joined.insertAdjacentHTML('beforeend',rod(val));
     if(val===q.ans){
-      z.innerHTML=rod(val);z.dataset.done=1;el.remove();
+      el.remove();
       right('對了！接起來剛好和橙棒一樣長，它們是好朋友。');
     }else{
-      wrong('這根接起來'+(val+q.n>10?'太長':'太短')+'了，再找找看。',z);
+      busy=true;
+      wrong('這根接起來'+(val+q.n>10?'太長':'太短')+'了，再比比看。',stage);
+      setTimeout(function(){q.placed=[];busy=false;renderQ()},1100);
     }
   }else if(q.t==='C'){
-    // 兩格都可放，最後檢查是否互為好朋友且和為 10
-    if(q.placed.indexOf(val)>-1){wrong('這根已經用過了。',z);return}
-    z.innerHTML=rod(val);z.dataset.done=1;el.remove();
+    if(q.placed.indexOf(val)>-1){wrong('這根已經用過了。',stage);return}
     q.placed.push(val);
+    el.remove();
+    var joined=$('joined');
+    if(joined)joined.insertAdjacentHTML('beforeend',rod(val));
     if(q.placed.length===1){
-      say('再選一根好朋友！','ok');
+      say('再拖一根過來比比看！','ok');
     }else{
       var a=q.placed[0],b=q.placed[1];
       if(a+b===10){
         right('對了！接起來剛好和橙棒一樣長，它們是好朋友。');
       }else{
-        // 重置
         busy=true;
-        wrong('這兩根接起來不是剛好和橙棒一樣長，再試試。',z);
-        setTimeout(function(){
-          q.placed=[];
-          document.querySelectorAll('#play [data-drop]').forEach(function(s){
-            s.innerHTML='?';s.dataset.done='';s.classList.remove('shake');
-          });
-          busy=false;renderQ();
-        },1300);
+        wrong('這兩根接起來不是剛好和橙棒一樣長，再試試。',stage);
+        setTimeout(function(){q.placed=[];busy=false;renderQ()},1300);
       }
     }
   }
 }
 
-/* ---- 拖曳 ---- */
-function zoneAt(x,y){var t=document.elementFromPoint(x,y);return t&&t.closest?t.closest('[data-drop]'):null}
+function stageAt(x,y){var t=document.elementFromPoint(x,y);return t&&t.closest?t.closest('[data-stage]'):null}
 document.addEventListener('pointerdown',function(e){
   var el=e.target.closest('#play [data-drag]');if(!el||busy||drag)return;
   e.preventDefault();var r=el.getBoundingClientRect(),g=el.cloneNode(true);
@@ -241,19 +238,18 @@ document.addEventListener('pointermove',function(e){
   if(!drag)return;
   if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>6)drag.moved=true;
   drag.g.style.left=(e.clientX-drag.dx)+'px';drag.g.style.top=(e.clientY-drag.dy)+'px';
-  var z=zoneAt(e.clientX,e.clientY);if(hot&&hot!==z)hot.classList.remove('hot');if(z&&!z.dataset.done)z.classList.add('hot');hot=z;
+  var s=stageAt(e.clientX,e.clientY);if(hot&&hot!==s)hot.classList.remove('hot');if(s)s.classList.add('hot');hot=s;
 });
 function endDrag(e,cancel){
   if(!drag)return;var d=drag;drag=null;
   d.g.remove();d.el.classList.remove('lifted');if(hot){hot.classList.remove('hot');hot=null}
   if(cancel)return;
-  var z=d.moved?zoneAt(e.clientX,e.clientY):document.querySelector('#play [data-drop]:not([data-done])');
-  if(z)onDrop(d.el.dataset.drag,z,d.el);
+  var s=d.moved?stageAt(e.clientX,e.clientY):document.querySelector('#play [data-stage]');
+  if(s)onDrop(d.el.dataset.drag,s,d.el);
 }
 document.addEventListener('pointerup',function(e){endDrag(e,false)});
 document.addEventListener('pointercancel',function(e){endDrag(e,true)});
 
-/* ---- 事件 ---- */
 function show(p){
   $('learn').hidden=p;$('play').hidden=!p;
   $('tL').setAttribute('aria-pressed',!p);$('tP').setAttribute('aria-pressed',p);
