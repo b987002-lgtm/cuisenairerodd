@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>古氏數棒・ 5 的乘法</title>
+<meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。5 的乘法：用黃色 5 格棒排成 n 組，讓小朋友看到乘法就是連續加法（5+5+5=15），並用可翻轉的卡片展示交換律 5×3=3×5。先看看完整列出 5×1 到 5×10。共約 12 題。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+.nav-bar{margin-bottom:12px}
+.home-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;font-size:.9rem;font-weight:700;transition:border-color .15s}
+.home-btn:hover{border-color:var(--accent);color:var(--accent)}
+:root{--bg:#eaf1f6;--fg:#1d2b36;--card:#fff;--line:#c9d6e0;--accent:#0b7a75;--accent-fg:#fff;--ok:#2b8a3e;--bad:#c92a2a;--soft:#dbe7ef;--u:clamp(12px,4vw,22px);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14202a;--fg:#e8f0f6;--card:#1d2d3a;--line:#385064;--accent:#4fd1c5;--accent-fg:#0b2a2a;--ok:#69db7c;--bad:#ff8787;--soft:#26394a}}
+:root[data-theme="dark"]{--bg:#14202a;--fg:#e8f0f6;--card:#1d2d3a;--line:#385064;--accent:#4fd1c5;--accent-fg:#0b2a2a;--ok:#69db7c;--bad:#ff8787;--soft:#26394a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.5}
+main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:1.4rem;margin:0 0 2px}
+.sub{margin:0 0 12px;opacity:.85}
+section{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button,.btn{padding:10px 16px;border-radius:12px;border:2px solid var(--accent);background:transparent;color:var(--fg);font:700 1rem inherit;font-family:inherit;cursor:pointer;line-height:1.25;text-align:center}
+.tabs button{min-height:3.2em}
+.tabs button[aria-pressed="true"],.btn.main{background:var(--accent);color:var(--accent-fg)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* 數棒 */
+.smallrod{
+  display:inline-block;
+  width:var(--u);
+  height:calc(var(--u) * var(--h,1));
+  background:
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--u) - 1.2px), rgba(0,0,0,.3) calc(var(--u) - 1.2px), rgba(0,0,0,.3) var(--u)),
+    var(--c);
+  box-shadow:0 0 0 1.5px rgba(0,0,0,.55);
+  border-radius:4px;
+  flex-shrink:0;
+}
+.train{display:inline-flex;align-items:flex-end;gap:4px;flex-wrap:wrap}
+/* 先看看列 */
+.pair-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;padding:10px 12px;border-radius:10px;border:2px solid transparent;cursor:pointer;font-size:1rem;font-weight:700}
+.pair-row[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+.pair-row .expr{font-size:.95rem;font-weight:600;line-height:1.4}
+.pair-row .expr b{color:var(--accent)}
+/* 交換律翻轉卡片 */
+.law-card{background:var(--soft);border:2px solid var(--accent);border-radius:12px;padding:12px;margin:14px 0 4px}
+.law-card h3{margin:0 0 6px;font-size:1rem;color:var(--accent)}
+.flip-scene{perspective:900px;display:flex;justify-content:center;margin:8px 0}
+.flip-card{width:240px;height:180px;position:relative;transform-style:preserve-3d;transition:transform .7s}
+.flip-card.flipped{transform:rotateY(180deg)}
+.flip-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--card);border-radius:12px;border:2px solid var(--line)}
+.flip-back{transform:rotateY(180deg)}
+.law-groups{display:flex;align-items:flex-end;gap:4px}
+.law-cap{font-size:1.1rem;font-weight:800}
+.law-hint{font-size:.82rem;opacity:.8;font-weight:600}
+.flip-btn{padding:8px 18px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-fg);font:700 .95rem inherit;cursor:pointer}
+.flip-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+/* 題目 */
+.info{margin-top:12px;padding:12px;border-radius:10px;background:var(--soft);font-weight:600;min-height:3.2em;line-height:1.7}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--soft);border:1.5px solid var(--line)}
+.dots i.on{background:var(--accent);border-color:var(--accent)}
+.dots i.cur{outline:2px solid var(--fg);outline-offset:1px}
+.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 12px}
+.zone{min-width:2em;min-height:2.4em;border:3px dashed var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;padding:6px 10px;font-size:1.2rem;font-weight:800;opacity:.95}
+.zone.hot{background:var(--soft);border-style:solid}
+.zone.shake{animation:sh .4s}
+.zone.num{min-width:3.4em;font-size:1.6rem}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{min-width:70px;padding:0 12px;height:52px;border-radius:12px;background:var(--soft);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:800;cursor:grab;touch-action:none;user-select:none;white-space:nowrap}
+.lifted{opacity:.3}
+.ghost{position:fixed;z-index:99;pointer-events:none;margin:0;transform:scale(1.05);filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.msg{min-height:3em;margin:8px 0 0;font-weight:700;line-height:1.6}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.res{text-align:center;padding:10px}
+.stars{font-size:2.6rem;letter-spacing:6px}
+.hint{font-size:.9rem;opacity:.85;line-height:1.6}
+.arrow{text-align:center;font-weight:700;margin:4px 0 10px;opacity:.85}
+.eq{font-size:1.4rem;font-weight:800;letter-spacing:.04em}
+.story{background:var(--soft);padding:10px 12px;border-radius:10px;margin:8px 0;font-weight:600}
+.bilingual{line-height:1.35}
+.bilingual .zy{font-size:.82rem;opacity:.75;letter-spacing:.02em;margin-top:1px}
+.bilingual .en{font-size:.85rem;opacity:.7;margin-top:2px;font-weight:500}
+</style>
+</head>
+<body>
+<main>
+<div class="nav-bar">
+  <a href="index.html" class="home-btn">← 回首頁 <span class="zy" style="font-size:.75rem;font-weight:500">ㄏㄨㄟˊ ㄕㄡˇ ㄧㄝˋ</span> <span class="en" style="font-size:.75rem;font-weight:500">Home</span></a>
+</div>
+<h1 class="bilingual"><div class="zh">5 的乘法</div><div class="zy">ㄔㄥˊ ㄈㄚˇ ㄦˋ：5 ㄉㄜ˙ ㄔㄥˊ ㄈㄚˇ</div><div class="en">Multiplication 2: Times 5</div></h1>
+<p class="sub bilingual"><span class="zh">乘法就是連續加法：5 × 3 就是 3 個 5 連加（5 + 5 + 5 = 15）。而且 5 × 3 和 3 × 5 一樣多，這是交換律。</span><br><span class="zy">ㄔㄥˊ ㄈㄚˇ ㄐㄧㄡˋ ㄕˋ ㄌㄧㄢˊ ㄒㄩˋ ㄐㄧㄚ ㄈㄚˇ：5 × 3 ㄐㄧㄡˋ ㄕˋ 3 ㄍㄜ˙ 5 ㄌㄧㄢˊ ㄐㄧㄚ（5 + 5 + 5 = 15）。ㄦˊ ㄑㄧㄝˇ 5 × 3 ㄏㄢˋ 3 × 5 ㄧ ㄧㄤˋ ㄉㄨㄛ，ㄓㄜˋ ㄕˋ ㄐㄧㄠ ㄏㄨㄢˋ ㄌㄩˋ。</span><br><span class="en">Multiplication is repeated addition: 5 × 3 means 5 + 5 + 5 = 15. And 5 × 3 = 3 × 5 — that's the commutative property.</span></p>
+<div class="tabs"><button id="tL" aria-pressed="true">先看看<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄒㄧㄢ ㄎㄢˋ ㄎㄢˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Look first</span></button><button id="tP" aria-pressed="false">開始練習<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Practice</span></button></div>
+<section id="learn"></section>
+<section id="play" hidden></section>
+</main>
+<script>
+(function(){
+var YELLOW='#fdd835', GREEN='#7ed957';
+var SEQ=['A','A','B','A','C','A','B','D','A','C','B','C'];
+var KEY='cuisenaire-mul2-stars';
+var $=function(id){return document.getElementById(id)};
+var Q=[],qi=0,busy=false,score=0,best=0,sel=-1,drag=null,hot=null;
+try{best=+localStorage.getItem(KEY)||0}catch(e){}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
+
+/* ---- 數棒顯示 ---- */
+function rod(h,color){
+  return '<span class="smallrod" style="--c:'+color+';--h:'+h+'" aria-label="'+h+' 格棒"></span>';
+}
+function groups(n,size,color){
+  var h='<span class="train">';
+  for(var i=0;i<n;i++)h+=rod(size,color);
+  return h+'</span>';
+}
+
+/* ---- 先看看：完整 5×1 ~ 5×10 ---- */
+var DEMOS=[1,2,3,4,5,6,7,8,9,10];
+function renderLearn(){
+  var h='<h2>5 的乘法表（5×1 到 5×10）</h2>';
+  h+='<p class="hint" style="margin:0 0 10px">黃色棒是 5。排幾組，就是 5 加了幾次。點一組看看連續加法。</p>';
+  h+='<div id="pairs">';
+  DEMOS.forEach(function(n,i){
+    h+='<div class="pair-row" data-pair="'+i+'" aria-pressed="'+(sel===i)+'">';
+    h+=groups(n,5,YELLOW);
+    h+='<span class="expr">5 × '+n+' = <b>'+(5*n)+'</b></span>';
+    h+='</div>';
+  });
+  h+='</div>';
+  h+='<div class="info">'+(sel<0?'點上面任一組，看看乘法怎麼變成連續加法。':infoText(sel))+'</div>';
+
+  // 交換律：可翻轉卡片
+  var front='', back='';
+  for(var i=0;i<3;i++) front+=rod(5,YELLOW);   // 5×3：3 根黃棒
+  for(var i=0;i<5;i++) back+=rod(3,GREEN);     // 3×5：5 根綠棒
+  h+='<div class="law-card">';
+  h+='<h3>交換律：5 × 3 = 3 × 5</h3>';
+  h+='<p class="hint" style="margin:0 0 8px;text-align:center">按下面的按鈕，把積木轉個方向看看。</p>';
+  h+='<div class="flip-scene">';
+  h+='<div class="flip-card" id="flipCard">';
+  h+='<div class="flip-face flip-front">';
+  h+='<div class="law-groups">'+front+'</div>';
+  h+='<div class="law-cap">5 × 3 = 15</div>';
+  h+='<div class="law-hint">3 個 5（直著看）</div>';
+  h+='</div>';
+  h+='<div class="flip-face flip-back">';
+  h+='<div class="law-groups">'+back+'</div>';
+  h+='<div class="law-cap">3 × 5 = 15</div>';
+  h+='<div class="law-hint">5 個 3（轉方向看）</div>';
+  h+='</div>';
+  h+='</div>';
+  h+='</div>';
+  h+='<div style="text-align:center;margin:8px 0"><button class="flip-btn" id="flipBtn">轉個方向看 ↻</button></div>';
+  h+='<p style="text-align:center;font-size:.88rem;margin:6px 0 0">同一個矩形，直著數是 3 個 5，轉個方向看是 5 個 3，結果都是 15。</p>';
+  h+='</div>';
+
+  h+='<div class="line" style="margin-top:14px"><button class="btn main" id="go">我看懂了，開始練習<br><span class="zy" style="font-size:.75rem">ㄨㄛˇ ㄎㄢˋ ㄉㄨㄥˇ ㄌㄜ˙，ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem">I got it — start</span></button></div>';
+  $('learn').innerHTML=h;
+}
+function infoText(i){
+  var n=DEMOS[i];
+  var add=[];
+  for(var k=0;k<n;k++)add.push('5');
+  var chain=add.join(' + ');
+  var extra=(n===1)?'5 × 1 就是 1 個 5，也就是 5 本身。':'';
+  return '5 × '+n+' 就是 '+n+' 個 5 連加：'+chain+' = '+(5*n)+'。'+extra+
+    (n>1?'<br>換過來寫 '+n+' × 5 也一樣是 '+(5*n)+'（交換律）。':'');
+}
+
+/* ---- 出題 ---- */
+function buildNumOptions(ans,n){
+  var opts=[ans],pool=[];
+  // 干擾項：相鄰 5 的倍數、非 5 倍數（±1、±2、±3）
+  var cands=[ans-5,ans+5,ans-1,ans+1,ans-2,ans+2,ans+3,ans-3,n+5,n];
+  cands.forEach(function(v){
+    if(v>0&&v!==ans&&opts.indexOf(v)<0&&pool.indexOf(v)<0)pool.push(v);
+  });
+  shuffle(pool);
+  while(opts.length<4&&pool.length)opts.push(pool.shift());
+  return shuffle(opts);
+}
+function buildC(n){
+  var correct='5×'+n;
+  var alt=(n===5)?null:(n+'×5');
+  var opts=[correct];
+  if(alt)opts.push(alt);
+  var cands=['5+'+n,'5×'+(n+1),(n+1)+'×5','5×'+(n>2?n-1:n+1)];
+  shuffle(cands);
+  for(var i=0;i<cands.length&&opts.length<4;i++){
+    if(opts.indexOf(cands[i])<0)opts.push(cands[i]);
+  }
+  return {opts:shuffle(opts),correct:correct,alt:alt};
+}
+function makeQ(code,prev){
+  var q={t:code,miss:0},n,guard=0;
+  do{ n=rnd(2,9); }while(n===prev&&++guard<30);
+  q.n=n; q.ans=5*n;
+  if(code==='C'){
+    var c=buildC(n);
+    q.opts=c.opts; q.correct=c.correct; q.alt=c.alt;
+  }else{
+    q.opts=buildNumOptions(q.ans,n);
+    if(code==='D'){
+      var stories=[
+        '每盒有 5 顆糖，'+n+' 盒一共幾顆？',
+        '一隻手有 5 根手指，'+n+' 隻手一共幾根？',
+        '每排站 5 個人，'+n+' 排一共幾人？'
+      ];
+      q.story=stories[rnd(0,2)];
+    }
+  }
+  return q;
+}
+function newRound(){
+  Q=[];var p=0;
+  SEQ.forEach(function(code){var q=makeQ(code,p);p=q.n;Q.push(q)});
+  qi=0;score=0;busy=false;renderQ();
+}
+function dots(){var h='<div class="dots">';for(var i=0;i<Q.length;i++)h+='<i class="'+(i<qi?'on':'')+(i===qi?' cur':'')+'"></i>';return h+'</div>'}
+
+function renderQ(){
+  if(qi>=Q.length)return renderEnd();
+  var q=Q[qi],h=dots();
+  if(q.t==='A'||q.t==='D'){
+    if(q.t==='D'){
+      h+='<h2>聽故事，算算看一共有多少。</h2>';
+      h+='<div class="story">'+q.story+'</div>';
+    }else{
+      h+='<h2>這裡有幾組 5？合起來是多少？</h2>';
+    }
+    h+='<div class="line" style="align-items:flex-end;gap:14px">'+groups(q.n,5,YELLOW)+'</div>';
+    h+='<div class="line"><span class="eq">5 × '+q.n+' = </span><div class="zone num" data-drop="1">?</div></div>';
+    h+='<p class="arrow">選答案：</p>';
+    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
+  }else if(q.t==='B'){
+    h+='<h2>算出答案，拖進框裡。</h2>';
+    h+='<div class="line"><span class="eq">5 × '+q.n+' = </span><div class="zone num" data-drop="1">?</div></div>';
+    h+='<p class="arrow">選答案：</p>';
+    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
+  }else{
+    h+='<h2>哪一個算式表示這張圖？</h2>';
+    h+='<div class="line" style="align-items:flex-end;gap:14px">'+groups(q.n,5,YELLOW)+'</div>';
+    h+='<div class="line"><div class="zone" data-drop="1" style="min-width:4em">?</div></div>';
+    h+='<p class="arrow">選算式：</p>';
+    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'" style="width:auto;padding:0 12px;font-size:1.1rem">'+v+'</div>'}).join('')+'</div>';
+  }
+  h+='<p class="msg" id="msg" aria-live="polite"></p>';
+  $('play').innerHTML=h;
+}
+function renderEnd(){
+  var st=score>=11?3:score>=9?2:1,s='';
+  for(var i=0;i<3;i++)s+=i<st?'★':'☆';
+  if(st>best){best=st;try{localStorage.setItem(KEY,best)}catch(e){}}
+  $('play').innerHTML='<div class="res"><h2>完成乘法 2！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄔㄥˊ ㄈㄚˇ ㄦˋ</span><br><span class="en" style="font-size:.8rem">Multiplication 2 complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>第一次就答對 '+score+' / '+Q.length+' 題。</p><p class="hint">目前最佳:'+best+' 顆星</p><div class="line" style="justify-content:center"><button class="btn main" id="again">再玩一次<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄗㄞˋ ㄨㄢˊ ㄧ ㄘˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Play again</span></button><button class="btn" id="back">回去看乘法<br><span class="zy" style="font-size:.75rem">ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄔㄥˊ ㄈㄚˇ</span><br><span class="en" style="font-size:.72rem">Back</span></button></div></div>';
+}
+function say(t,k){var m=$('msg');if(m){m.textContent=t;m.className='msg'+(k?' '+k:'')}}
+function right(txt){
+  busy=true;if(!Q[qi].miss)score++;
+  say(txt,'ok');
+  setTimeout(function(){qi++;busy=false;renderQ()},1600);
+}
+function wrong(txt,z){
+  Q[qi].miss=1;say(txt,'bad');
+  if(z){z.classList.remove('shake');void z.offsetWidth;z.classList.add('shake')}
+}
+function addChain(n){
+  var a=[];
+  for(var k=0;k<n;k++)a.push('5');
+  return a.join(' + ');
+}
+function feedback(q){
+  if(q.t==='C'){
+    return '對了！5×'+q.n+' 就是 '+q.n+' 個 5。寫成 '+q.n+'×5 也一樣多（交換律）。';
+  }
+  return '對了！5×'+q.n+' = '+addChain(q.n)+' = '+q.ans+'。';
+}
+function wrongText(q){
+  if(q.t==='C')return '數數看有幾組 5，再選算式。';
+  return '再數數看：5 連續加 '+q.n+' 次，一共是多少？';
+}
+function onDrop(v,z,el){
+  if(busy||z.dataset.done)return;
+  var q=Q[qi],ok;
+  if(q.t==='C'){
+    ok=(v===q.correct)||(q.alt&&v===q.alt);
+  }else{
+    ok=(+v===q.ans);
+  }
+  if(ok){
+    z.innerHTML=v;
+    z.dataset.done=1;el.remove();
+    right(feedback(q));
+  }else{
+    wrong(wrongText(q),z);
+  }
+}
+
+/* ---- 拖曳 ---- */
+function zoneAt(x,y){var t=document.elementFromPoint(x,y);return t&&t.closest?t.closest('[data-drop]'):null}
+document.addEventListener('pointerdown',function(e){
+  var el=e.target.closest('#play [data-drag]');if(!el||busy||drag)return;
+  e.preventDefault();var r=el.getBoundingClientRect(),g=el.cloneNode(true);
+  g.classList.add('ghost');g.style.left=r.left+'px';g.style.top=r.top+'px';g.style.width=r.width+'px';
+  document.body.appendChild(g);el.classList.add('lifted');
+  drag={el:el,g:g,dx:e.clientX-r.left,dy:e.clientY-r.top,x:e.clientX,y:e.clientY,moved:false};
+});
+document.addEventListener('pointermove',function(e){
+  if(!drag)return;
+  if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>6)drag.moved=true;
+  drag.g.style.left=(e.clientX-drag.dx)+'px';drag.g.style.top=(e.clientY-drag.dy)+'px';
+  var z=zoneAt(e.clientX,e.clientY);if(hot&&hot!==z)hot.classList.remove('hot');if(z&&!z.dataset.done)z.classList.add('hot');hot=z;
+});
+function endDrag(e,cancel){
+  if(!drag)return;var d=drag;drag=null;
+  d.g.remove();d.el.classList.remove('lifted');if(hot){hot.classList.remove('hot');hot=null}
+  if(cancel)return;
+  var z=d.moved?zoneAt(e.clientX,e.clientY):document.querySelector('#play [data-drop]:not([data-done])');
+  if(z)onDrop(d.el.dataset.drag,z,d.el);
+}
+document.addEventListener('pointerup',function(e){endDrag(e,false)});
+document.addEventListener('pointercancel',function(e){endDrag(e,true)});
+
+/* ---- 事件 ---- */
+function show(p){
+  $('learn').hidden=p;$('play').hidden=!p;
+  $('tL').setAttribute('aria-pressed',!p);$('tP').setAttribute('aria-pressed',p);
+  if(p&&!Q.length)newRound();
+}
+$('tL').onclick=function(){show(false)};$('tP').onclick=function(){show(true)};
+$('learn').addEventListener('click',function(e){
+  if(e.target.closest('#go')){show(true);return}
+  if(e.target.closest('#flipBtn')){
+    var card=$('flipCard');
+    if(card){
+      card.classList.toggle('flipped');
+      e.target.closest('#flipBtn').textContent=card.classList.contains('flipped')?'轉回來 ↺':'轉個方向看 ↻';
+    }
+    return;
+  }
+  var row=e.target.closest('.pair-row');if(!row)return;
+  sel=+row.dataset.pair;renderLearn();
+});
+$('play').addEventListener('click',function(e){
+  if(e.target.id==='again')newRound();
+  if(e.target.id==='back')show(false);
+});
+renderLearn();
+})();
+</script>
+</body>
+</html>

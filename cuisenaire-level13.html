@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>古氏數棒・關卡 13 10 的減法</title>
+<meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。先複習加法好朋友 1+9、2+8、3+7、4+6、5+5，再練習 10 的減法：10-9、10-8…10-1。用橘色十棒挖空拿走的部分，讓小朋友看到 10 減掉幾根還剩幾根。共約 12 題。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+.nav-bar{margin-bottom:12px}
+.home-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;font-size:.9rem;font-weight:700;transition:border-color .15s}
+.home-btn:hover{border-color:var(--accent);color:var(--accent)}
+:root{--bg:#eaf1f6;--fg:#1d2b36;--card:#fff;--line:#c9d6e0;--accent:#0b7a75;--accent-fg:#fff;--ok:#2b8a3e;--bad:#c92a2a;--soft:#dbe7ef;--u:clamp(11px,3.6vw,20px);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14202a;--fg:#e8f0f6;--card:#1d2d3a;--line:#385064;--accent:#4fd1c5;--accent-fg:#0b2a2a;--ok:#69db7c;--bad:#ff8787;--soft:#26394a}}
+:root[data-theme="dark"]{--bg:#14202a;--fg:#e8f0f6;--card:#1d2d3a;--line:#385064;--accent:#4fd1c5;--accent-fg:#0b2a2a;--ok:#69db7c;--bad:#ff8787;--soft:#26394a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.5}
+main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:1.45rem;margin:0 0 2px}
+.sub{margin:0 0 12px;opacity:.8}
+section{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+h2{font-size:1.1rem;margin:0 0 10px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button,.btn{padding:10px 16px;border-radius:12px;border:2px solid var(--accent);background:transparent;color:var(--fg);font:700 1rem inherit;font-family:inherit;cursor:pointer;line-height:1.25;text-align:center}
+.tabs button{min-height:3.2em}
+.tabs button[aria-pressed="true"],.btn.main{background:var(--accent);color:var(--accent-fg)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.rod{display:inline-flex;flex-direction:column-reverse;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(0,0,0,.55);vertical-align:bottom;background:var(--c);flex-shrink:0}
+.cell{width:var(--u);height:var(--u);border-top:1.2px solid rgba(0,0,0,.3)}
+.cell:last-child{border-top:0}
+/* 10 棒挖空：被拿走的部分用背景色挖空 + 虛線 */
+.cell.gone{background:var(--bg);border-top:1.2px dashed var(--line)}
+/* 未知的虛線框（幾個格子） */
+.ghost-box{background:transparent;box-shadow:0 0 0 1.5px var(--accent)}
+.ghost-box .cell{background:transparent;border-top:1px dashed var(--line)}
+.vstack{display:inline-flex;flex-direction:column-reverse;gap:2px;flex-shrink:0}
+.train{display:inline-flex;align-items:flex-end;flex-wrap:nowrap;gap:3px;max-width:100%;overflow-x:auto;padding-bottom:2px}
+.numval{display:inline-flex;align-items:flex-end;gap:6px;flex-shrink:0}
+.op{font-size:1.4rem;font-weight:800;margin:0 4px;align-self:center;flex-shrink:0}
+.calc-row{display:flex;align-items:flex-end;gap:6px;overflow-x:auto;padding:6px 2px 10px;margin:4px 0 10px}
+.pair-row{display:flex;align-items:flex-end;gap:8px;flex-wrap:nowrap;overflow-x:auto;margin:8px 0;padding:8px;border-radius:10px;border:2px solid transparent;cursor:pointer}
+.pair-row[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+.val{align-self:center}
+.info{margin-top:12px;padding:12px;border-radius:10px;background:var(--soft);font-weight:600;min-height:3.2em;line-height:1.6}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--soft);border:1.5px solid var(--line)}
+.dots i.on{background:var(--accent);border-color:var(--accent)}
+.dots i.cur{outline:2px solid var(--fg);outline-offset:1px}
+.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.zone{min-width:calc(var(--u)*2);min-height:calc(var(--u) + 20px);border:3px dashed var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;padding:6px;font-size:1.2rem;font-weight:800;opacity:.95;flex-wrap:nowrap;gap:3px;overflow-x:auto}
+.zone.hot{background:var(--soft);border-style:solid}
+.zone.shake{animation:sh .4s}
+.zone.num{min-width:3.4em;font-size:1.7rem}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{min-width:64px;padding:0 10px;height:52px;border-radius:12px;background:var(--soft);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;cursor:grab;touch-action:none;user-select:none;white-space:nowrap}
+.lifted{opacity:.3}
+.ghost{position:fixed;z-index:99;pointer-events:none;margin:0;transform:scale(1.05);filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.msg{min-height:3em;margin:8px 0 0;font-weight:700;line-height:1.5}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.res{text-align:center;padding:10px}
+.stars{font-size:2.6rem;letter-spacing:6px}
+.hint{font-size:.9rem;opacity:.8}
+.arrow{text-align:center;font-weight:700;margin:4px 0 10px;opacity:.85}
+.eq{font-size:1.5rem;font-weight:800;letter-spacing:.04em}
+.story{background:var(--soft);padding:10px 12px;border-radius:10px;margin:8px 0;font-weight:600}
+.bilingual{line-height:1.35}
+.bilingual .zy{font-size:.82rem;opacity:.75;letter-spacing:.02em;margin-top:1px}
+.bilingual .en{font-size:.85rem;opacity:.7;margin-top:2px;font-weight:500}
+</style>
+</head>
+<body>
+<main>
+<div class="nav-bar">
+  <a href="index.html" class="home-btn">← 回首頁 <span class="zy" style="font-size:.75rem;font-weight:500">ㄏㄨㄟˊ ㄕㄡˇ ㄧㄝˋ</span> <span class="en" style="font-size:.75rem;font-weight:500">Home</span></a>
+</div>
+<h1 class="bilingual"><div class="zh">關卡 13：10 的減法</div><div class="zy">ㄍㄨㄢ ㄎㄚˇ ㄕˊ ㄙㄢ：10 ㄉㄜ˙ ㄐㄧㄢˇ ㄈㄚˇ</div><div class="en">Level 13: Subtracting from 10</div></h1>
+<p class="sub bilingual"><span class="zh">1 和 9、2 和 8、3 和 7、4 和 6、5 和 5 是加法好朋友。知道好朋友，就會算 10 的減法。</span><br><span class="zy">1 ㄏㄢˋ 9、2 ㄏㄢˋ 8、3 ㄏㄢˋ 7、4 ㄏㄢˋ 6、5 ㄏㄢˋ 5 ㄕˋ ㄐㄧㄚ ㄈㄚˇ ㄏㄠˇ ㄆㄥˊ ㄧㄡˇ。ㄓ ㄉㄠˋ ㄏㄠˇ ㄆㄥˊ ㄧㄡˇ，ㄐㄧㄡˋ ㄏㄨㄟˋ ㄙㄨㄢˋ 10 ㄉㄜ˙ ㄐㄧㄢˇ ㄈㄚˇ。</span><br><span class="en">1 &amp; 9, 2 &amp; 8, 3 &amp; 7, 4 &amp; 6, 5 &amp; 5 are best friends that make 10. Knowing them lets you subtract from 10.</span></p>
+<div class="tabs"><button id="tL" aria-pressed="true">先看看<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄒㄧㄢ ㄎㄢˋ ㄎㄢˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Look first</span></button><button id="tP" aria-pressed="false">開始練習<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Practice</span></button></div>
+<section id="learn"></section>
+<section id="play" hidden></section>
+</main>
+<script>
+(function(){
+var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
+var N=['','白','紅','淺綠','紫','黃','深綠','黑','棕','深藍','橙'];
+var SEQ=['A','A','B','A','C','A','B','D','A','C','B','D']; // 12 題
+var KEY='cuisenaire-l13-stars';
+var $=function(id){return document.getElementById(id)};
+var Q=[],qi=0,busy=false,score=0,best=0,sel=-1,drag=null,hot=null;
+try{best=+localStorage.getItem(KEY)||0}catch(e){}
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
+
+/* ---- 數棒顯示 ---- */
+// 1~5 單根；6~9 垂直堆疊：黃色 5 棒在下，上面疊 (n-5) 小棒
+function smallRod(n){
+  if(n<=5){
+    var h='<span class="rod" style="--c:'+C[n]+'" aria-label="'+N[n]+'棒 '+n+'">';
+    for(var i=0;i<n;i++)h+='<span class="cell"></span>';
+    return h+'</span>';
+  }
+  var r=n-5;
+  var h='<span class="vstack" aria-label="5+'+r+'='+n+'">';
+  h+='<span class="rod" style="--c:'+C[5]+'" aria-label="黃棒 5">';
+  for(var i=0;i<5;i++)h+='<span class="cell"></span>';
+  h+='</span>';
+  h+='<span class="rod" style="--c:'+C[r]+'" aria-label="'+N[r]+'棒 '+r+'">';
+  for(var i=0;i<r;i++)h+='<span class="cell"></span>';
+  h+='</span>';
+  h+='</span>';
+  return h;
+}
+// 10 根橘棒，上方 n 格挖空（拿走）
+function tenHollow(n){
+  var h='<span class="rod" style="--c:#fb8c00" aria-label="10 根橘棒，拿走 '+n+'">';
+  for(var i=0;i<10-n;i++)h+='<span class="cell"></span>';
+  for(var i=0;i<n;i++)h+='<span class="cell gone"></span>';
+  return h+'</span>';
+}
+// 未知的虛線框，高 n 格
+function ghostRod(n){
+  var h='<span class="rod ghost-box" aria-label="?'+n+'格">';
+  for(var i=0;i<n;i++)h+='<span class="cell"></span>';
+  return h+'</span>';
+}
+
+/* ---- 先看看：加法好朋友 ---- */
+var FRIENDS=[[1,9],[2,8],[3,7],[4,6],[5,5]];
+function renderLearn(){
+  var h='<h2>加法好朋友，合起來是 10</h2>';
+  h+='<p class="hint" style="margin:0 0 10px">兩個數合起來剛好是 10，就是好朋友。點一對看看。</p>';
+  h+='<div id="pairs">';
+  FRIENDS.forEach(function(d,i){
+    var a=d[0],b=d[1];
+    h+='<div class="pair-row" data-pair="'+i+'" aria-pressed="'+(sel===i)+'">';
+    h+='<span class="train">'+smallRod(a)+'<span class="op">+</span>'+smallRod(b)+'</span>';
+    h+='<span class="op">=</span>';
+    h+='<strong class="val" style="min-width:2em;font-size:1.4rem">10</strong>';
+    h+='</div>';
+  });
+  h+='</div>';
+  h+='<div class="info">'+(sel<0?'點上面一對，看看怎麼用好朋友算 10 的減法。':infoText(sel))+'</div>';
+  h+='<div class="line" style="margin-top:14px"><button class="btn main" id="go">我看懂了，開始練習<br><span class="zy" style="font-size:.75rem">ㄨㄛˇ ㄎㄢˋ ㄉㄨㄥˇ ㄌㄜ˙，ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem">I got it — start</span></button></div>';
+  $('learn').innerHTML=h;
+}
+function infoText(i){
+  var a=FRIENDS[i][0],b=FRIENDS[i][1];
+  return a+' 和 '+b+' 是好朋友，'+a+' + '+b+' = 10。所以 10 - '+a+' = '+b+'，10 - '+b+' = '+a+'。';
+}
+
+/* ---- 出題 ---- */
+function optionsFor(n){
+  var ans=10-n, opts=[ans], pool=[];
+  [n, ans+1, ans-1, ans+2, ans-2, 10-ans, ans+3].forEach(function(v){
+    if(v>=1&&v<=9&&opts.indexOf(v)<0&&pool.indexOf(v)<0) pool.push(v);
+  });
+  shuffle(pool);
+  while(opts.length<4&&pool.length) opts.push(pool.shift());
+  return shuffle(opts);
+}
+function optionsC(n){
+  var k=10-n, ans=n, opts=[ans], pool=[];
+  [k, ans+1, ans-1, ans+2, ans-2, 10-ans, k+1, k-1].forEach(function(v){
+    if(v>=1&&v<=9&&opts.indexOf(v)<0&&pool.indexOf(v)<0) pool.push(v);
+  });
+  shuffle(pool);
+  while(opts.length<4&&pool.length) opts.push(pool.shift());
+  return shuffle(opts);
+}
+function makeQ(code,prev){
+  var q={t:code,miss:0},n,guard=0;
+  do{ n=rnd(1,9); }while(n===prev&&++guard<30);
+  q.n=n; q.ans=10-n;
+  if(code==='C'){
+    q.k=10-n;   // 已知剩下 k
+    q.ans=n;    // 答案 = 減數
+    q.opts=optionsC(n);
+  }else{
+    q.opts=optionsFor(n);
+    if(code==='D'){
+      var stories=[
+        '盤子上有 10 塊餅乾，拿走 '+n+' 塊，還剩幾塊？',
+        '有 10 顆糖，吃了 '+n+' 顆，還剩幾顆？',
+        '有 10 張貼紙，用掉 '+n+' 張，還剩幾張？'
+      ];
+      q.story=stories[rnd(0,2)];
+    }
+  }
+  return q;
+}
+function newRound(){
+  Q=[];var p=0;
+  SEQ.forEach(function(code){var q=makeQ(code,p);p=q.n;Q.push(q)});
+  qi=0;score=0;busy=false;renderQ();
+}
+function dots(){var h='<div class="dots">';for(var i=0;i<Q.length;i++)h+='<i class="'+(i<qi?'on':'')+(i===qi?' cur':'')+'"></i>';return h+'</div>'}
+
+function renderQ(){
+  if(qi>=Q.length)return renderEnd();
+  var q=Q[qi],h=dots();
+  if(q.t==='A'){
+    h+='<h2>10 根橘棒，拿走 '+q.n+' 根，還剩幾根？</h2>';
+    h+='<div class="line" style="align-items:flex-end;gap:14px">';
+    h+='<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">'+tenHollow(q.n)+'<span class="hint">10 根</span></div>';
+    h+='<span class="op">−</span>';
+    h+='<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">'+smallRod(q.n)+'<span class="hint">拿走 '+q.n+'</span></div>';
+    h+='</div>';
+    h+='<div class="line"><span class="eq">10 - '+q.n+' = </span><div class="zone num" data-drop="1">?</div></div>';
+    h+='<p class="arrow">選答案：</p>';
+    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
+  }else if(q.t==='B'){
+    h+='<h2>算出答案，拖進框裡。</h2>';
+    h+='<div class="line"><span class="eq">10 - '+q.n+' = </span><div class="zone num" data-drop="1">?</div></div>';
+    h+='<p class="arrow">選答案：</p>';
+    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
+  }else if(q.t==='C'){
+    h+='<h2>10 減掉多少，才會剩下 '+q.k+'？</h2>';
+    h+='<div class="line" style="align-items:flex-end;gap:10px">';
+    h+='<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">';
+    h+='<span class="vstack" aria-label="'+q.k+' 加 ? 等於 10">'+smallRod(q.k)+ghostRod(q.n)+'</span>';
+    h+='<span class="hint">'+q.k+' + ? = 10</span>';
+    h+='</div>';
+    h+='</div>';
+    h+='<div class="line"><span class="eq">10 - </span><div class="zone num" data-drop="1">?</div><span class="eq"> = '+q.k+'</span></div>';
+    h+='<p class="arrow">? 是幾格？選答案：</p>';
+    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
+  }else{
+    h+='<h2>聽故事，算算看還剩多少。</h2>';
+    h+='<div class="story">'+q.story+'</div>';
+    h+='<div class="line" style="align-items:flex-end;gap:14px">';
+    h+='<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">'+tenHollow(q.n)+'<span class="hint">10 個</span></div>';
+    h+='<span class="op">−</span>';
+    h+='<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">'+smallRod(q.n)+'<span class="hint">拿走 '+q.n+'</span></div>';
+    h+='</div>';
+    h+='<div class="line"><span class="eq">10 - '+q.n+' = </span><div class="zone num" data-drop="1">?</div></div>';
+    h+='<p class="arrow">選答案：</p>';
+    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
+  }
+  h+='<p class="msg" id="msg" aria-live="polite"></p>';
+  $('play').innerHTML=h;
+}
+function renderEnd(){
+  var st=score>=11?3:score>=9?2:1,s='';
+  for(var i=0;i<3;i++)s+=i<st?'★':'☆';
+  if(st>best){best=st;try{localStorage.setItem(KEY,best)}catch(e){}}
+  $('play').innerHTML='<div class="res"><h2>完成關卡 13！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄍㄨㄢ ㄎㄚˇ ㄕˊ ㄙㄢ</span><br><span class="en" style="font-size:.8rem">Level 13 complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>第一次就答對 '+score+' / '+Q.length+' 題。</p><p class="hint">目前最佳:'+best+' 顆星</p><div class="line" style="justify-content:center"><button class="btn main" id="again">再玩一次<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄗㄞˋ ㄨㄢˊ ㄧ ㄘˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Play again</span></button><button class="btn" id="back">回去看好朋友<br><span class="zy" style="font-size:.75rem">ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄏㄠˇ ㄆㄥˊ ㄧㄡˇ</span><br><span class="en" style="font-size:.72rem">Back</span></button></div></div>';
+}
+function say(t,k){var m=$('msg');if(m){m.textContent=t;m.className='msg'+(k?' '+k:'')}}
+function right(txt){
+  busy=true;if(!Q[qi].miss)score++;
+  say(txt,'ok');
+  setTimeout(function(){qi++;busy=false;renderQ()},1500);
+}
+function wrong(txt,z){
+  Q[qi].miss=1;say(txt,'bad');
+  if(z){z.classList.remove('shake');void z.offsetWidth;z.classList.add('shake')}
+}
+function feedback(q){
+  if(q.t==='C'){
+    return '對了！10 - '+q.n+' = '+q.k+'，所以 ? 是 '+q.n+'。'+q.n+' 和 '+q.k+' 是好朋友。';
+  }
+  return '對了！10 - '+q.n+' = '+q.ans+'。'+q.n+' 和 '+q.ans+' 是好朋友。';
+}
+function wrongText(q){
+  if(q.t==='C')return '數數看虛線框有幾格，那就是答案。';
+  if(q.t==='A'||q.t==='D')return '再數數看，拿走 '+q.n+' 根後，橘棒還剩幾格。';
+  return '再想想，10 減掉 '+q.n+'，'+q.n+' 的好朋友是誰？';
+}
+function onDrop(v,z,el){
+  if(busy||z.dataset.done)return;
+  var q=Q[qi],ok=(+v===q.ans);
+  if(ok){
+    z.innerHTML=String(q.ans);
+    z.dataset.done=1;el.remove();
+    right(feedback(q));
+  }else{
+    wrong(wrongText(q),z);
+  }
+}
+
+/* ---- 拖曳 ---- */
+function zoneAt(x,y){var t=document.elementFromPoint(x,y);return t&&t.closest?t.closest('[data-drop]'):null}
+document.addEventListener('pointerdown',function(e){
+  var el=e.target.closest('#play [data-drag]');if(!el||busy||drag)return;
+  e.preventDefault();var r=el.getBoundingClientRect(),g=el.cloneNode(true);
+  g.classList.add('ghost');g.style.left=r.left+'px';g.style.top=r.top+'px';g.style.width=r.width+'px';
+  document.body.appendChild(g);el.classList.add('lifted');
+  drag={el:el,g:g,dx:e.clientX-r.left,dy:e.clientY-r.top,x:e.clientX,y:e.clientY,moved:false};
+});
+document.addEventListener('pointermove',function(e){
+  if(!drag)return;
+  if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>6)drag.moved=true;
+  drag.g.style.left=(e.clientX-drag.dx)+'px';drag.g.style.top=(e.clientY-drag.dy)+'px';
+  var z=zoneAt(e.clientX,e.clientY);if(hot&&hot!==z)hot.classList.remove('hot');if(z&&!z.dataset.done)z.classList.add('hot');hot=z;
+});
+function endDrag(e,cancel){
+  if(!drag)return;var d=drag;drag=null;
+  d.g.remove();d.el.classList.remove('lifted');if(hot){hot.classList.remove('hot');hot=null}
+  if(cancel)return;
+  var z=d.moved?zoneAt(e.clientX,e.clientY):document.querySelector('#play [data-drop]:not([data-done])');
+  if(z)onDrop(d.el.dataset.drag,z,d.el);
+}
+document.addEventListener('pointerup',function(e){endDrag(e,false)});
+document.addEventListener('pointercancel',function(e){endDrag(e,true)});
+
+/* ---- 事件 ---- */
+function show(p){
+  $('learn').hidden=p;$('play').hidden=!p;
+  $('tL').setAttribute('aria-pressed',!p);$('tP').setAttribute('aria-pressed',p);
+  if(p&&!Q.length)newRound();
+}
+$('tL').onclick=function(){show(false)};$('tP').onclick=function(){show(true)};
+$('learn').addEventListener('click',function(e){
+  if(e.target.closest('#go')){show(true);return}
+  var row=e.target.closest('.pair-row');if(!row)return;
+  sel=+row.dataset.pair;renderLearn();
+});
+$('play').addEventListener('click',function(e){
+  if(e.target.id==='again')newRound();
+  if(e.target.id==='back')show(false);
+});
+renderLearn();
+})();
+</script>
+</body>
+</html>
