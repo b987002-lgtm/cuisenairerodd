@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>古氏數棒・關卡首頁</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#eaf1f6;--fg:#1d2b36;--card:#fff;--line:#c9d6e0;--accent:#0b7a75;--accent-fg:#fff;--soft:#dbe7ef;
+  --zh:#162430;--zy:#155eef;--en:#d9381e;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#14202a;--fg:#e8f0f6;--card:#1d2d3a;--line:#385064;--accent:#4fd1c5;--accent-fg:#0b2a2a;--soft:#26394a;
+    --zh:#f1f6fa;--zy:#66b2ff;--en:#ff876b
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14202a;--fg:#e8f0f6;--card:#1d2d3a;--line:#385064;--accent:#4fd1c5;--accent-fg:#0b2a2a;--soft:#26394a;
+  --zh:#f1f6fa;--zy:#66b2ff;--en:#ff876b
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--fg);
+  font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  line-height:1.5
+}
+main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+header{
+  background:var(--card);border:1.5px solid var(--line);border-radius:16px;
+  padding:20px;margin-bottom:18px
+}
+.scale{display:flex;align-items:flex-end;gap:4px;height:34px;margin-bottom:14px}
+.scale i{
+  display:block;width:12px;height:calc(var(--h) * 3px);
+  background:var(--c);border-radius:3px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)
+}
+h1{font-size:1.5rem;margin:0 0 4px;font-weight:800}
+.sub{margin:0;font-size:.95rem}
+.meta{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:.9rem
+}
+.progress{font-weight:700;color:#0b7a75}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .progress{color:#4fd1c5}
+}
+:root[data-theme="dark"] .progress{color:#4fd1c5}
+.hint{color:var(--zy);font-weight:600}
+.grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px
+}
+.item{
+  background:var(--card);border:1.5px solid var(--line);border-radius:14px;
+  padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;
+  text-decoration:none;color:var(--fg);
+  transition:border-color .15s ease,transform .15s ease
+}
+.item:hover{border-color:var(--accent);transform:translateY(-2px)}
+.item:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.lvl{font-size:.85rem;font-weight:700;letter-spacing:.03em}
+.stars{font-size:.95rem;letter-spacing:2px;color:#e67700}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .stars{color:#ffd43b}
+}
+:root[data-theme="dark"] .stars{color:#ffd43b}
+.title{margin:6px 0 2px;font-size:1.12rem;font-weight:700}
+.desc{margin:4px 0 0;font-size:.88rem}
+.go{
+  display:inline-flex;align-items:center;justify-content:center;
+  padding:8px 12px;border-radius:10px;border:1.5px solid var(--accent);
+  font-size:.9rem;font-weight:700;color:#0b7a75
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .go{color:#4fd1c5}
+}
+:root[data-theme="dark"] .go{color:#4fd1c5}
+.item:hover .go{background:var(--accent);color:var(--accent-fg)}
+.zh{color:var(--zh)}
+.zy{color:var(--zy);font-size:.76rem;letter-spacing:.02em;margin-top:2px;font-weight:600}
+.en{color:var(--en);font-size:.78rem;margin-top:2px;font-weight:700}
+@media (hover:none){.item:hover{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="scale" id="scale" aria-hidden="true"></div>
+    <h1 class="bilingual">
+      <div class="zh">古氏數棒互動練習</div>
+      <div class="zy">ㄍㄨˇ ㄕˋ ㄕㄨˋ ㄅㄤˋ ㄏㄨˋ ㄉㄨㄥˋ ㄌㄧㄢˋ ㄒㄧˊ</div>
+      <div class="en">Cuisenaire Rods Practice</div>
+    </h1>
+    <p class="sub bilingual">
+      <span class="zh">選擇一個關卡開始操作與練習。</span><br>
+      <span class="zy">ㄒㄩㄢˇ ㄗㄜˊ ㄧ ㄍㄜˋ ㄍㄨㄢ ㄎㄚˇ ㄎㄞ ㄕˇ ㄘㄠ ㄗㄨㄛˋ ㄩˇ ㄌㄧㄢˋ ㄒㄧˊ。</span><br>
+      <span class="en">Choose a level to start.</span>
+    </p>
+    <div class="meta">
+      <span id="overall" class="progress">已獲得 0 / 24 顆星</span>
+      <span class="hint">共 8 個關卡 · 8 Levels</span>
+    </div>
+  </header>
+
+  <section class="grid" id="grid" aria-label="關卡列表"></section>
+</main>
+
+<script>
+(function(){
+  var C = ['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
+  var LEVELS = [
+    {
+      n:1, zhNum:'ㄧ', file:'cuisenaire-level1.html', key:'cuisenaire-l1-stars',
+      title:'認識數棒', zyTitle:'ㄖㄣˋ ㄕˋ ㄕㄨˋ ㄅㄤˋ', enTitle:'Meet the Rods',
+      desc:'認識 1～10 數棒顏色、格數與數值', zyDesc:'ㄖㄣˋ ㄕˋ 1～10 ㄕㄨˋ ㄅㄤˋ ㄧㄢˊ ㄙㄜˋ、ㄍㄜˊ ㄕㄨˋ ㄩˇ ㄕㄨˋ ㄓˊ', enDesc:'Know rod colors, lengths, and values from 1 to 10'
+    },
+    {
+      n:2, zhNum:'ㄦˋ', file:'cuisenaire-level2.html', key:'cuisenaire-l2-stars',
+      title:'排列數棒', zyTitle:'ㄆㄞˊ ㄌㄧㄝˋ ㄕㄨˋ ㄅㄤˋ', enTitle:'Put the Rods in Order',
+      desc:'由矮到高、由高到矮排成階梯與補位', zyDesc:'ㄧㄡˊ ㄞˇ ㄉㄠˋ ㄍㄠ、ㄧㄡˊ ㄍㄠ ㄉㄠˋ ㄞˇ ㄆㄞˊ ㄔㄥˊ ㄐㄧㄝ ㄊㄧ ㄩˇ ㄅㄨˇ ㄨㄟˋ', enDesc:'Order rods short to tall or tall to short and fill gaps'
+    },
+    {
+      n:3, zhNum:'ㄙㄢ', file:'cuisenaire-level3.html', key:'cuisenaire-l3-stars',
+      title:'找好朋友', zyTitle:'ㄓㄠˇ ㄏㄠˇ ㄆㄥˊ ㄧㄡˇ', enTitle:'Find Friends that Make 10',
+      desc:'兩根接起來湊成橙棒（10）', zyDesc:'ㄌㄧㄤˇ ㄍㄣ ㄐㄧㄝ ㄑㄧˇ ㄌㄞˊ ㄘㄡˋ ㄔㄥˊ ㄔㄥˊ ㄅㄤˋ（10）', enDesc:'Join two rods to match the orange rod (10)'
+    },
+    {
+      n:4, zhNum:'ㄙˋ', file:'cuisenaire-level4.html', key:'cuisenaire-l4-stars',
+      title:'黃棒加幾', zyTitle:'ㄏㄨㄤˊ ㄅㄤˋ ㄐㄧㄚ ㄐㄧˇ', enTitle:'Yellow Rod Plus How Many',
+      desc:'以黃棒（5）為基準拆解 6～9', zyDesc:'ㄧˇ ㄏㄨㄤˊ ㄅㄤˋ（5）ㄨㄟˊ ㄐㄧ ㄓㄨㄣˇ ㄔㄞ ㄐㄧㄝˇ 6～9', enDesc:'Build 6–9 from the yellow rod (5) plus a smaller rod'
+    },
+    {
+      n:5, zhNum:'ㄨˇ', file:'cuisenaire-level5.html', key:'cuisenaire-l5-stars',
+      title:'兩根組合成', zyTitle:'ㄌㄧㄤˇ ㄍㄣ ㄗㄨˇ ㄏㄜˊ ㄔㄥˊ', enTitle:'Make It with Two Rods',
+      desc:'找出接成目標長度的所有兩棒組合', zyDesc:'ㄓㄠˇ ㄔㄨ ㄐㄧㄝ ㄔㄥˊ ㄇㄨˋ ㄅㄧㄠ ㄔㄤˊ ㄉㄨˋ ㄉㄜ˙ ㄙㄨㄛˇ ㄧㄡˇ ㄌㄧㄤˇ ㄅㄤˋ ㄗㄨˇ ㄏㄜˊ', enDesc:'Find all two-rod pairs that match the target length'
+    },
+    {
+      n:6, zhNum:'ㄌㄧㄡˋ', file:'cuisenaire-level6.html', key:'cuisenaire-l6-stars',
+      title:'找出缺少的數棒', zyTitle:'ㄓㄠˇ ㄔㄨ ㄑㄩㄝ ㄕㄠˇ ㄉㄜ˙ ㄕㄨˋ ㄅㄤˋ', enTitle:'Find the Missing Rod',
+      desc:'補上缺少的數棒接成目標長度', zyDesc:'ㄅㄨˇ ㄕㄤˋ ㄑㄩㄝ ㄕㄠˇ ㄉㄜ˙ ㄕㄨˋ ㄅㄤˋ ㄐㄧㄝ ㄔㄥˊ ㄇㄨˋ ㄅㄧㄠ ㄔㄤˊ ㄉㄨˋ', enDesc:'Find the missing rod to complete the target length'
+    },
+    {
+      n:7, zhNum:'ㄑㄧ', file:'cuisenaire-level7.html', key:'cuisenaire-l7-stars',
+      title:'10 以內加法', zyTitle:'10 ㄧˇ ㄋㄟˋ ㄐㄧㄚ ㄈㄚˇ', enTitle:'Addition within 10',
+      desc:'兩根數棒接起來對應加法算式', zyDesc:'ㄌㄧㄤˇ ㄍㄣ ㄕㄨˋ ㄅㄤˋ ㄐㄧㄝ ㄑㄧˇ ㄌㄞˊ ㄉㄨㄟˋ ㄧㄥˋ ㄐㄧㄚ ㄈㄚˇ ㄙㄨㄢˋ ㄕˋ', enDesc:'Match joined rods to addition equations within 10'
+    },
+    {
+      n:8, zhNum:'ㄅㄚ', file:'cuisenaire-level8.html', key:'cuisenaire-l8-stars',
+      title:'跨十加法', zyTitle:'ㄎㄨㄚˋ ㄕˊ ㄐㄧㄚ ㄈㄚˇ', enTitle:'Addition across 10',
+      desc:'兩根接起來超過 10 的加法練習', zyDesc:'ㄌㄧㄤˇ ㄍㄣ ㄐㄧㄝ ㄑㄧˇ ㄌㄞˊ ㄔㄠ ㄍㄨㄛˋ 10 ㄉㄜ˙ ㄐㄧㄚ ㄈㄚˇ ㄌㄧㄢˋ ㄒㄧˊ', enDesc:'Add two rods whose sum goes past 10'
+    }
+  ];
+
+  var scaleEl = document.getElementById('scale');
+  for (var i = 1; i <= 10; i++) {
+    var bar = document.createElement('i');
+    bar.style.setProperty('--h', i);
+    bar.style.setProperty('--c', C[i]);
+    scaleEl.appendChild(bar);
+  }
+
+  function getBest(key) {
+    try { return Math.max(0, Math.min(3, +localStorage.getItem(key) || 0)); }
+    catch (e) { return 0; }
+  }
+
+  function renderStars(count) {
+    var s = '';
+    for (var i = 0; i < 3; i++) s += i < count ? '★' : '☆';
+    return s;
+  }
+
+  var gridEl = document.getElementById('grid');
+  var totalStars = 0;
+
+  LEVELS.forEach(function(lv) {
+    var best = getBest(lv.key);
+    totalStars += best;
+
+    var a = document.createElement('a');
+    a.className = 'item';
+    a.href = lv.file;
+    a.innerHTML =
+      '<div>' +
+        '<div class="top">' +
+          '<div>' +
+            '<div class="lvl zh">關卡 ' + lv.n + '</div>' +
+            '<div class="zy">ㄍㄨㄢ ㄎㄚˇ ' + lv.zhNum + '</div>' +
+            '<div class="en">Level ' + lv.n + '</div>' +
+          '</div>' +
+          '<span class="stars" aria-label="最佳 ' + best + ' 顆星">' + renderStars(best) + '</span>' +
+        '</div>' +
+        '<h2 class="title zh">' + lv.title + '</h2>' +
+        '<div class="zy">' + lv.zyTitle + '</div>' +
+        '<div class="en">' + lv.enTitle + '</div>' +
+        '<p class="desc zh">' + lv.desc + '</p>' +
+        '<div class="zy">' + lv.zyDesc + '</div>' +
+        '<div class="en">' + lv.enDesc + '</div>' +
+      '</div>' +
+      '<span class="go">進入關卡 ' + lv.n + ' · Level ' + lv.n + '</span>';
+
+    gridEl.appendChild(a);
+  });
+
+  document.getElementById('overall').textContent = '已獲得 ' + totalStars + ' / ' + (LEVELS.length * 3) + ' 顆星';
+})();
+</script>
+</body>
+</html>
+```[cite: 1, 2, 3, 4, 5, 6, 7, 8]
