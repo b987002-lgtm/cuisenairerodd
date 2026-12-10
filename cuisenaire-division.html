@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>古氏數棒・除法：平均分配</title>
+<meta name="claude:search" content="給小朋友玩的古氏數棒除法互動練習頁。10 橘色棒點一下先拆成兩個 5 黃色棒，再點 5 黃色棒可拆成 5 個 1 白棒；把九九乘法範圍內的數字平均分給四個小人，拿到的數棒累加會自動變成對應色棒。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+.nav-bar{margin-bottom:12px}
+.home-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;font-size:.9rem;font-weight:700;transition:border-color .15s}
+.home-btn:hover{border-color:var(--accent);color:var(--accent)}
+:root{--bg:#eaf1f6;--fg:#1d2b36;--card:#fff;--line:#c9d6e0;--accent:#0b7a75;--accent-fg:#fff;--ok:#2b8a3e;--bad:#c92a2a;--soft:#dbe7ef;--u:clamp(18px,5.2vw,30px);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14202a;--fg:#e8f0f6;--card:#1d2d3a;--line:#385064;--accent:#4fd1c5;--accent-fg:#0b2a2a;--ok:#69db7c;--bad:#ff8787;--soft:#26394a}}
+:root[data-theme="dark"]{--bg:#14202a;--fg:#e8f0f6;--card:#1d2d3a;--line:#385064;--accent:#4fd1c5;--accent-fg:#0b2a2a;--ok:#69db7c;--bad:#ff8787;--soft:#26394a}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.5}
+main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:1.45rem;margin:0 0 2px}
+.sub{margin:0 0 12px;opacity:.8}
+section{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+h2{font-size:1.1rem;margin:0 0 10px}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs button,.btn{line-height:1.25;text-align:center;padding:10px 16px;border-radius:12px;border:2px solid var(--accent);background:transparent;color:var(--fg);font:700 1rem inherit;font-family:inherit;cursor:pointer}
+.tabs button{min-height:3.2em}
+.tabs button[aria-pressed="true"],.btn.main{background:var(--accent);color:var(--accent-fg)}
+.btn.sm{padding:6px 12px;font-size:.88rem;border-radius:10px}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.rod{display:inline-flex;border-radius:5px;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.6);vertical-align:middle;background:var(--c);flex:none}
+.cell{width:var(--u);height:var(--u);border-right:1.5px solid rgba(0,0,0,.38);display:grid;place-items:center;font-weight:800;font-size:calc(var(--u)*.42);color:var(--t);box-sizing:border-box}
+.cell:last-child{border-right:0}
+.pool-box{padding:10px 12px;border-radius:12px;background:var(--soft);margin-bottom:12px}
+.pool-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pool-items{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:calc(var(--u) + 8px)}
+.dr{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:2px;border-radius:8px;border:2px solid transparent;display:inline-flex;align-items:center;flex:none}
+.dr.breakable{cursor:pointer}
+.dr:hover{border-color:var(--accent)}
+.lifted{opacity:.3}
+.ghost{position:fixed;z-index:99;pointer-events:none;margin:0;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.people-grid{display:grid;gap:8px;margin:10px 0 12px}
+.person-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line)}
+.avatar{display:flex;flex-direction:column;align-items:center;min-width:3.6em;font-weight:700;font-size:.85rem}
+.avatar .face{font-size:1.6rem;line-height:1.1}
+.slot{flex:1;min-height:calc(var(--u) + 14px);border:2.5px dashed var(--accent);border-radius:10px;display:flex;align-items:center;gap:8px;padding:5px 8px;background:var(--card);transition:background .15s,border-color .15s;overflow-x:auto}
+.slot.hot{background:var(--soft);border-style:solid}
+.slot.ok-slot{border-style:solid;border-color:var(--ok)}
+.slot.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.rod-tag{font-size:.85rem;font-weight:700;opacity:.85;white-space:nowrap}
+.dots{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--soft);border:1.5px solid var(--line)}
+.dots i.on{background:var(--accent);border-color:var(--accent)}
+.dots i.cur{outline:2px solid var(--fg);outline-offset:1px}
+.demo-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.demo-btns button{padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg);font:700 .95rem inherit;cursor:pointer}
+.demo-btns button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+.info{margin-top:10px;padding:12px;border-radius:10px;background:var(--soft);font-weight:600;min-height:3.4em}
+.msg{min-height:2.8em;margin:8px 0 0;font-weight:700}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.res{text-align:center;padding:10px}
+.stars{font-size:2.6rem;letter-spacing:6px}
+.hint{font-size:.88rem;opacity:.82}
+.line{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.bilingual{line-height:1.35}
+.bilingual .zy{font-size:.82rem;opacity:.75;letter-spacing:.02em;margin-top:1px}
+.bilingual .en{font-size:.85rem;opacity:.7;margin-top:2px;font-weight:500}
+</style>
+</head>
+<body>
+<main>
+<div class="nav-bar">
+  <a href="index.html" class="home-btn">← 回首頁 <span class="zy" style="font-size:.75rem;font-weight:500">ㄏㄨㄟˊ ㄕㄡˇ ㄧㄝˋ</span> <span class="en" style="font-size:.75rem;font-weight:500">Home</span></a>
+</div>
+<h1 class="bilingual"><div class="zh">除法關卡：平均分給 4 個小人</div><div class="zy">ㄔㄨˊ ㄈㄚˇ ㄍㄨㄢ ㄎㄚˇ：ㄆㄧㄥˊ ㄐㄩㄣ ㄈㄣ ㄍㄟˇ 4 ㄍㄜˋ ㄒㄧㄠˇ ㄖㄣˊ</div><div class="en">Division: Share Equally Among 4 Friends</div></h1>
+<p class="sub bilingual"><span class="zh">點一下 10 橘色棒先拆成兩個 5 黃色棒；再點 5 黃色棒可拆成 5 個 1 白棒。拿到的積木會自動變成對應色棒！</span><br><span class="zy">ㄉㄧㄢˇ ㄧ ㄒㄧㄚˋ 10 ㄐㄩˊ ㄙㄜˋ ㄅㄤˋ ㄒㄧㄢ ㄔㄞ ㄔㄥˊ ㄌㄧㄤˇ ㄍㄜˋ 5 ㄏㄨㄤˊ ㄙㄜˋ ㄅㄤˋ；ㄗㄞˋ ㄉㄧㄢˇ 5 ㄏㄨㄤˊ ㄙㄜˋ ㄅㄤˋ ㄎㄜˇ ㄔㄞ ㄔㄥˊ 5 ㄍㄜˋ 1 ㄅㄞˊ ㄅㄤˋ。</span><br><span class="en">Tap an orange 10 rod to split into two yellow 5 rods; tap a yellow 5 rod to split into five white 1 rods.</span></p>
+
+<div class="tabs">
+  <button id="tL" aria-pressed="true">先看看<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄒㄧㄢ ㄎㄢˋ ㄎㄢˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Look first</span></button>
+  <button id="tP" aria-pressed="false">開始練習<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Practice</span></button>
+</div>
+
+<section id="learn"></section>
+<section id="play" hidden></section>
+</main>
+<script>
+(function(){
+var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
+var T=['','#1a1a1a','#fff','#1a1a1a','#fff','#1a1a1a','#fff','#fff','#fff','#fff','#1a1a1a'];
+var N=['','白','紅','淺綠','紫','黃','深綠','黑','棕','深藍','橙'];
+var FACES=['🧒','👧','👦','🧒🏻'];
+var NAMES=['小美','阿明','小華','小宇'];
+var SEQ=[4,8,12,16,20,24,28,32,36,12];
+var KEY='cuisenaire-div-stars';
+var $=function(id){return document.getElementById(id)};
+var Q=[],qi=0,busy=false,score=0,best=0,demoIdx=0,drag=null,hot=null;
+var poolItems=[], slots=[];
+try{best=+localStorage.getItem(KEY)||0}catch(e){}
+
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
+
+function rod(n){
+  var h='<span class="rod" style="--c:'+C[n]+';--t:'+T[n]+'" aria-label="'+N[n]+'棒 '+n+'">';
+  for(var i=0;i<n;i++)h+='<span class="cell"></span>';
+  return h+'</span>';
+}
+
+function sumArr(arr){var s=0;for(var i=0;i<arr.length;i++)s+=arr[i];return s}
+
+function renderPoolList(arr){
+  if(!arr.length)return '<span class="hint">（已全部分完）</span>';
+  var h='';
+  arr.forEach(function(v,idx){
+    var canBreak=(v===10||v===5);
+    h+='<div class="dr '+(canBreak?'breakable':'')+'" data-pool-idx="'+idx+'" data-val="'+v+'">'+rod(v)+'</div>';
+  });
+  return h;
+}
+
+function renderPersonSlot(arr){
+  var total=sumArr(arr);
+  if(!total)return '<span class="hint">拖積木到這裡</span>';
+  var h='';
+  var rem=total;
+  while(rem>=10){h+=rod(10);rem-=10}
+  if(rem>0)h+=rod(rem);
+  h+='<span class="rod-tag">'+total+'（'+N[total]+'棒）</span>';
+  return h;
+}
+
+function buildDecomp(n){
+  var arr=[];
+  while(n>=10){arr.push(10);n-=10}
+  for(var i=0;i<n;i++)arr.push(1);
+  return arr;
+}
+
+/* ---- 先看看 ---- */
+function renderLearn(){
+  var samples=[8,12,20];
+  var n=samples[demoIdx];
+  var each=n/4;
+  var h='<h2>點一個數字看看怎麼平分給 4 個小人</h2>';
+  h+='<div class="demo-btns">';
+  samples.forEach(function(val,i){
+    h+='<button type="button" data-demo="'+i+'" aria-pressed="'+(demoIdx===i)+'">'+val+' 分給 4 人</button>';
+  });
+  h+='</div>';
+  var demoPool=buildDecomp(n);
+  h+='<div class="pool-box"><div class="pool-head"><strong>總共 '+n+'（10 橘色棒可先拆成兩個 5 黃色棒，再點 5 可拆成 5 個 1 白棒）</strong><span class="hint">每人分 '+each+'</span></div><div class="pool-items">';
+  demoPool.forEach(function(v){h+=rod(v)});
+  h+='</div></div>';
+  h+='<div class="people-grid">';
+  for(var i=0;i<4;i++){
+    h+='<div class="person-row"><div class="avatar"><span class="face">'+FACES[i]+'</span><span>'+NAMES[i]+'</span></div><div class="slot ok-slot">'+renderPersonSlot([each])+'</div></div>';
+  }
+  h+='</div>';
+  h+='<div class="info">'+n+' 平均分給 4 個小人，每人拿到 '+each+'，就是 '+each+' '+N[each]+'棒！</div>';
+  h+='<div class="line"><button type="button" class="btn main" id="go">我看懂了，開始練習<br><span class="zy" style="font-size:.75rem">ㄨㄛˇ ㄎㄢˋ ㄉㄨㄥˇ ㄌㄜ˙，ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem">I got it — start</span></button></div>';
+  $('learn').innerHTML=h;
+}
+
+/* ---- 出題 ---- */
+function newRound(){
+  var list=shuffle(SEQ.slice());
+  Q=list.map(function(total){return {total:total,each:total/4,miss:0}});
+  qi=0;score=0;busy=false;
+  startQ();
+}
+function startQ(){
+  if(qi>=Q.length)return renderEnd();
+  var q=Q[qi];
+  poolItems=buildDecomp(q.total);
+  slots=[[],[],[],[]];
+  renderQ();
+}
+function dots(){var h='<div class="dots">';for(var i=0;i<Q.length;i++)h+='<i class="'+(i<qi?'on':'')+(i===qi?' cur':'')+'"></i>';return h+'</div>'}
+
+function renderQ(){
+  var q=Q[qi],h=dots();
+  h+='<h2>把總共 '+q.total+' 平均分給 4 個小人，每人要一樣長！</h2>';
+  h+='<div class="pool-box">';
+  h+='<div class="pool-head"><span><strong>待分積木（總共 '+q.total+'）</strong>・<span class="hint">點 10 → 拆成兩個 5；再點 5 → 拆成五個 1</span></span><button type="button" class="btn sm" id="resetQ">重新分</button></div>';
+  h+='<div class="pool-items" id="poolList">'+renderPoolList(poolItems)+'</div></div>';
+
+  h+='<div class="people-grid">';
+  for(var i=0;i<4;i++){
+    var curSum=sumArr(slots[i]);
+    var isOk=curSum===q.each;
+    h+='<div class="person-row">';
+    h+='<div class="avatar"><span class="face">'+FACES[i]+'</span><span>'+NAMES[i]+'</span></div>';
+    h+='<div class="slot '+(isOk?'ok-slot':'')+'" data-slot="'+i+'">'+renderPersonSlot(slots[i])+'</div>';
+    h+='</div>';
+  }
+  h+='</div>';
+  h+='<p class="msg" id="msg" aria-live="polite"></p>';
+  $('play').innerHTML=h;
+}
+
+function renderEnd(){
+  var st=score>=9?3:score>=7?2:1,s='';
+  for(var i=0;i<3;i++)s+=i<st?'★':'☆';
+  if(st>best){best=st;try{localStorage.setItem(KEY,best)}catch(e){}}
+  $('play').innerHTML='<div class="res"><h2>完成除法挑戰！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄔㄨˊ ㄈㄚˇ ㄊㄧㄠˇ ㄓㄢˋ</span><br><span class="en" style="font-size:.8rem">Division complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>第一次就平分成功 '+score+' / '+Q.length+' 題。</p><p class="hint">目前最佳:'+best+' 顆星</p><div class="line"><button type="button" class="btn main" id="again">再玩一次<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄗㄞˋ ㄨㄢˊ ㄧ ㄘˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Play again</span></button><button type="button" class="btn" id="back">回去看示範<br><span class="zy" style="font-size:.75rem">ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄕˋ ㄈㄢˋ</span><br><span class="en" style="font-size:.72rem">Back to examples</span></button></div></div>';
+}
+
+function say(t,k){var m=$('msg');if(m){m.textContent=t;m.className='msg'+(k?' '+k:'')}}
+
+function breakRodAt(idx){
+  if(busy||idx<0||idx>=poolItems.length)return;
+  var v=poolItems[idx];
+  if(v===10){
+    poolItems.splice(idx,1,5,5);
+    say('把一根 10 橘色棒拆成兩個 5 黃色棒！再點 5 黃色棒可拆成 1 白棒。','ok');
+    renderQ();
+  }else if(v===5){
+    poolItems.splice(idx,1,1,1,1,1,1);
+    say('把一根 5 黃色棒拆成 5 個 1 白棒！','ok');
+    renderQ();
+  }
+}
+
+function checkAllDone(){
+  var q=Q[qi];
+  for(var i=0;i<4;i++){
+    if(sumArr(slots[i])!==q.each)return false;
+  }
+  return poolItems.length===0;
+}
+
+function onDropToSlot(poolIdx, slotIdx){
+  if(busy)return;
+  var q=Q[qi];
+  var v=poolItems[poolIdx];
+  if(typeof v!=='number')return;
+  var nextSum=sumArr(slots[slotIdx])+v;
+  if(nextSum>q.each){
+    q.miss=1;
+    var row=document.querySelector('[data-slot="'+slotIdx+'"]');
+    say(NAMES[slotIdx]+' 拿太多了（每人只能分 '+q.each+'），點「重新分」再試一次！','bad');
+    if(row){row.classList.remove('shake');void row.offsetWidth;row.classList.add('shake')}
+    return;
+  }
+  poolItems.splice(poolIdx,1);
+  slots[slotIdx].push(v);
+  renderQ();
+  if(checkAllDone()){
+    busy=true;
+    if(!q.miss)score++;
+    say('太棒了！'+q.total+' 平均分給 4 個小人，每人分到 '+q.each+'（'+N[q.each]+'棒）！','ok');
+    setTimeout(function(){qi++;busy=false;startQ()},1500);
+  }else{
+    say(NAMES[slotIdx]+' 變成 '+nextSum+'（'+N[nextSum]+'棒）了，繼續分給大家。','');
+  }
+}
+
+/* ---- 拖曳與點擊拆解 ---- */
+function slotAt(x,y){var t=document.elementFromPoint(x,y);return t&&t.closest?t.closest('[data-slot]'):null}
+document.addEventListener('pointerdown',function(e){
+  var el=e.target.closest('#play [data-pool-idx]');
+  if(!el||busy||drag)return;
+  e.preventDefault();
+  var r=el.getBoundingClientRect(),g=el.cloneNode(true);
+  g.classList.add('ghost');g.style.left=r.left+'px';g.style.top=r.top+'px';g.style.width=r.width+'px';
+  document.body.appendChild(g);el.classList.add('lifted');
+  drag={el:el,g:g,idx:+el.dataset.poolIdx,val:+el.dataset.val,dx:e.clientX-r.left,dy:e.clientY-r.top,x:e.clientX,y:e.clientY,moved:false};
+});
+document.addEventListener('pointermove',function(e){
+  if(!drag)return;
+  if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>6)drag.moved=true;
+  drag.g.style.left=(e.clientX-drag.dx)+'px';drag.g.style.top=(e.clientY-drag.dy)+'px';
+  var s=slotAt(e.clientX,e.clientY);
+  if(hot&&hot!==s)hot.classList.remove('hot');
+  if(s)s.classList.add('hot');
+  hot=s;
+});
+function endDrag(e,cancel){
+  if(!drag)return;var d=drag;drag=null;
+  d.g.remove();d.el.classList.remove('lifted');
+  if(hot){hot.classList.remove('hot');hot=null}
+  if(cancel)return;
+  if(!d.moved){
+    if(d.val===10||d.val===5)breakRodAt(d.idx);
+    return;
+  }
+  var s=slotAt(e.clientX,e.clientY);
+  if(s)onDropToSlot(d.idx,+s.dataset.slot);
+}
+document.addEventListener('pointerup',function(e){endDrag(e,false)});
+document.addEventListener('pointercancel',function(e){endDrag(e,true)});
+
+function show(p){
+  $('learn').hidden=p;$('play').hidden=!p;
+  $('tL').setAttribute('aria-pressed',!p);$('tP').setAttribute('aria-pressed',p);
+  if(p&&!Q.length)newRound();
+}
+$('tL').onclick=function(){show(false)};
+$('tP').onclick=function(){show(true)};
+$('learn').addEventListener('click',function(e){
+  if(e.target.closest('#go')){show(true);return}
+  var b=e.target.closest('[data-demo]');if(!b)return;
+  demoIdx=+b.dataset.demo;renderLearn();
+});
+$('play').addEventListener('click',function(e){
+  if(e.target.id==='again')newRound();
+  if(e.target.id==='back')show(false);
+  if(e.target.id==='resetQ'&&!busy)startQ();
+});
+renderLearn();
+})();
+</script>
+</body>
+</html>

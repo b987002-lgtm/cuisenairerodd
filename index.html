@@ -8,20 +8,20 @@
 :root{
   --bg:#eaf1f6;--fg:#1d2b36;--card:#fff;--line:#c9d6e0;--accent:#0b7a75;--accent-fg:#fff;--soft:#dbe7ef;
   --zh:#162430;--zy:#155eef;--en:#d9381e;
-  --c-base:#8a9bb0;--c-add:#3b82f6;--c-sub:#f59e0b;--c-mul:#8b5cf6;
+  --c-base:#8a9bb0;--c-add:#3b82f6;--c-sub:#f59e0b;--c-mul:#8b5cf6;--c-div:#10b981;
   box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#14202a;--fg:#e8f0f6;--card:#1d2d3a;--line:#385064;--accent:#4fd1c5;--accent-fg:#0b2a2a;--soft:#26394a;
     --zh:#f1f6fa;--zy:#66b2ff;--en:#ff876b;
-    --c-base:#94a8bd;--c-add:#60a5fa;--c-sub:#fbbf24;--c-mul:#a78bfa
+    --c-base:#94a8bd;--c-add:#60a5fa;--c-sub:#fbbf24;--c-mul:#a78bfa;--c-div:#34d399
   }
 }
 :root[data-theme="dark"]{
   --bg:#14202a;--fg:#e8f0f6;--card:#1d2d3a;--line:#385064;--accent:#4fd1c5;--accent-fg:#0b2a2a;--soft:#26394a;
   --zh:#f1f6fa;--zy:#66b2ff;--en:#ff876b;
-  --c-base:#94a8bd;--c-add:#60a5fa;--c-sub:#fbbf24;--c-mul:#a78bfa
+  --c-base:#94a8bd;--c-add:#60a5fa;--c-sub:#fbbf24;--c-mul:#a78bfa;--c-div:#34d399
 }
 *{box-sizing:border-box}
 body{
@@ -71,9 +71,9 @@ h1 .en{font-size:.86rem;color:var(--en);font-weight:700;margin-top:3px}
 .hint{color:var(--zy);font-weight:600}
 
 /* ---- 標籤切換 ---- */
-.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .tabs button{
-  flex:1;
+  flex:1;min-width:130px;
   padding:12px 12px;border-radius:12px;
   border:2px solid var(--line);background:var(--card);color:var(--fg);
   font:700 .95rem inherit;font-family:inherit;cursor:pointer;
@@ -190,10 +190,18 @@ h1 .en{font-size:.86rem;color:var(--en);font-weight:700;margin-top:3px}
         <span class="small">Multiplication</span>
       </span>
     </button>
+    <button id="tab-div" data-tab="div" aria-pressed="false">
+      <span class="ico">÷</span>
+      <span class="lbl">
+        <span>除法</span>
+        <span class="small">Division</span>
+      </span>
+    </button>
   </nav>
 
   <section class="panel" id="panel-addsub" aria-label="加法與減法關卡"></section>
   <section class="panel" id="panel-mul" aria-label="乘法關卡" hidden></section>
+  <section class="panel" id="panel-div" aria-label="除法關卡" hidden></section>
 </main>
 
 <script>
@@ -247,6 +255,15 @@ h1 .en{font-size:.86rem;color:var(--en);font-weight:700;margin-top:3px}
   var GROUPS_MUL = [
     {id:'mul-base', name:'基礎乘法', color:'var(--c-mul)'},
     {id:'mul-adv',  name:'進階乘法', color:'var(--c-mul)'}
+  ];
+
+  var DIV_LEVELS = [
+    {n:1, file:'cuisenaire-division2.html', key:'cuisenaire-div2-stars', zh:'2 的除法（平分成兩半）', en:'Divide by 2', group:'div-base'},
+    {n:2, file:'cuisenaire-division.html',  key:'cuisenaire-div-stars',  zh:'4 的除法（分給 4 人）',  en:'Divide by 4', group:'div-base'}
+  ];
+
+  var GROUPS_DIV = [
+    {id:'div-base', name:'平均分配', color:'var(--c-div)'}
   ];
 
   var scaleEl = document.getElementById('scale');
@@ -322,10 +339,11 @@ h1 .en{font-size:.86rem;color:var(--en);font-weight:700;margin-top:3px}
 
   var resAdd = renderPanel('panel-addsub', LEVELS, GROUPS_ADDSUB);
   var resMul = renderPanel('panel-mul', MUL_LEVELS, GROUPS_MUL);
+  var resDiv = renderPanel('panel-div', DIV_LEVELS, GROUPS_DIV);
 
-  var grandStars = resAdd.stars + resMul.stars;
-  var grandMax = resAdd.max + resMul.max;
-  var grandLevels = LEVELS.length + MUL_LEVELS.length;
+  var grandStars = resAdd.stars + resMul.stars + resDiv.stars;
+  var grandMax = resAdd.max + resMul.max + resDiv.max;
+  var grandLevels = LEVELS.length + MUL_LEVELS.length + DIV_LEVELS.length;
 
   document.getElementById('overall').textContent =
     '已獲得 ' + grandStars + ' / ' + grandMax + ' 顆星';
@@ -335,7 +353,8 @@ h1 .en{font-size:.86rem;color:var(--en);font-weight:700;margin-top:3px}
   var tabs = document.querySelectorAll('.tabs button');
   var panels = {
     addsub: document.getElementById('panel-addsub'),
-    mul: document.getElementById('panel-mul')
+    mul: document.getElementById('panel-mul'),
+    div: document.getElementById('panel-div')
   };
   Array.prototype.forEach.call(tabs, function(btn){
     btn.addEventListener('click', function(){
