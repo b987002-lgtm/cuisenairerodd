@@ -2,21 +2,21 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>古氏數棒・關卡 20 三位數減法（借位找零法）</title>
-<meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。三位數減三位數，十位和個位不夠減時，用找零法：把減數補到整百，用 100 去減後兩位得到零頭，再把零頭加回來。例如 456-178：100-78=22，456-200=256，256+22=278。共約 12 題。">
+<title>古氏數棒・關卡 20 三位數減法（挖空＋找零補棒）</title>
+<meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。三位數減法，左邊顯示百格板、橘色十棒與白色個位棒，學生可點選挖空去掉數棒，並在右邊找零區自己拿橘棒與白棒補回找零，最後算出答案。例如 613-258。共約 12 題。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 .nav-bar{margin-bottom:12px}
 .home-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;font-size:.9rem;font-weight:700;transition:border-color .15s}
 .home-btn:hover{border-color:var(--accent);color:var(--accent)}
-:root{--bg:#eaf1f6;--fg:#1d2b36;--card:#fff;--line:#c9d6e0;--accent:#0b7a75;--accent-fg:#fff;--ok:#2b8a3e;--bad:#c92a2a;--soft:#dbe7ef;--u:clamp(9px,2.6vw,14px);
+:root{--bg:#eaf1f6;--fg:#1d2b36;--card:#fff;--line:#c9d6e0;--accent:#0b7a75;--accent-fg:#fff;--ok:#2b8a3e;--bad:#c92a2a;--soft:#dbe7ef;--u:clamp(6.5px,1.9vw,10px);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14202a;--fg:#e8f0f6;--card:#1d2d3a;--line:#385064;--accent:#4fd1c5;--accent-fg:#0b2a2a;--ok:#69db7c;--bad:#ff8787;--soft:#26394a}}
 :root[data-theme="dark"]{--bg:#14202a;--fg:#e8f0f6;--card:#1d2d3a;--line:#385064;--accent:#4fd1c5;--accent-fg:#0b2a2a;--ok:#69db7c;--bad:#ff8787;--soft:#26394a}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.5}
-main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+main{max-width:740px;margin:0 auto;padding:16px 14px 40px}
 h1{font-size:1.4rem;margin:0 0 2px}
 .sub{margin:0 0 12px;opacity:.85}
 section{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
@@ -26,94 +26,102 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 .tabs button{min-height:3.2em}
 .tabs button[aria-pressed="true"],.btn.main{background:var(--accent);color:var(--accent-fg)}
 button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-/* 百格板 */
+
+/* 百格板 10x10 */
 .board100{
-  display:inline-block;
-  width:calc(var(--u)*4);
-  height:calc(var(--u)*4);
-  background:
-    repeating-linear-gradient(to right, transparent 0, transparent calc(var(--u) - 1px), rgba(0,0,0,.18) calc(var(--u) - 1px), rgba(0,0,0,.18) var(--u)),
-    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--u) - 1px), rgba(0,0,0,.18) calc(var(--u) - 1px), rgba(0,0,0,.18) var(--u)),
-    #fdd835;
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.4);
-  border-radius:3px;
-  flex-shrink:0;
-}
-/* 十棒 */
-.tensrod{
-  display:inline-block;
-  width:var(--u);
+  display:grid;
+  grid-template-columns:repeat(10,var(--u));
+  width:calc(var(--u)*10);
   height:calc(var(--u)*10);
-  background:
-    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--u) - 1.2px), rgba(0,0,0,.3) calc(var(--u) - 1.2px), rgba(0,0,0,.3) var(--u)),
-    #fb8c00;
+  background:#fdd835;
   box-shadow:0 0 0 1.5px rgba(0,0,0,.55);
   border-radius:4px;
+  overflow:hidden;
   flex-shrink:0;
 }
-/* 个位小棒 */
-.smallrod{
-  display:inline-block;
+.board100 .bcell{
   width:var(--u);
-  height:calc(var(--u) * var(--h,1));
-  background:
-    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--u) - 1.2px), rgba(0,0,0,.3) calc(var(--u) - 1.2px), rgba(0,0,0,.3) var(--u)),
-    var(--c);
-  box-shadow:0 0 0 1.5px rgba(0,0,0,.55);
+  height:var(--u);
+  border-right:.7px solid rgba(0,0,0,.18);
+  border-bottom:.7px solid rgba(0,0,0,.18);
+  transition:background .12s;
+}
+.board100 .bcell:nth-child(10n){border-right:0}
+.board100 .bcell:nth-child(n+91){border-bottom:0}
+.board100.gone{background:var(--bg);box-shadow:0 0 0 1.5px dashed var(--line)}
+.board100.gone .bcell{background:var(--bg);border-color:transparent}
+
+/* 十棒 */
+.rod10{
+  display:inline-flex;
+  flex-direction:column-reverse;
   border-radius:4px;
+  overflow:hidden;
+  box-shadow:0 0 0 1.5px rgba(0,0,0,.55);
+  background:#fb8c00;
   flex-shrink:0;
 }
-.vstack{display:inline-flex;flex-direction:column-reverse;gap:2px;flex-shrink:0}
-.train{display:inline-flex;align-items:flex-end;gap:3px;flex-wrap:wrap}
-/* 圈起来的框 */
-.box{
+.rod10 .cell{width:var(--u);height:var(--u);border-top:1.1px solid rgba(0,0,0,.3);transition:background .12s}
+.rod10 .cell:first-child{border-top:0}
+.rod10.gone{background:var(--bg);box-shadow:0 0 0 1.5px dashed var(--line)}
+.rod10.gone .cell{background:var(--bg);border-top:1.1px dashed var(--line)}
+
+/* 白棒（1） */
+.rod1{
   display:inline-flex;
-  align-items:flex-end;
-  gap:2px;
-  padding:4px;
-  border:2.5px solid var(--accent);
-  border-radius:8px;
-  background:var(--soft);
+  flex-direction:column-reverse;
+  border-radius:4px;
+  overflow:hidden;
+  box-shadow:0 0 0 1.5px rgba(0,0,0,.55);
+  background:#f5f5f5;
   flex-shrink:0;
 }
-/* 找回的 d 格 */
-.found{
-  display:inline-flex;
-  flex-direction:column;
-  align-items:center;
-  gap:3px;
-  flex-shrink:0;
+.rod1 .cell{width:var(--u);height:var(--u);transition:background .12s}
+.rod1.gone{background:var(--bg);box-shadow:0 0 0 1.5px dashed var(--line)}
+.rod1.gone .cell{background:var(--bg)}
+
+.click-rod{cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .1s}
+.click-rod:hover{transform:translateY(-2px)}
+
+/* 左右雙區工作台 */
+.work-area{display:grid;grid-template-columns:1.35fr 1fr;gap:10px;margin:10px 0 12px}
+@media (max-width:600px){.work-area{grid-template-columns:1fr}}
+.work-col{background:var(--soft);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.work-col.change-col{border:2px dashed var(--accent);background:transparent}
+.col-head{font-size:.92rem;font-weight:800;color:var(--accent);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.place-group{display:flex;flex-direction:column;gap:4px}
+.place-label{font-size:.78rem;font-weight:700;opacity:.8}
+.train{display:flex;align-items:flex-end;gap:5px;flex-wrap:wrap;min-height:28px}
+
+/* 找回區的取棒按鈕 */
+.tray-btns{display:flex;gap:8px;flex-wrap:wrap}
+.pick-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 10px;border-radius:10px;
+  border:2px solid var(--line);background:var(--card);color:var(--fg);
+  font:700 .88rem inherit;cursor:pointer;
 }
-.found .inner{
-  display:inline-flex;
-  padding:4px;
-  border:2px dashed var(--accent);
-  border-radius:6px;
-  background:var(--soft);
+.pick-btn:hover{border-color:var(--accent)}
+.swatch{display:inline-block;width:12px;height:18px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+.swatch.s10{background:#fb8c00}
+.swatch.s1{height:12px;background:#f5f5f5}
+.change-tray{
+  min-height:86px;padding:8px;border-radius:10px;
+  background:var(--soft);display:flex;align-items:flex-end;gap:5px;flex-wrap:wrap;
 }
-.found .cap{
-  font-size:.72rem;
-  font-weight:800;
-  color:var(--fg);
-  opacity:.85;
-}
-.arrow-inline{font-size:1.3rem;font-weight:800;align-self:center;color:var(--accent)}
-/* 先看看列 */
+.empty-tip{font-size:.82rem;opacity:.7;align-self:center}
+
 .pair-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:10px 12px;border-radius:10px;border:2px solid transparent;cursor:pointer;font-size:1rem;font-weight:700;--u:clamp(5px,1.5vw,8px)}
 .pair-row[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
-.pair-row .expr{font-size:.9rem;font-weight:600;line-height:1.4}
-.pair-row .expr b{color:var(--accent)}
-/* 题目 */
 .info{margin-top:12px;padding:12px;border-radius:10px;background:var(--soft);font-weight:600;min-height:3.2em;line-height:1.7}
 .dots{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
 .dots i{width:14px;height:14px;border-radius:50%;background:var(--soft);border:1.5px solid var(--line)}
 .dots i.on{background:var(--accent);border-color:var(--accent)}
 .dots i.cur{outline:2px solid var(--fg);outline-offset:1px}
 .line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 12px}
-.zone{min-width:2em;min-height:2.4em;border:3px dashed var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;padding:6px 10px;font-size:1.2rem;font-weight:800;opacity:.95}
+.zone{min-width:3.8em;min-height:2.4em;border:3px dashed var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;padding:6px 10px;font-size:1.5rem;font-weight:800;opacity:.95}
 .zone.hot{background:var(--soft);border-style:solid}
 .zone.shake{animation:sh .4s}
-.zone.num{min-width:3.6em;font-size:1.6rem}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .card{min-width:84px;padding:0 12px;height:52px;border-radius:12px;background:var(--soft);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:800;cursor:grab;touch-action:none;user-select:none;white-space:nowrap}
@@ -127,10 +135,6 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .arrow{text-align:center;font-weight:700;margin:4px 0 10px;opacity:.85}
 .eq{font-size:1.4rem;font-weight:800;letter-spacing:.04em}
 .story{background:var(--soft);padding:10px 12px;border-radius:10px;margin:8px 0;font-weight:600}
-.check{background:var(--soft);border:2px dashed var(--bad);border-radius:10px;padding:8px 12px;margin:6px 0 10px;font-weight:700;line-height:1.6}
-.check b{color:var(--bad)}
-.tens{color:#fb8c00;font-weight:800}
-.hundreds{color:#eab308;font-weight:800;text-shadow:0 1px 0 rgba(0,0,0,.18)}
 .bilingual{line-height:1.35}
 .bilingual .zy{font-size:.82rem;opacity:.75;letter-spacing:.02em;margin-top:1px}
 .bilingual .en{font-size:.85rem;opacity:.7;margin-top:2px;font-weight:500}
@@ -141,284 +145,281 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <div class="nav-bar">
   <a href="index.html" class="home-btn">← 回首頁 <span class="zy" style="font-size:.75rem;font-weight:500">ㄏㄨㄟˊ ㄕㄡˇ ㄧㄝˋ</span> <span class="en" style="font-size:.75rem;font-weight:500">Home</span></a>
 </div>
-<h1 class="bilingual"><div class="zh">關卡 20：三位數減法（借位找零法）</div><div class="zy">ㄍㄨㄢ ㄎㄚˇ ㄦˋ ㄕˊ：ㄙㄢ ㄨㄟˋ ㄕㄨˋ ㄐㄧㄢˇ ㄈㄚˇ</div><div class="en">Level 20: Three-digit Subtraction (Change-making)</div></h1>
-<p class="sub bilingual"><span class="zh">先看十位和個位夠不夠減。不夠減，就把減數補到整百，用 100 去減後兩位，再把零頭加回來。例如 456−178：100−78=22，456−200=256，256+22=278。</span><br><span class="zy">ㄒㄧㄢ ㄎㄢˋ ㄕˊ ㄨㄟˋ ㄏㄢˋ ㄍㄜˋ ㄨㄟˋ ㄍㄡˋ ㄅㄨˊ ㄍㄡˋ ㄐㄧㄢˇ。ㄅㄨˊ ㄍㄡˋ ㄐㄧㄢˇ，ㄐㄧㄡˋ ㄅㄚˇ ㄐㄧㄢˇ ㄕㄨˋ ㄅㄨˇ ㄉㄠˋ ㄓㄥˇ ㄅㄞˇ，ㄩㄥˋ 100 ㄑㄩˋ ㄐㄧㄢˇ ㄏㄡˋ ㄌㄧㄤˇ ㄨㄟˋ，ㄗㄞˋ ㄅㄚˇ ㄌㄧㄥˊ ㄊㄡˊ ㄐㄧㄚ ㄏㄨㄟˊ ㄌㄞˊ。</span><br><span class="en">First check whether the tens and ones are enough. If not, round the subtrahend up to the next hundred, use 100 minus the last two digits, and add the change back. For example 456−178: 100−78=22, 456−200=256, 256+22=278.</span></p>
+<h1 class="bilingual"><div class="zh">關卡 20：三位數減法（挖空＋找零補棒）</div><div class="zy">ㄍㄨㄢ ㄎㄚˇ ㄦˋ ㄕˊ：ㄙㄢ ㄨㄟˋ ㄕㄨˋ ㄐㄧㄢˇ ㄈㄚˇ</div><div class="en">Level 20: Three-digit Subtraction (Remove &amp; Make Change)</div></h1>
+<p class="sub bilingual"><span class="zh">點左邊的數棒把它挖空（例如先挖空百格板），再自己計算多扣了多少，從右邊拿橘棒或白棒補回來，最後選出答案。</span><br><span class="zy">ㄉㄧㄢˇ ㄗㄨㄛˇ ㄅㄧㄢ ㄉㄜ˙ ㄕㄨˋ ㄅㄤˋ ㄅㄚˇ ㄊㄚ ㄨㄚ ㄎㄨㄥ，ㄗㄞˋ ㄗˋ ㄐㄧˇ ㄐㄧˋ ㄙㄨㄢˋ ㄉㄨㄛ ㄎㄡˋ ㄌㄜ˙ ㄉㄨㄛ ㄕㄠˇ，ㄘㄨㄥˊ ㄧㄡˋ ㄅㄧㄢ ㄋㄚˊ ㄐㄩˊ ㄅㄤˋ ㄏㄨㄛˋ ㄅㄞˊ ㄅㄤˋ ㄅㄨˇ ㄏㄨㄟˊ ㄌㄞˊ，ㄗㄨㄟˋ ㄏㄡˋ ㄒㄩㄢˇ ㄔㄨ ㄉㄚˊ ㄢˋ。</span><br><span class="en">Click rods on the left to hollow them out, calculate how much change to add back on the right, then pick the final answer.</span></p>
 <div class="tabs"><button id="tL" aria-pressed="true">先看看<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄒㄧㄢ ㄎㄢˋ ㄎㄢˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Look first</span></button><button id="tP" aria-pressed="false">開始練習<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Practice</span></button></div>
 <section id="learn"></section>
 <section id="play" hidden></section>
 </main>
 <script>
 (function(){
-var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
 var SEQ=['A','A','B','A','C','A','D','A','B','A','C','D'];
 var KEY='cuisenaire-l20-stars';
 var $=function(id){return document.getElementById(id)};
 var Q=[],qi=0,busy=false,score=0,best=0,sel=-1,drag=null,hot=null;
+var pieces=[];      // 左邊原數數棒：{ kind:'100'|'10'|'1', gone:false }
+var changeRods=[];  // 右邊找回數棒：{ kind:'10'|'1' }
 try{best=+localStorage.getItem(KEY)||0}catch(e){}
 function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
 
-/* ---- 数棒 ---- */
-function smallRod(n){
-  if(n<=5){
-    return '<span class="smallrod" style="--c:'+C[n]+';--h:'+n+'" aria-label="'+n+' 格棒"></span>';
-  }
-  var r=n-5;
-  return '<span class="vstack" aria-label="5+'+r+'='+n+'">'+
-    '<span class="smallrod" style="--c:'+C[5]+';--h:5"></span>'+
-    '<span class="smallrod" style="--c:'+C[r]+';--h:'+r+'"></span>'+
-    '</span>';
+/* ---- 數棒元件 ---- */
+function makeBoard100(attr, gone, clickable){
+  var h='<span class="board100'+(gone?' gone':'')+(clickable?' click-rod':'')+'" '+attr+' aria-label="100 百格板'+(gone?'（已挖空）':'')+'">';
+  for(var i=0;i<100;i++) h+='<span class="bcell"></span>';
+  return h+'</span>';
 }
-function board100(){ return '<span class="board100"></span>'; }
-function tensrod(){ return '<span class="tensrod"></span>'; }
+function makeRod10(attr, gone, clickable){
+  var h='<span class="rod10'+(gone?' gone':'')+(clickable?' click-rod':'')+'" '+attr+' aria-label="10 橘棒'+(gone?'（已挖空）':'')+'">';
+  for(var i=0;i<10;i++) h+='<span class="cell"></span>';
+  return h+'</span>';
+}
+function makeRod1(attr, gone, clickable){
+  var h='<span class="rod1'+(gone?' gone':'')+(clickable?' click-rod':'')+'" '+attr+' aria-label="1 白棒'+(gone?'（已挖空）':'')+'">';
+  h+='<span class="cell"></span>';
+  return h+'</span>';
+}
 
-// a 的数棒：百位中后 circle 块框起（表示被减掉的整百）
-function aRodsWithBox(th, tt, to, circle){
-  var h='<span class="train">';
-  var remainH = th - circle;
-  // 百位剩余的
-  if(remainH > 0){
-    h+='<span style="display:inline-flex;align-items:flex-end;gap:3px">';
-    for(var i=0;i<remainH;i++) h+=board100();
-    h+='</span>';
-  }
-  // 百位框起的
-  if(circle > 0){
-    h+='<span class="box" aria-label="圈起 '+circle*100+'">';
-    for(var i=0;i<circle;i++) h+=board100();
-    h+='</span>';
-  }
-  // 十位
-  if(tt>0){
-    h+='<span style="display:inline-flex;align-items:flex-end;gap:2px">';
-    for(var i=0;i<tt;i++) h+=tensrod();
-    h+='</span>';
-  }
-  // 个位
-  if(to>0) h+=smallRod(to);
-  return h+'</span>';
+function buildPieces(n){
+  var list=[];
+  var h=Math.floor(n/100);
+  var t=Math.floor((n%100)/10);
+  var o=n%10;
+  for(var i=0;i<h;i++) list.push({kind:'100', gone:false});
+  for(var j=0;j<t;j++) list.push({kind:'10',  gone:false});
+  for(var k=0;k<o;k++) list.push({kind:'1',   gone:false});
+  return list;
 }
-// 找回的 d：十棒 + 个位棒，虚线框圈起
-function dRods(d){
-  var t=Math.floor(d/10), o=d%10;
-  var h='<span class="found">';
-  h+='<span class="inner"><span class="train">';
-  for(var i=0;i<t;i++) h+=tensrod();
-  if(o>0) h+=smallRod(o);
-  h+='</span></span>';
-  h+='<span class="cap">找回 '+d+'</span>';
-  return h+'</span>';
+
+function renderWorkArea(){
+  var groups=[
+    {kind:'100', label:'百位（黃色百格板 100）'},
+    {kind:'10',  label:'十位（橘色數棒 10）'},
+    {kind:'1',   label:'個位（白色數棒 1）'}
+  ];
+  var leftHtml='<div class="work-col">';
+  leftHtml+='<div class="col-head"><span>① 原來的數棒（點一下挖空去掉）</span></div>';
+  groups.forEach(function(g){
+    var items='';
+    pieces.forEach(function(p, idx){
+      if(p.kind!==g.kind) return;
+      var attr='data-piece="'+idx+'"';
+      if(g.kind==='100') items+=makeBoard100(attr, p.gone, true);
+      else if(g.kind==='10') items+=makeRod10(attr, p.gone, true);
+      else items+=makeRod1(attr, p.gone, true);
+    });
+    if(items){
+      leftHtml+='<div class="place-group">';
+      leftHtml+='  <div class="place-label">'+g.label+'</div>';
+      leftHtml+='  <div class="train">'+items+'</div>';
+      leftHtml+='</div>';
+    }
+  });
+  leftHtml+='</div>';
+
+  // 右邊：找零擺放區
+  var rightHtml='<div class="work-col change-col">';
+  rightHtml+='<div class="col-head"><span>② 找回來的數棒（自己拿）</span></div>';
+  rightHtml+='<div class="tray-btns">';
+  rightHtml+='  <button type="button" class="pick-btn" data-add="10"><span class="swatch s10"></span>+ 拿 10 橘棒</button>';
+  rightHtml+='  <button type="button" class="pick-btn" data-add="1"><span class="swatch s1"></span>+ 拿 1 白棒</button>';
+  rightHtml+='</div>';
+  rightHtml+='<div class="change-tray">';
+  if(changeRods.length===0){
+    rightHtml+='<span class="empty-tip">點上面按鈕拿找回的數棒（點已拿的數棒可放回）</span>';
+  }else{
+    changeRods.forEach(function(r, idx){
+      var attr='data-change="'+idx+'" title="點一下放回"';
+      if(r.kind==='10') rightHtml+=makeRod10(attr, false, true);
+      else rightHtml+=makeRod1(attr, false, true);
+    });
+  }
+  rightHtml+='</div>';
+  rightHtml+='</div>';
+
+  return '<div class="work-area">'+leftHtml+rightHtml+'</div>';
 }
-function formatNum(n){
-  if(n<10) return ''+n;
+
+function renderStaticSample(n){
   var h=Math.floor(n/100), t=Math.floor((n%100)/10), o=n%10;
-  if(h>0) return '<span class="hundreds">'+h+'</span><span class="tens">'+t+'</span>'+o;
-  return '<span class="tens">'+t+'</span>'+o;
+  var out='<span class="train">';
+  for(var i=0;i<h;i++) out+=makeBoard100('', false, false);
+  for(var j=0;j<t;j++) out+=makeRod10('', false, false);
+  for(var k=0;k<o;k++) out+=makeRod1('', false, false);
+  return out+'</span>';
 }
 
 /* ---- 先看看 ---- */
-var DEMOS=[[456,178],[523,267],[612,348],[734,256],[841,397],[905,678]];
+var DEMOS=[[613,258],[425,168],[532,276],[704,359]];
 function renderLearn(){
-  var h='<h2>找零法：補到整百，找回零頭</h2>';
-  h+='<p class="hint" style="margin:0 0 10px">左邊是原數，把後面要減掉的整百框起來；右邊是用 100 減掉後兩位後找回的零頭。</p>';
+  var h='<h2>點一組看看怎麼「挖空百格板＋拿找回數棒」</h2>';
+  h+='<p class="hint" style="margin:0 0 10px">碰到不夠減時，可以先在左邊挖空整百，再算一算多扣了多少，到右邊拿橘棒和白棒補回來。</p>';
   h+='<div id="pairs">';
   DEMOS.forEach(function(d,i){
-    var a=d[0],b=d[1];
-    var dLast=100-(b%100);
-    var roundH=(Math.floor(b/100)+1)*100;
+    var a=d[0],b=d[1],ans=a-b;
     h+='<div class="pair-row" data-pair="'+i+'" aria-pressed="'+(sel===i)+'">';
-    h+=aRodsWithBox(Math.floor(a/100),Math.floor((a%100)/10),a%10,roundH/100);
-    h+='<span class="arrow-inline">→</span>';
-    h+=dRods(dLast);
-    h+='<span class="expr">'+a+' − '+b+' = <b>'+(a-b)+'</b></span>';
+    h+='<strong>'+a+' − '+b+' ＝ '+ans+'</strong>';
     h+='</div>';
   });
   h+='</div>';
-  h+='<div class="info">'+(sel<0?'點上面任一組，看看「補整百、找回零頭」的過程。':infoText(sel))+'</div>';
+  h+='<div class="info">'+(sel<0?'點上面任一組，看看挖空與找零的步驟。':infoText(sel))+'</div>';
   h+='<div class="line" style="margin-top:14px"><button class="btn main" id="go">我看懂了，開始練習<br><span class="zy" style="font-size:.75rem">ㄨㄛˇ ㄎㄢˋ ㄉㄨㄥˇ ㄌㄜ˙，ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem">I got it — start</span></button></div>';
   $('learn').innerHTML=h;
 }
 function infoText(i){
-  var d=DEMOS[i],a=d[0],b=d[1];
-  var dLast=100-(b%100);
+  var d=DEMOS[i],a=d[0],b=d[1],ans=a-b;
   var roundH=(Math.floor(b/100)+1)*100;
-  var remain=a-roundH;
-  return '<div style="margin-bottom:6px"><b>① 看十位和個位：</b>'+a+' 的後兩位 '+(a%100)+' 不夠減 '+b+' 的後兩位 '+(b%100)+'。</div>'+
-    '<div style="margin-bottom:6px"><b>② 用 100 減後兩位：</b>100 − '+(b%100)+' = '+dLast+'，這就是找回的零頭。</div>'+
-    '<div style="margin-bottom:6px"><b>③ 減掉整百：</b>把 '+b+' 補到 '+roundH+'，'+a+' − '+roundH+' = '+remain+'。</div>'+
-    '<div style="margin-bottom:6px"><b>④ 加回零頭：</b>'+remain+' + '+dLast+' = '+(a-b)+'。</div>'+
-    '<div style="margin-top:8px;display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap">'+
-      aRodsWithBox(Math.floor(a/100),Math.floor((a%100)/10),a%10,roundH/100)+
-      '<span class="arrow-inline">→</span>'+
-      dRods(dLast)+
-    '</div>';
+  var change=roundH-b;
+  var ct=Math.floor(change/10), co=change%10;
+  return '<div style="margin-bottom:6px"><b>① 左邊挖空整百：</b>要減 '+b+'，先挖空 <b>'+(roundH/100)+' 個百格板（'+roundH+'）</b>，左邊剩下 '+(a-roundH)+'。</div>'+
+    '<div style="margin-bottom:6px"><b>② 右邊補回找零：</b>本來只減 '+b+'，多扣了 '+roundH+' − '+b+' ＝ <b>'+change+'</b>，所以從右邊拿 <b>'+ct+' 根橘棒、'+co+' 根白棒</b>補回來。</div>'+
+    '<div style="margin-bottom:8px">'+renderStaticSample(change)+'</div>'+
+    '<div><b>③ 合起來：</b>'+(a-roundH)+' + '+change+' ＝ <b>'+ans+'</b>。</div>';
 }
 
-/* ---- 出题 ---- */
+/* ---- 出題 ---- */
 function genQ(){
-  for(var i=0;i<500;i++){
-    var th=rnd(3,9), tt=rnd(0,9), to=rnd(0,9);
+  for(var i=0;i<400;i++){
+    var th=rnd(3,8), tt=rnd(0,9), to=rnd(0,9);
     var a=th*100+tt*10+to;
-    var aLast2=tt*10+to;
-    var bh=rnd(1,th-1);           // bh < th，保证 a - b > 0
-    var bt=rnd(0,9), bo=rnd(0,9);
-    var bLast2=bt*10+bo;
-    var b=bh*100+bLast2;
-    if(bLast2 <= aLast2) continue;   // 需要借位
-    if(b <= 0) continue;
-    var dLast=100-bLast2;
-    var roundH=(bh+1)*100;
-    var remain=a-roundH;
-    if(remain<0) continue;
-    return {a:a,b:b,d:dLast,roundH:roundH,remain:remain,ans:a-b,
-            th:th,tt:tt,to:to,bh:bh,bt:bt,bo:bo};
+    var bh=rnd(1,th-1), bt=rnd(1,9), bo=rnd(1,9);
+    var b=bh*100+bt*10+bo;
+    if(a-b>=100 && a<=999){
+      return {a:a, b:b, ans:a-b};
+    }
   }
-  return {a:456,b:178,d:22,roundH:200,remain:256,ans:278,
-          th:4,tt:5,to:6,bh:1,bt:7,bo:8};
+  return {a:613, b:258, ans:355};
 }
-function buildNumOptions(ans,d,remain){
+function buildNumOptions(ans){
   var opts=[ans], pool=[];
-  // 必放：忘记加回（ans-d）
-  var trap=ans-d;
-  if(trap>0&&trap!==ans)pool.push(trap);
-  var cands=[ans-1,ans+1,ans-2,ans+2,ans+10,ans-10,ans+100,ans-100];
+  var cands=[ans-100,ans+100,ans-10,ans+10,ans-1,ans+1,ans-2,ans+2];
   cands.forEach(function(v){
-    if(v>0&&v<1000&&v!==ans&&pool.indexOf(v)<0)pool.push(v);
+    if(v>0&&v<1000&&v!==ans&&opts.indexOf(v)<0&&pool.indexOf(v)<0)pool.push(v);
   });
-  var rest=pool.slice(1);
-  shuffle(rest);
-  var finalPool=[pool[0]||ans+1].concat(rest);
-  while(opts.length<4&&finalPool.length)opts.push(finalPool.shift());
-  return shuffle(opts);
-}
-function buildC(q){
-  var correct=q.a+'−'+q.roundH+'+'+q.d;
-  var cands=[
-    q.a+'−'+q.roundH,
-    q.a+'−'+q.roundH+'−'+q.d,
-    q.a+'+'+q.roundH+'−'+q.d,
-    q.a+'−'+q.b
-  ];
-  var pool=[];
-  cands.forEach(function(s){ if(s!==correct&&pool.indexOf(s)<0)pool.push(s); });
   shuffle(pool);
-  return shuffle([correct].concat(pool.slice(0,3)));
+  while(opts.length<4&&pool.length)opts.push(pool.shift());
+  return shuffle(opts);
 }
 function makeQ(code,prev){
   var q, guard=0;
-  do{ q=genQ(); }while(q.ans===prev&&++guard<30);
+  do{ q=genQ(); }while(q.a===prev&&++guard<30);
   q.t=code; q.miss=0;
-  if(code==='C'){
-    q.opts=buildC(q);
-    q.ansStr=q.a+'−'+q.roundH+'+'+q.d;
-  }else{
-    q.opts=buildNumOptions(q.ans,q.d,q.remain);
-    if(code==='D'){
-      var stories=[
-        '倉庫有 '+q.a+' 個箱子，運走 '+q.b+' 個，還剩幾個？',
-        '書架上有 '+q.a+' 本書，借走 '+q.b+' 本，還剩幾本？',
-        '停車場有 '+q.a+' 輛車，開走 '+q.b+' 輛，還剩幾輛？'
-      ];
-      q.story=stories[rnd(0,2)];
-    }
+  q.opts=buildNumOptions(q.ans);
+  if(code==='D'){
+    var stories=[
+      '倉庫裡有 '+q.a+' 箱飲料，搬走了 '+q.b+' 箱，還剩幾箱？',
+      '圖書館有 '+q.a+' 本故事書，借出了 '+q.b+' 本，還剩幾本？',
+      '農場有 '+q.a+' 顆蛋，賣出了 '+q.b+' 顆，還剩幾顆？'
+    ];
+    q.story=stories[rnd(0,2)];
   }
   return q;
 }
-function newRound(){
+function startRound(){
   Q=[];var p=0;
-  SEQ.forEach(function(code){var q=makeQ(code,p);p=q.ans;Q.push(q)});
-  qi=0;score=0;busy=false;renderQ();
+  SEQ.forEach(function(code){var q=makeQ(code,p);p=q.a;Q.push(q)});
+  qi=0;score=0;busy=false;
+  loadQuestion();
+}
+function loadQuestion(){
+  if(qi>=Q.length)return renderEnd();
+  pieces=buildPieces(Q[qi].a);
+  changeRods=[];
+  renderQ();
 }
 function dots(){var h='<div class="dots">';for(var i=0;i<Q.length;i++)h+='<i class="'+(i<qi?'on':'')+(i===qi?' cur':'')+'"></i>';return h+'</div>'}
 
 function renderQ(){
   if(qi>=Q.length)return renderEnd();
   var q=Q[qi],h=dots();
-  var circle=q.roundH/100;
-  if(q.t==='A'){
-    h+='<h2>'+q.a+' − '+q.b+' 是多少？</h2>';
-    h+='<div class="check">看十位和個位：<b>'+q.a+' 的後兩位 '+(q.a%100)+' 不夠減 '+q.b+' 的後兩位 '+(q.b%100)+'</b>。把 '+q.b+' 補到 '+q.roundH+'，用 100 減後兩位。</div>';
-    h+='<div class="line" style="align-items:flex-end;gap:10px">';
-    h+=aRodsWithBox(q.th,q.tt,q.to,circle);
-    h+='<span class="arrow-inline">→</span>';
-    h+=dRods(q.d);
-    h+='</div>';
-    h+='<p class="hint" style="margin:0 0 6px;text-align:center">框起來的是要減掉的 '+q.roundH+'，右邊是 100−'+(q.b%100)+' 找回的 '+q.d+'</p>';
-    h+='<div class="line"><span class="eq">'+q.remain+' + '+q.d+' = </span><div class="zone num" data-drop="1">?</div></div>';
-    h+='<p class="arrow">選答案：</p>';
-    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+formatNum(v)+'</div>'}).join('')+'</div>';
-  }else if(q.t==='B'){
-    h+='<h2>算出答案，拖進框裡。</h2>';
-    h+='<div class="line"><span class="eq">'+q.a+' − '+q.b+' = </span><div class="zone num" data-drop="1">?</div></div>';
-    h+='<div class="check">後兩位 '+(q.a%100)+' 不夠減 '+(q.b%100)+'。100 − '+(q.b%100)+' = '+q.d+'，'+q.a+' − '+q.roundH+' = '+q.remain+'，'+q.remain+' + '+q.d+' = ?</div>';
-    h+='<p class="arrow">選答案：</p>';
-    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+formatNum(v)+'</div>'}).join('')+'</div>';
-  }else if(q.t==='C'){
-    h+='<h2>這堆數棒表示哪一個算式？</h2>';
-    h+='<div class="line" style="align-items:flex-end;gap:10px">';
-    h+=aRodsWithBox(q.th,q.tt,q.to,circle);
-    h+='<span class="arrow-inline">→</span>';
-    h+=dRods(q.d);
-    h+='</div>';
-    h+='<p class="hint" style="margin:0 0 6px;text-align:center">框起來的 '+q.roundH+' 是被減掉的，右邊找回 '+q.d+'</p>';
-    h+='<div class="line"><div class="zone" data-drop="1" style="min-width:7em">?</div></div>';
-    h+='<p class="arrow">選算式：</p>';
-    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'" style="width:auto;padding:0 12px;font-size:1rem">'+v+'</div>'}).join('')+'</div>';
-  }else{
-    h+='<h2>聽故事，算算看還剩多少。</h2>';
+  if(q.t==='D'){
+    h+='<h2>聽故事，點數棒挖空、再補回找零數棒，選出答案。</h2>';
     h+='<div class="story">'+q.story+'</div>';
-    h+='<div class="check">後兩位 '+(q.a%100)+' 不夠減 '+(q.b%100)+'。100 − '+(q.b%100)+' = '+q.d+'，'+q.a+' − '+q.roundH+' = '+q.remain+'。</div>';
-    h+='<div class="line" style="align-items:flex-end;gap:10px">';
-    h+=aRodsWithBox(q.th,q.tt,q.to,circle);
-    h+='<span class="arrow-inline">→</span>';
-    h+=dRods(q.d);
-    h+='</div>';
-    h+='<div class="line"><span class="eq">'+q.remain+' + '+q.d+' = </span><div class="zone num" data-drop="1">?</div></div>';
-    h+='<p class="arrow">選答案：</p>';
-    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+formatNum(v)+'</div>'}).join('')+'</div>';
+  }else if(q.t==='C'){
+    h+='<h2>挖空去掉數棒、再從右邊拿找零數棒補回來，還剩多少？</h2>';
+  }else{
+    h+='<h2>'+q.a+' − '+q.b+' ＝ ?</h2>';
   }
+  h+=renderWorkArea();
+  h+='<div class="line"><span class="eq">'+q.a+' − '+q.b+' ＝ </span><div class="zone" data-drop="1">?</div><button type="button" class="btn" id="resetPieces" style="padding:7px 12px;font-size:.9rem">全部重設</button></div>';
+  h+='<p class="arrow">把答案拖進框裡：</p>';
+  h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
   h+='<p class="msg" id="msg" aria-live="polite"></p>';
   $('play').innerHTML=h;
 }
+
 function renderEnd(){
   var st=score>=11?3:score>=9?2:1,s='';
   for(var i=0;i<3;i++)s+=i<st?'★':'☆';
   if(st>best){best=st;try{localStorage.setItem(KEY,best)}catch(e){}}
-  $('play').innerHTML='<div class="res"><h2>完成關卡 20！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄍㄨㄢ ㄎㄚˇ ㄦˋ ㄕˊ</span><br><span class="en" style="font-size:.8rem">Level 20 complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>第一次就答對 '+score+' / '+Q.length+' 題。</p><p class="hint">目前最佳:'+best+' 顆星</p><div class="line" style="justify-content:center"><button class="btn main" id="again">再玩一次<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄗㄞˋ ㄨㄢˊ ㄧ ㄘˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Play again</span></button><button class="btn" id="back">回去看找零<br><span class="zy" style="font-size:.75rem">ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄓㄠˇ ㄌㄧㄥˊ</span><br><span class="en" style="font-size:.72rem">Back</span></button></div></div>';
+  $('play').innerHTML='<div class="res"><h2>完成關卡 20！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄍㄨㄢ ㄎㄚˇ ㄦˋ ㄕˊ</span><br><span class="en" style="font-size:.8rem">Level 20 complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>第一次就答對 '+score+' / '+Q.length+' 題。</p><p class="hint">目前最佳：'+best+' 顆星</p><div class="line" style="justify-content:center"><button class="btn main" id="again">再玩一次<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄗㄞˋ ㄨㄢˊ ㄧ ㄘˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Play again</span></button><button class="btn" id="back">回去看數棒<br><span class="zy" style="font-size:.75rem">ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄕㄨˋ ㄅㄤˋ</span><br><span class="en" style="font-size:.72rem">Back</span></button></div></div>';
 }
+
 function say(t,k){var m=$('msg');if(m){m.textContent=t;m.className='msg'+(k?' '+k:'')}}
 function right(txt){
   busy=true;if(!Q[qi].miss)score++;
   say(txt,'ok');
-  setTimeout(function(){qi++;busy=false;renderQ()},1800);
+  setTimeout(function(){qi++;busy=false;loadQuestion()},1600);
 }
 function wrong(txt,z){
   Q[qi].miss=1;say(txt,'bad');
   if(z){z.classList.remove('shake');void z.offsetWidth;z.classList.add('shake')}
 }
-function feedback(q){
-  if(q.t==='C'){
-    return '對了！就是 '+q.a+' − '+q.roundH+' + '+q.d+'。框起 '+q.roundH+' 扣掉，右邊找回 '+q.d+'。';
-  }
-  return '對了！'+q.a+' − '+q.b+'：後兩位不夠減，100−'+(q.b%100)+'='+q.d+'，'+q.a+'−'+q.roundH+'='+q.remain+'，'+q.remain+'+'+q.d+'='+q.ans+'。';
-}
-function wrongText(q){
-  if(q.t==='C')return '看看框裡：扣掉的是 '+q.roundH+'，右邊是找回的 '+q.d+'。';
-  return '後兩位 '+(q.a%100)+' 不夠減 '+(q.b%100)+'，先算 100−'+(q.b%100)+'='+q.d+'，再算 '+q.a+'−'+q.roundH+'='+q.remain+'，最後加回 '+q.d+'。';
-}
 function onDrop(v,z,el){
   if(busy||z.dataset.done)return;
-  var q=Q[qi],ok;
-  if(q.t==='C'){ ok=(v===q.ansStr); }
-  else{ ok=(+v===q.ans); }
-  if(ok){
-    z.innerHTML=q.t==='C'?v:formatNum(q.ans);
+  var q=Q[qi];
+  if(+v===q.ans){
+    z.textContent=String(q.ans);
     z.dataset.done=1;el.remove();
-    right(feedback(q));
+    right('答對了！'+q.a+' − '+q.b+' ＝ '+q.ans+'！');
   }else{
-    wrong(wrongText(q),z);
+    wrong('再數一數左邊剩下的數棒加上右邊找回來的數棒，重新選一個答案。',z);
   }
 }
+
+/* ---- 點擊事件：挖空原數棒 / 取放找回數棒 ---- */
+$('play').addEventListener('click',function(e){
+  if(busy){
+    if(e.target.id==='again')startRound();
+    if(e.target.id==='back')show(false);
+    return;
+  }
+  var pEl=e.target.closest('[data-piece]');
+  if(pEl){
+    var idx=+pEl.dataset.piece;
+    if(pieces[idx]){
+      pieces[idx].gone=!pieces[idx].gone;
+      renderQ();
+    }
+    return;
+  }
+  var addBtn=e.target.closest('[data-add]');
+  if(addBtn){
+    var kind=addBtn.dataset.add;
+    if(changeRods.length<30){
+      changeRods.push({kind:kind});
+      // 保持十棒在前、白棒在後，方便孩子點數
+      changeRods.sort(function(a,b){return (+b.kind)-(+a.kind)});
+      renderQ();
+    }
+    return;
+  }
+  var cEl=e.target.closest('[data-change]');
+  if(cEl){
+    var cIdx=+cEl.dataset.change;
+    changeRods.splice(cIdx,1);
+    renderQ();
+    return;
+  }
+  if(e.target.id==='resetPieces'){
+    pieces.forEach(function(p){ p.gone=false; });
+    changeRods=[];
+    renderQ();
+    return;
+  }
+  if(e.target.id==='again')startRound();
+  if(e.target.id==='back')show(false);
+});
 
 /* ---- 拖曳 ---- */
 function zoneAt(x,y){var t=document.elementFromPoint(x,y);return t&&t.closest?t.closest('[data-drop]'):null}
@@ -445,21 +446,17 @@ function endDrag(e,cancel){
 document.addEventListener('pointerup',function(e){endDrag(e,false)});
 document.addEventListener('pointercancel',function(e){endDrag(e,true)});
 
-/* ---- 事件 ---- */
+/* ---- 分頁 ---- */
 function show(p){
   $('learn').hidden=p;$('play').hidden=!p;
   $('tL').setAttribute('aria-pressed',!p);$('tP').setAttribute('aria-pressed',p);
-  if(p&&!Q.length)newRound();
+  if(p&&!Q.length)startRound();
 }
 $('tL').onclick=function(){show(false)};$('tP').onclick=function(){show(true)};
 $('learn').addEventListener('click',function(e){
   if(e.target.closest('#go')){show(true);return}
   var row=e.target.closest('.pair-row');if(!row)return;
   sel=+row.dataset.pair;renderLearn();
-});
-$('play').addEventListener('click',function(e){
-  if(e.target.id==='again')newRound();
-  if(e.target.id==='back')show(false);
 });
 renderLearn();
 })();

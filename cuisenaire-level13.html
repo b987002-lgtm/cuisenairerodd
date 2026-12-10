@@ -2,14 +2,14 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>古氏數棒・關卡 13 10 的減法</title>
-<meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。先複習加法好朋友 1+9、2+8、3+7、4+6、5+5，再練習 10 的減法：10-9、10-8…10-1。用橘色十棒挖空拿走的部分，讓小朋友看到 10 減掉幾根還剩幾根。共約 12 題。">
+<title>古氏數棒・關卡 13 10 的減法（點選挖空）</title>
+<meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。先複習加法好朋友 1+9、2+8、3+7、4+6、5+5，再練習 10 的減法：10-9、10-8…10-1。學生自己點選橘色十棒的格子挖空拿走的部分，再選出剩下幾格。共約 12 題。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 .nav-bar{margin-bottom:12px}
 .home-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;font-size:.9rem;font-weight:700;transition:border-color .15s}
 .home-btn:hover{border-color:var(--accent);color:var(--accent)}
-:root{--bg:#eaf1f6;--fg:#1d2b36;--card:#fff;--line:#c9d6e0;--accent:#0b7a75;--accent-fg:#fff;--ok:#2b8a3e;--bad:#c92a2a;--soft:#dbe7ef;--u:clamp(11px,3.6vw,20px);
+:root{--bg:#eaf1f6;--fg:#1d2b36;--card:#fff;--line:#c9d6e0;--accent:#0b7a75;--accent-fg:#fff;--ok:#2b8a3e;--bad:#c92a2a;--soft:#dbe7ef;--u:clamp(12px,3.8vw,22px);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14202a;--fg:#e8f0f6;--card:#1d2d3a;--line:#385064;--accent:#4fd1c5;--accent-fg:#0b2a2a;--ok:#69db7c;--bad:#ff8787;--soft:#26394a}}
 :root[data-theme="dark"]{--bg:#14202a;--fg:#e8f0f6;--card:#1d2d3a;--line:#385064;--accent:#4fd1c5;--accent-fg:#0b2a2a;--ok:#69db7c;--bad:#ff8787;--soft:#26394a}
@@ -26,19 +26,17 @@ h2{font-size:1.1rem;margin:0 0 10px}
 .tabs button{min-height:3.2em}
 .tabs button[aria-pressed="true"],.btn.main{background:var(--accent);color:var(--accent-fg)}
 button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.rod{display:inline-flex;flex-direction:column-reverse;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(0,0,0,.55);vertical-align:bottom;background:var(--c);flex-shrink:0}
-.cell{width:var(--u);height:var(--u);border-top:1.2px solid rgba(0,0,0,.3)}
+.rod{display:inline-flex;flex-direction:column-reverse;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(0,0,0,.55);vertical-align:bottom;background:var(--c);flex-shrink:0}
+.cell{width:var(--u);height:var(--u);border-top:1.2px solid rgba(0,0,0,.3);transition:background .12s}
 .cell:last-child{border-top:0}
-/* 10 棒挖空：被拿走的部分用背景色挖空 + 虛線 */
+.cell.click-cell{cursor:pointer;user-select:none;-webkit-user-select:none}
+.cell.click-cell:hover{filter:brightness(1.08)}
 .cell.gone{background:var(--bg);border-top:1.2px dashed var(--line)}
-/* 未知的虛線框（幾個格子） */
 .ghost-box{background:transparent;box-shadow:0 0 0 1.5px var(--accent)}
 .ghost-box .cell{background:transparent;border-top:1px dashed var(--line)}
 .vstack{display:inline-flex;flex-direction:column-reverse;gap:2px;flex-shrink:0}
 .train{display:inline-flex;align-items:flex-end;flex-wrap:nowrap;gap:3px;max-width:100%;overflow-x:auto;padding-bottom:2px}
-.numval{display:inline-flex;align-items:flex-end;gap:6px;flex-shrink:0}
 .op{font-size:1.4rem;font-weight:800;margin:0 4px;align-self:center;flex-shrink:0}
-.calc-row{display:flex;align-items:flex-end;gap:6px;overflow-x:auto;padding:6px 2px 10px;margin:4px 0 10px}
 .pair-row{display:flex;align-items:flex-end;gap:8px;flex-wrap:nowrap;overflow-x:auto;margin:8px 0;padding:8px;border-radius:10px;border:2px solid transparent;cursor:pointer}
 .pair-row[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
 .val{align-self:center}
@@ -47,7 +45,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .dots i{width:14px;height:14px;border-radius:50%;background:var(--soft);border:1.5px solid var(--line)}
 .dots i.on{background:var(--accent);border-color:var(--accent)}
 .dots i.cur{outline:2px solid var(--fg);outline-offset:1px}
-.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 12px}
 .zone{min-width:calc(var(--u)*2);min-height:calc(var(--u) + 20px);border:3px dashed var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;padding:6px;font-size:1.2rem;font-weight:800;opacity:.95;flex-wrap:nowrap;gap:3px;overflow-x:auto}
 .zone.hot{background:var(--soft);border-style:solid}
 .zone.shake{animation:sh .4s}
@@ -61,7 +59,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
 .res{text-align:center;padding:10px}
 .stars{font-size:2.6rem;letter-spacing:6px}
-.hint{font-size:.9rem;opacity:.8}
+.hint{font-size:.9rem;opacity:.85}
 .arrow{text-align:center;font-weight:700;margin:4px 0 10px;opacity:.85}
 .eq{font-size:1.5rem;font-weight:800;letter-spacing:.04em}
 .story{background:var(--soft);padding:10px 12px;border-radius:10px;margin:8px 0;font-weight:600}
@@ -75,8 +73,8 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <div class="nav-bar">
   <a href="index.html" class="home-btn">← 回首頁 <span class="zy" style="font-size:.75rem;font-weight:500">ㄏㄨㄟˊ ㄕㄡˇ ㄧㄝˋ</span> <span class="en" style="font-size:.75rem;font-weight:500">Home</span></a>
 </div>
-<h1 class="bilingual"><div class="zh">關卡 13：10 的減法</div><div class="zy">ㄍㄨㄢ ㄎㄚˇ ㄕˊ ㄙㄢ：10 ㄉㄜ˙ ㄐㄧㄢˇ ㄈㄚˇ</div><div class="en">Level 13: Subtracting from 10</div></h1>
-<p class="sub bilingual"><span class="zh">1 和 9、2 和 8、3 和 7、4 和 6、5 和 5 是加法好朋友。知道好朋友，就會算 10 的減法。</span><br><span class="zy">1 ㄏㄢˋ 9、2 ㄏㄢˋ 8、3 ㄏㄢˋ 7、4 ㄏㄢˋ 6、5 ㄏㄢˋ 5 ㄕˋ ㄐㄧㄚ ㄈㄚˇ ㄏㄠˇ ㄆㄥˊ ㄧㄡˇ。ㄓ ㄉㄠˋ ㄏㄠˇ ㄆㄥˊ ㄧㄡˇ，ㄐㄧㄡˋ ㄏㄨㄟˋ ㄙㄨㄢˋ 10 ㄉㄜ˙ ㄐㄧㄢˇ ㄈㄚˇ。</span><br><span class="en">1 &amp; 9, 2 &amp; 8, 3 &amp; 7, 4 &amp; 6, 5 &amp; 5 are best friends that make 10. Knowing them lets you subtract from 10.</span></p>
+<h1 class="bilingual"><div class="zh">關卡 13：10 的減法（點選挖空）</div><div class="zy">ㄍㄨㄢ ㄎㄚˇ ㄕˊ ㄙㄢ：10 ㄉㄜ˙ ㄐㄧㄢˇ ㄈㄚˇ</div><div class="en">Level 13: Subtracting from 10 (Click to Remove)</div></h1>
+<p class="sub bilingual"><span class="zh">點一下橘色十棒的格子，把拿走的部分挖空（再點一下可取消），數一數還剩幾格！</span><br><span class="zy">ㄉㄧㄢˇ ㄧ ㄒㄧㄚˋ ㄐㄩˊ ㄙㄜˋ ㄕˊ ㄅㄤˋ ㄉㄜ˙ ㄍㄜˊ ㄗ˙，ㄅㄚˇ ㄋㄚˊ ㄗㄡˇ ㄉㄜ˙ ㄅㄨˋ ㄈㄣˋ ㄨㄚ ㄎㄨㄥ，ㄕㄨˇ ㄧ ㄕㄨˇ ㄏㄞˊ ㄕㄥˋ ㄐㄧˇ ㄍㄜˊ！</span><br><span class="en">Click cells on the orange 10-rod to hollow out what you take away (click again to undo), then count what is left!</span></p>
 <div class="tabs"><button id="tL" aria-pressed="true">先看看<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄒㄧㄢ ㄎㄢˋ ㄎㄢˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Look first</span></button><button id="tP" aria-pressed="false">開始練習<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Practice</span></button></div>
 <section id="learn"></section>
 <section id="play" hidden></section>
@@ -85,16 +83,16 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 (function(){
 var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
 var N=['','白','紅','淺綠','紫','黃','深綠','黑','棕','深藍','橙'];
-var SEQ=['A','A','B','A','C','A','B','D','A','C','B','D']; // 12 題
+var SEQ=['A','A','B','A','C','A','B','D','A','C','B','D'];
 var KEY='cuisenaire-l13-stars';
 var $=function(id){return document.getElementById(id)};
 var Q=[],qi=0,busy=false,score=0,best=0,sel=-1,drag=null,hot=null;
+var cellsGone=[false,false,false,false,false,false,false,false,false,false];
 try{best=+localStorage.getItem(KEY)||0}catch(e){}
 function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
 
 /* ---- 數棒顯示 ---- */
-// 1~5 單根；6~9 垂直堆疊：黃色 5 棒在下，上面疊 (n-5) 小棒
 function smallRod(n){
   if(n<=5){
     var h='<span class="rod" style="--c:'+C[n]+'" aria-label="'+N[n]+'棒 '+n+'">';
@@ -112,17 +110,11 @@ function smallRod(n){
   h+='</span>';
   return h;
 }
-// 10 根橘棒，上方 n 格挖空（拿走）
-function tenHollow(n){
-  var h='<span class="rod" style="--c:#fb8c00" aria-label="10 根橘棒，拿走 '+n+'">';
-  for(var i=0;i<10-n;i++)h+='<span class="cell"></span>';
-  for(var i=0;i<n;i++)h+='<span class="cell gone"></span>';
-  return h+'</span>';
-}
-// 未知的虛線框，高 n 格
-function ghostRod(n){
-  var h='<span class="rod ghost-box" aria-label="?'+n+'格">';
-  for(var i=0;i<n;i++)h+='<span class="cell"></span>';
+function interactiveTenRod(){
+  var h='<span class="rod" style="--c:#fb8c00" aria-label="10 格橘棒（點格子挖空）">';
+  for(var i=0;i<10;i++){
+    h+='<span class="cell click-cell'+(cellsGone[i]?' gone':'')+'" data-cell="'+i+'"></span>';
+  }
   return h+'</span>';
 }
 
@@ -147,7 +139,7 @@ function renderLearn(){
 }
 function infoText(i){
   var a=FRIENDS[i][0],b=FRIENDS[i][1];
-  return a+' 和 '+b+' 是好朋友，'+a+' + '+b+' = 10。所以 10 - '+a+' = '+b+'，10 - '+b+' = '+a+'。';
+  return a+' 和 '+b+' 是好朋友，'+a+' + '+b+' = 10。所以 10 − '+a+' = '+b+'，10 − '+b+' = '+a+'。';
 }
 
 /* ---- 出題 ---- */
@@ -174,8 +166,8 @@ function makeQ(code,prev){
   do{ n=rnd(1,9); }while(n===prev&&++guard<30);
   q.n=n; q.ans=10-n;
   if(code==='C'){
-    q.k=10-n;   // 已知剩下 k
-    q.ans=n;    // 答案 = 減數
+    q.k=10-n;
+    q.ans=n;
     q.opts=optionsC(n);
   }else{
     q.opts=optionsFor(n);
@@ -193,7 +185,13 @@ function makeQ(code,prev){
 function newRound(){
   Q=[];var p=0;
   SEQ.forEach(function(code){var q=makeQ(code,p);p=q.n;Q.push(q)});
-  qi=0;score=0;busy=false;renderQ();
+  qi=0;score=0;busy=false;
+  loadQuestion();
+}
+function loadQuestion(){
+  if(qi>=Q.length)return renderEnd();
+  cellsGone=[false,false,false,false,false,false,false,false,false,false];
+  renderQ();
 }
 function dots(){var h='<div class="dots">';for(var i=0;i<Q.length;i++)h+='<i class="'+(i<qi?'on':'')+(i===qi?' cur':'')+'"></i>';return h+'</div>'}
 
@@ -201,40 +199,37 @@ function renderQ(){
   if(qi>=Q.length)return renderEnd();
   var q=Q[qi],h=dots();
   if(q.t==='A'){
-    h+='<h2>10 根橘棒，拿走 '+q.n+' 根，還剩幾根？</h2>';
-    h+='<div class="line" style="align-items:flex-end;gap:14px">';
-    h+='<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">'+tenHollow(q.n)+'<span class="hint">10 根</span></div>';
-    h+='<span class="op">−</span>';
-    h+='<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">'+smallRod(q.n)+'<span class="hint">拿走 '+q.n+'</span></div>';
+    h+='<h2>點橘棒挖空 '+q.n+' 格，看看還剩幾格？</h2>';
+    h+='<div class="line" style="align-items:flex-end;gap:16px">';
+    h+='<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">'+interactiveTenRod()+'<span class="hint">點格子挖空（10 格）</span></div>';
     h+='</div>';
-    h+='<div class="line"><span class="eq">10 - '+q.n+' = </span><div class="zone num" data-drop="1">?</div></div>';
+    h+='<div class="line"><span class="eq">10 − '+q.n+' = </span><div class="zone num" data-drop="1">?</div><button type="button" class="btn" id="resetCells" style="padding:7px 12px;font-size:.9rem">重設橘棒</button></div>';
     h+='<p class="arrow">選答案：</p>';
     h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
   }else if(q.t==='B'){
-    h+='<h2>算出答案，拖進框裡。</h2>';
-    h+='<div class="line"><span class="eq">10 - '+q.n+' = </span><div class="zone num" data-drop="1">?</div></div>';
+    h+='<h2>點橘棒挖空 '+q.n+' 格，或直接算出答案。</h2>';
+    h+='<div class="line" style="align-items:flex-end;gap:16px">';
+    h+='<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">'+interactiveTenRod()+'<span class="hint">10 格橘棒</span></div>';
+    h+='</div>';
+    h+='<div class="line"><span class="eq">10 − '+q.n+' = </span><div class="zone num" data-drop="1">?</div><button type="button" class="btn" id="resetCells" style="padding:7px 12px;font-size:.9rem">重設橘棒</button></div>';
     h+='<p class="arrow">選答案：</p>';
     h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
   }else if(q.t==='C'){
     h+='<h2>10 減掉多少，才會剩下 '+q.k+'？</h2>';
-    h+='<div class="line" style="align-items:flex-end;gap:10px">';
-    h+='<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">';
-    h+='<span class="vstack" aria-label="'+q.k+' 加 ? 等於 10">'+smallRod(q.k)+ghostRod(q.n)+'</span>';
-    h+='<span class="hint">'+q.k+' + ? = 10</span>';
+    h+='<p class="hint" style="margin:0 0 6px">試著挖空橘棒，讓橘棒剛好剩下 '+q.k+' 格，數一數挖空了幾格！</p>';
+    h+='<div class="line" style="align-items:flex-end;gap:16px">';
+    h+='<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">'+interactiveTenRod()+'<span class="hint">10 格橘棒</span></div>';
     h+='</div>';
-    h+='</div>';
-    h+='<div class="line"><span class="eq">10 - </span><div class="zone num" data-drop="1">?</div><span class="eq"> = '+q.k+'</span></div>';
-    h+='<p class="arrow">? 是幾格？選答案：</p>';
+    h+='<div class="line"><span class="eq">10 − </span><div class="zone num" data-drop="1">?</div><span class="eq"> = '+q.k+'</span><button type="button" class="btn" id="resetCells" style="padding:7px 12px;font-size:.9rem">重設橘棒</button></div>';
+    h+='<p class="arrow">挖空了幾格？選答案：</p>';
     h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
   }else{
-    h+='<h2>聽故事，算算看還剩多少。</h2>';
+    h+='<h2>聽故事，點橘棒挖空，算算看還剩多少。</h2>';
     h+='<div class="story">'+q.story+'</div>';
-    h+='<div class="line" style="align-items:flex-end;gap:14px">';
-    h+='<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">'+tenHollow(q.n)+'<span class="hint">10 個</span></div>';
-    h+='<span class="op">−</span>';
-    h+='<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">'+smallRod(q.n)+'<span class="hint">拿走 '+q.n+'</span></div>';
+    h+='<div class="line" style="align-items:flex-end;gap:16px">';
+    h+='<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">'+interactiveTenRod()+'<span class="hint">點格子挖空 '+q.n+' 個</span></div>';
     h+='</div>';
-    h+='<div class="line"><span class="eq">10 - '+q.n+' = </span><div class="zone num" data-drop="1">?</div></div>';
+    h+='<div class="line"><span class="eq">10 − '+q.n+' = </span><div class="zone num" data-drop="1">?</div><button type="button" class="btn" id="resetCells" style="padding:7px 12px;font-size:.9rem">重設橘棒</button></div>';
     h+='<p class="arrow">選答案：</p>';
     h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
   }
@@ -251,7 +246,7 @@ function say(t,k){var m=$('msg');if(m){m.textContent=t;m.className='msg'+(k?' '+
 function right(txt){
   busy=true;if(!Q[qi].miss)score++;
   say(txt,'ok');
-  setTimeout(function(){qi++;busy=false;renderQ()},1500);
+  setTimeout(function(){qi++;busy=false;loadQuestion()},1500);
 }
 function wrong(txt,z){
   Q[qi].miss=1;say(txt,'bad');
@@ -259,14 +254,13 @@ function wrong(txt,z){
 }
 function feedback(q){
   if(q.t==='C'){
-    return '對了！10 - '+q.n+' = '+q.k+'，所以 ? 是 '+q.n+'。'+q.n+' 和 '+q.k+' 是好朋友。';
+    return '對了！10 − '+q.n+' = '+q.k+'，挖空了 '+q.n+' 格。'+q.n+' 和 '+q.k+' 是好朋友。';
   }
-  return '對了！10 - '+q.n+' = '+q.ans+'。'+q.n+' 和 '+q.ans+' 是好朋友。';
+  return '對了！10 − '+q.n+' = '+q.ans+'。'+q.n+' 和 '+q.ans+' 是好朋友。';
 }
 function wrongText(q){
-  if(q.t==='C')return '數數看虛線框有幾格，那就是答案。';
-  if(q.t==='A'||q.t==='D')return '再數數看，拿走 '+q.n+' 根後，橘棒還剩幾格。';
-  return '再想想，10 減掉 '+q.n+'，'+q.n+' 的好朋友是誰？';
+  if(q.t==='C')return '把橘棒挖空到只剩 '+q.k+' 格，數數看挖空了幾格。';
+  return '再點橘棒挖空 '+q.n+' 格，數數看還剩幾格。';
 }
 function onDrop(v,z,el){
   if(busy||z.dataset.done)return;
@@ -318,6 +312,23 @@ $('learn').addEventListener('click',function(e){
   sel=+row.dataset.pair;renderLearn();
 });
 $('play').addEventListener('click',function(e){
+  if(busy){
+    if(e.target.id==='again')newRound();
+    if(e.target.id==='back')show(false);
+    return;
+  }
+  var cEl=e.target.closest('[data-cell]');
+  if(cEl){
+    var idx=+cEl.dataset.cell;
+    cellsGone[idx]=!cellsGone[idx];
+    renderQ();
+    return;
+  }
+  if(e.target.id==='resetCells'){
+    cellsGone=[false,false,false,false,false,false,false,false,false,false];
+    renderQ();
+    return;
+  }
   if(e.target.id==='again')newRound();
   if(e.target.id==='back')show(false);
 });

@@ -2,23 +2,23 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>古氏數棒・關卡 14 十幾減幾（破十法）</title>
-<meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。十幾減幾，先寫出算式，判斷個位不夠減，才把 1 個十破開：先算 10 減幾，再把個位加回來。例如 15-8：5 不夠減 8，10-8=2，2+5=7。共約 12 題。">
+<title>古氏數棒・關卡 14 十幾減幾（挖空＋找零補棒）</title>
+<meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。十幾減幾，左邊顯示 1 根橘色十棒與個位白棒，學生自己點選橘棒挖空去掉，再在右邊找零區拿白棒補回找零，最後選出答案。例如 15-8。共約 12 題。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 .nav-bar{margin-bottom:12px}
 .home-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;font-size:.9rem;font-weight:700;transition:border-color .15s}
 .home-btn:hover{border-color:var(--accent);color:var(--accent)}
-:root{--bg:#eaf1f6;--fg:#1d2b36;--card:#fff;--line:#c9d6e0;--accent:#0b7a75;--accent-fg:#fff;--ok:#2b8a3e;--bad:#c92a2a;--soft:#dbe7ef;--u:clamp(11px,3.6vw,20px);
+:root{--bg:#eaf1f6;--fg:#1d2b36;--card:#fff;--line:#c9d6e0;--accent:#0b7a75;--accent-fg:#fff;--ok:#2b8a3e;--bad:#c92a2a;--soft:#dbe7ef;--u:clamp(10px,3.2vw,16px);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14202a;--fg:#e8f0f6;--card:#1d2d3a;--line:#385064;--accent:#4fd1c5;--accent-fg:#0b2a2a;--ok:#69db7c;--bad:#ff8787;--soft:#26394a}}
 :root[data-theme="dark"]{--bg:#14202a;--fg:#e8f0f6;--card:#1d2d3a;--line:#385064;--accent:#4fd1c5;--accent-fg:#0b2a2a;--ok:#69db7c;--bad:#ff8787;--soft:#26394a}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.5}
-main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+main{max-width:740px;margin:0 auto;padding:16px 14px 40px}
 h1{font-size:1.45rem;margin:0 0 2px}
-.sub{margin:0 0 12px;opacity:.8}
+.sub{margin:0 0 12px;opacity:.85}
 section{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
 h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 .tabs{display:flex;gap:8px;margin-bottom:12px}
@@ -26,30 +26,74 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 .tabs button{min-height:3.2em}
 .tabs button[aria-pressed="true"],.btn.main{background:var(--accent);color:var(--accent-fg)}
 button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.rod{display:inline-flex;flex-direction:column-reverse;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(0,0,0,.55);vertical-align:bottom;background:var(--c);flex-shrink:0}
-.cell{width:var(--u);height:var(--u);border-top:1.2px solid rgba(0,0,0,.3)}
-.cell:last-child{border-top:0}
-.cell.gone{background:var(--bg);border-top:1.2px dashed var(--line)}
-.ghost-box{background:transparent;box-shadow:0 0 0 1.5px var(--accent)}
-.ghost-box .cell{background:transparent;border-top:1px dashed var(--line)}
-.vstack{display:inline-flex;flex-direction:column-reverse;gap:2px;flex-shrink:0}
-.train{display:inline-flex;align-items:flex-end;flex-wrap:nowrap;gap:3px;max-width:100%;overflow-x:auto;padding-bottom:2px}
-.numval{display:inline-flex;align-items:flex-end;gap:6px;flex-shrink:0}
-.op{font-size:1.4rem;font-weight:800;margin:0 4px;align-self:center;flex-shrink:0}
-.calc-row{display:flex;align-items:flex-end;gap:6px;overflow-x:auto;padding:6px 2px 10px;margin:4px 0 10px}
-.pair-row{display:flex;align-items:flex-end;gap:8px;flex-wrap:nowrap;overflow-x:auto;margin:8px 0;padding:8px;border-radius:10px;border:2px solid transparent;cursor:pointer}
+
+/* 十棒與白棒 */
+.rod10{
+  display:inline-flex;
+  flex-direction:column-reverse;
+  border-radius:4px;
+  overflow:hidden;
+  box-shadow:0 0 0 1.5px rgba(0,0,0,.55);
+  background:#fb8c00;
+  flex-shrink:0;
+}
+.rod10 .cell{width:var(--u);height:var(--u);border-top:1.1px solid rgba(0,0,0,.3);transition:background .12s}
+.rod10 .cell:first-child{border-top:0}
+.rod10.gone{background:var(--bg);box-shadow:0 0 0 1.5px dashed var(--line)}
+.rod10.gone .cell{background:var(--bg);border-top:1.1px dashed var(--line)}
+
+.rod1{
+  display:inline-flex;
+  flex-direction:column-reverse;
+  border-radius:4px;
+  overflow:hidden;
+  box-shadow:0 0 0 1.5px rgba(0,0,0,.55);
+  background:#f5f5f5;
+  flex-shrink:0;
+}
+.rod1 .cell{width:var(--u);height:var(--u);transition:background .12s}
+.rod1.gone{background:var(--bg);box-shadow:0 0 0 1.5px dashed var(--line)}
+.rod1.gone .cell{background:var(--bg)}
+
+.click-rod{cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .1s}
+.click-rod:hover{transform:translateY(-2px)}
+
+/* 左右雙區工作台 */
+.work-area{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin:10px 0 12px}
+@media (max-width:580px){.work-area{grid-template-columns:1fr}}
+.work-col{background:var(--soft);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:10px}
+.work-col.change-col{border:2px dashed var(--accent);background:transparent}
+.col-head{font-size:.92rem;font-weight:800;color:var(--accent);display:flex;align-items:center;justify-content:space-between;gap:6px}
+.place-group{display:flex;flex-direction:column;gap:4px}
+.place-label{font-size:.78rem;font-weight:700;opacity:.8}
+.train{display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap;min-height:28px}
+
+.tray-btns{display:flex;gap:8px;flex-wrap:wrap}
+.pick-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 12px;border-radius:10px;
+  border:2px solid var(--line);background:var(--card);color:var(--fg);
+  font:700 .9rem inherit;cursor:pointer;
+}
+.pick-btn:hover{border-color:var(--accent)}
+.swatch{display:inline-block;width:13px;height:13px;border-radius:3px;background:#f5f5f5;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+.change-tray{
+  min-height:80px;padding:8px;border-radius:10px;
+  background:var(--soft);display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap;
+}
+.empty-tip{font-size:.82rem;opacity:.7;align-self:center}
+
+.pair-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:10px 12px;border-radius:10px;border:2px solid transparent;cursor:pointer;font-size:1rem;font-weight:700;--u:clamp(7px,2vw,10px)}
 .pair-row[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
-.val{align-self:center}
 .info{margin-top:12px;padding:12px;border-radius:10px;background:var(--soft);font-weight:600;min-height:3.2em;line-height:1.7}
 .dots{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
 .dots i{width:14px;height:14px;border-radius:50%;background:var(--soft);border:1.5px solid var(--line)}
 .dots i.on{background:var(--accent);border-color:var(--accent)}
 .dots i.cur{outline:2px solid var(--fg);outline-offset:1px}
-.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
-.zone{min-width:calc(var(--u)*2);min-height:calc(var(--u) + 20px);border:3px dashed var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;padding:6px;font-size:1.2rem;font-weight:800;opacity:.95;flex-wrap:nowrap;gap:3px;overflow-x:auto}
+.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 12px}
+.zone{min-width:3.4em;min-height:2.4em;border:3px dashed var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;padding:6px 10px;font-size:1.5rem;font-weight:800;opacity:.95}
 .zone.hot{background:var(--soft);border-style:solid}
 .zone.shake{animation:sh .4s}
-.zone.num{min-width:3.4em;font-size:1.7rem}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .card{min-width:64px;padding:0 10px;height:52px;border-radius:12px;background:var(--soft);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:800;cursor:grab;touch-action:none;user-select:none;white-space:nowrap}
@@ -61,9 +105,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .stars{font-size:2.6rem;letter-spacing:6px}
 .hint{font-size:.9rem;opacity:.85;line-height:1.6}
 .arrow{text-align:center;font-weight:700;margin:4px 0 10px;opacity:.85}
-.eq{font-size:1.5rem;font-weight:800;letter-spacing:.04em}
-.check{background:var(--soft);border:2px dashed var(--bad);border-radius:10px;padding:8px 12px;margin:6px 0 10px;font-weight:700;line-height:1.6}
-.check b{color:var(--bad)}
+.eq{font-size:1.45rem;font-weight:800;letter-spacing:.04em}
 .story{background:var(--soft);padding:10px 12px;border-radius:10px;margin:8px 0;font-weight:600}
 .bilingual{line-height:1.35}
 .bilingual .zy{font-size:.82rem;opacity:.75;letter-spacing:.02em;margin-top:1px}
@@ -75,91 +117,106 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <div class="nav-bar">
   <a href="index.html" class="home-btn">← 回首頁 <span class="zy" style="font-size:.75rem;font-weight:500">ㄏㄨㄟˊ ㄕㄡˇ ㄧㄝˋ</span> <span class="en" style="font-size:.75rem;font-weight:500">Home</span></a>
 </div>
-<h1 class="bilingual"><div class="zh">關卡 14：十幾減幾（破十法）</div><div class="zy">ㄍㄨㄢ ㄎㄚˇ ㄕˊ ㄙˋ：ㄕˊ ㄐㄧˇ ㄐㄧㄢˇ ㄐㄧˇ（ㄆㄛˋ ㄕˊ ㄈㄚˇ）</div><div class="en">Level 14: Teen Minus One-digit (Break-Ten Method)</div></h1>
-<p class="sub bilingual"><span class="zh">先看個位夠不夠減。不夠減，才把 1 個十破開：先算 10 減幾，再把個位加回來。</span><br><span class="zy">ㄒㄧㄢ ㄎㄢˋ ㄍㄜˋ ㄨㄟˋ ㄍㄡˋ ㄅㄨˊ ㄍㄡˋ ㄐㄧㄢˇ。ㄅㄨˊ ㄍㄡˋ ㄐㄧㄢˇ，ㄘㄞˊ ㄅㄚˇ 1 ㄍㄜ˙ ㄕˊ ㄆㄛˋ ㄎㄞ：ㄒㄧㄢ ㄙㄨㄢˋ 10 ㄐㄧㄢˇ ㄐㄧˇ，ㄗㄞˋ ㄅㄚˇ ㄍㄜˋ ㄨㄟˋ ㄐㄧㄚ ㄏㄨㄟˊ ㄌㄞˊ。</span><br><span class="en">First check whether the ones are enough. If not, break a ten: do 10 minus the number, then add the ones back.</span></p>
+<h1 class="bilingual"><div class="zh">關卡 14：十幾減幾（挖空＋找零補棒）</div><div class="zy">ㄍㄨㄢ ㄎㄚˇ ㄕˊ ㄙˋ：ㄕˊ ㄐㄧˇ ㄐㄧㄢˇ ㄐㄧˇ</div><div class="en">Level 14: Teen Minus One-digit (Remove &amp; Make Change)</div></h1>
+<p class="sub bilingual"><span class="zh">個位不夠減時，點左邊的橘棒（10）挖空，算算多扣了多少，再從右邊拿白棒（1）補回來，最後選出答案。</span><br><span class="zy">ㄍㄜˋ ㄨㄟˋ ㄅㄨˊ ㄍㄡˋ ㄐㄧㄢˇ ㄕˊ，ㄉㄧㄢˇ ㄗㄨㄛˇ ㄅㄧㄢ ㄉㄜ˙ ㄐㄩˊ ㄅㄤˋ（10）ㄨㄚ ㄎㄨㄥ，ㄙㄨㄢˋ ㄙㄨㄢˋ ㄉㄨㄛ ㄎㄡˋ ㄌㄜ˙ ㄉㄨㄛ ㄕㄠˇ，ㄗㄞˋ ㄘㄨㄥˊ ㄧㄡˋ ㄅㄧㄢ ㄋㄚˊ ㄅㄞˊ ㄅㄤˋ（1）ㄅㄨˇ ㄏㄨㄟˊ ㄌㄞˊ，ㄗㄨㄟˋ ㄏㄡˋ ㄒㄩㄢˇ ㄔㄨ ㄉㄚˊ ㄢˋ。</span><br><span class="en">When ones are not enough, click the orange 10-rod on the left to hollow it out, take back white 1-rods on the right for the change, then pick the answer.</span></p>
 <div class="tabs"><button id="tL" aria-pressed="true">先看看<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄒㄧㄢ ㄎㄢˋ ㄎㄢˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Look first</span></button><button id="tP" aria-pressed="false">開始練習<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Practice</span></button></div>
 <section id="learn"></section>
 <section id="play" hidden></section>
 </main>
 <script>
 (function(){
-var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
-var N=['','白','紅','淺綠','紫','黃','深綠','黑','棕','深藍','橙'];
-var SEQ=['A','A','A','B','A','C','A','D','B','A','C','D']; // 12 題
+var SEQ=['A','A','A','B','A','C','A','D','B','A','C','D'];
 var KEY='cuisenaire-l14-stars';
 var $=function(id){return document.getElementById(id)};
 var Q=[],qi=0,busy=false,score=0,best=0,sel=-1,drag=null,hot=null;
+var pieces=[];
+var changeCount=0;
 try{best=+localStorage.getItem(KEY)||0}catch(e){}
 function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
 
-/* ---- 數棒顯示 ---- */
-function smallRod(n){
-  if(n<=5){
-    var h='<span class="rod" style="--c:'+C[n]+'" aria-label="'+N[n]+'棒 '+n+'">';
-    for(var i=0;i<n;i++)h+='<span class="cell"></span>';
-    return h+'</span>';
-  }
-  var r=n-5;
-  var h='<span class="vstack" aria-label="5+'+r+'='+n+'">';
-  h+='<span class="rod" style="--c:'+C[5]+'" aria-label="黃棒 5">';
-  for(var i=0;i<5;i++)h+='<span class="cell"></span>';
-  h+='</span>';
-  h+='<span class="rod" style="--c:'+C[r]+'" aria-label="'+N[r]+'棒 '+r+'">';
-  for(var i=0;i<r;i++)h+='<span class="cell"></span>';
-  h+='</span>';
-  h+='</span>';
-  return h;
-}
-function orange(){
-  var h='<span class="rod" style="--c:#fb8c00" aria-label="橘棒 10">';
-  for(var i=0;i<10;i++)h+='<span class="cell"></span>';
+/* ---- 數棒元件 ---- */
+function makeRod10(attr, gone, clickable){
+  var h='<span class="rod10'+(gone?' gone':'')+(clickable?' click-rod':'')+'" '+attr+' aria-label="10 橘棒'+(gone?'（已挖空）':'')+'">';
+  for(var i=0;i<10;i++) h+='<span class="cell"></span>';
   return h+'</span>';
 }
-function tenHollow(n){
-  var h='<span class="rod" style="--c:#fb8c00" aria-label="10 根橘棒，拿走 '+n+'">';
-  for(var i=0;i<10-n;i++)h+='<span class="cell"></span>';
-  for(var i=0;i<n;i++)h+='<span class="cell gone"></span>';
+function makeRod1(attr, gone, clickable){
+  var h='<span class="rod1'+(gone?' gone':'')+(clickable?' click-rod':'')+'" '+attr+' aria-label="1 白棒'+(gone?'（已挖空）':'')+'">';
+  h+='<span class="cell"></span>';
   return h+'</span>';
 }
-function teenRods(n){
+function buildPieces(n){
+  var list=[{kind:'10', gone:false}];
   var o=n%10;
-  var h='<span class="numval">';
-  h+='<span class="train">'+orange()+'</span>';
-  if(o>0)h+='<span class="train">'+smallRod(o)+'</span>';
-  h+='</span>';
-  return h;
+  for(var k=0;k<o;k++) list.push({kind:'1', gone:false});
+  return list;
 }
 
-/* ---- 先看看：帶數棒 + 四步講解 ---- */
+function renderWorkArea(){
+  var leftHtml='<div class="work-col">';
+  leftHtml+='<div class="col-head"><span>① 原來的數棒（點一下挖空去掉）</span></div>';
+  var tenHtml='', oneHtml='';
+  pieces.forEach(function(p, idx){
+    var attr='data-piece="'+idx+'"';
+    if(p.kind==='10') tenHtml+=makeRod10(attr, p.gone, true);
+    else oneHtml+=makeRod1(attr, p.gone, true);
+  });
+  leftHtml+='<div class="place-group"><div class="place-label">十位（橘色數棒 10）</div><div class="train">'+tenHtml+'</div></div>';
+  if(oneHtml){
+    leftHtml+='<div class="place-group"><div class="place-label">個位（白色數棒 1）</div><div class="train">'+oneHtml+'</div></div>';
+  }
+  leftHtml+='</div>';
+
+  var rightHtml='<div class="work-col change-col">';
+  rightHtml+='<div class="col-head"><span>② 找回來的數棒（自己拿）</span></div>';
+  rightHtml+='<div class="tray-btns">';
+  rightHtml+='  <button type="button" class="pick-btn" data-add1="1"><span class="swatch"></span>+ 拿 1 白棒</button>';
+  rightHtml+='</div>';
+  rightHtml+='<div class="change-tray">';
+  if(changeCount===0){
+    rightHtml+='<span class="empty-tip">點上面按鈕拿找回的白棒（點已拿的白棒可放回）</span>';
+  }else{
+    for(var i=0;i<changeCount;i++){
+      rightHtml+=makeRod1('data-change="'+i+'" title="點一下放回"', false, true);
+    }
+  }
+  rightHtml+='</div>';
+  rightHtml+='</div>';
+
+  return '<div class="work-area">'+leftHtml+rightHtml+'</div>';
+}
+
+function renderStaticOnes(n){
+  var out='<span class="train">';
+  for(var i=0;i<n;i++) out+=makeRod1('', false, false);
+  return out+'</span>';
+}
+
+/* ---- 先看看 ---- */
 var DEMOS=[[15,8],[13,6],[17,9],[12,5],[16,7],[14,9]];
 function renderLearn(){
-  var h='<h2>點一組看看破十法</h2>';
-  h+='<p class="hint" style="margin:0 0 10px">左邊是原來的十幾，中間是拿走的數量，右邊是答案。點開看四步。</p>';
+  var h='<h2>點一組看看怎麼「挖空橘棒＋拿找回白棒」</h2>';
+  h+='<p class="hint" style="margin:0 0 10px">個位不夠減時，在左邊點 10 橘棒挖空，算出 10 減幾多扣了多少，再到右邊拿白棒補回來。</p>';
   h+='<div id="pairs">';
   DEMOS.forEach(function(d,i){
     var a=d[0],b=d[1],s=a-b;
     h+='<div class="pair-row" data-pair="'+i+'" aria-pressed="'+(sel===i)+'">';
-    h+='<span class="train">'+teenRods(a)+'</span>';
-    h+='<span class="op">−</span>';
-    h+='<span class="train">'+smallRod(b)+'</span>';
-    h+='<span class="op">=</span>';
-    h+='<strong class="val" style="min-width:2em;font-size:1.4rem">'+s+'</strong>';
+    h+='<strong>'+a+' − '+b+' ＝ '+s+'</strong>';
     h+='</div>';
   });
   h+='</div>';
-  h+='<div class="info">'+(sel<0?'點上面一組，看看算式、判斷個位，最後才破十。':infoText(sel))+'</div>';
+  h+='<div class="info">'+(sel<0?'點上面一組，看看挖空與補白棒的步驟。':infoText(sel))+'</div>';
   h+='<div class="line" style="margin-top:14px"><button class="btn main" id="go">我看懂了，開始練習<br><span class="zy" style="font-size:.75rem">ㄨㄛˇ ㄎㄢˋ ㄉㄨㄥˇ ㄌㄜ˙，ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem">I got it — start</span></button></div>';
   $('learn').innerHTML=h;
 }
 function infoText(i){
   var d=DEMOS[i],a=d[0],b=d[1],s=a-b;
-  var o=a%10, bt=10-b, final=bt+o;
-  return '<div style="margin-bottom:6px"><b>① 先寫出算式：</b>'+a+' − '+b+' = ?</div>'+
-    '<div style="margin-bottom:6px"><b>② 看個位：</b>'+o+' 不夠減 '+b+'（因為 '+o+' < '+b+'）→ 要把 1 個十破開。</div>'+
-    '<div style="margin-bottom:6px"><b>③ 破十：</b>10 − '+b+' = '+bt+'</div>'+
-    '<div style="margin-bottom:6px"><b>④ 加回個位：</b>'+bt+' + '+o+' = '+final+'</div>'+
-    '<div>所以 '+a+' − '+b+' = '+s+'。</div>';
+  var o=a%10, bt=10-b;
+  return '<div style="margin-bottom:6px"><b>① 左邊挖空橘棒（10）：</b>個位 '+o+' 不夠減 '+b+'，直接點左邊的 <b>10 橘棒挖空</b>，左邊剩下 <b>'+o+' 根白棒</b>。</div>'+
+    '<div style="margin-bottom:6px"><b>② 右邊補回找零：</b>本來只減 '+b+'，卻扣了 10，多扣了 10 − '+b+' ＝ <b>'+bt+'</b>，所以從右邊拿 <b>'+bt+' 根白棒</b>補回來。</div>'+
+    '<div style="margin-bottom:8px">'+renderStaticOnes(bt)+'</div>'+
+    '<div><b>③ 合起來：</b>左邊 '+o+' 根 ＋ 右邊 '+bt+' 根 ＝ <b>'+s+'</b>。</div>';
 }
 
 /* ---- 出題 ---- */
@@ -183,92 +240,46 @@ function makeQ(code,prevA){
   var q,guard=0;
   do{ q=genQ(); }while(q.a===prevA&&++guard<30);
   q.t=code; q.miss=0;
-  if(code==='C'){
-    if(Math.random()<0.5){
-      q.cMode='break';
-      q.cAns=q.breakTen;
-    }else{
-      q.cMode='join';
-      q.cAns=q.ans;
-    }
-    var opts=[q.cAns],pool=[];
-    var cands=[q.breakTen, q.ans, q.sub, q.ones, q.cAns+1, q.cAns-1, q.cAns+2];
-    cands.forEach(function(v){
-      if(v>=0&&v<=9&&v!==q.cAns&&opts.indexOf(v)<0&&pool.indexOf(v)<0)pool.push(v);
-    });
-    shuffle(pool);
-    while(opts.length<4&&pool.length)opts.push(pool.shift());
-    q.opts=shuffle(opts);
-  }else{
-    q.opts=optionsFor(q);
-    if(code==='D'){
-      var stories=[
-        '樹上有 '+q.a+' 隻小鳥，飛走了 '+q.b+' 隻，還剩幾隻？',
-        '盤子上有 '+q.a+' 塊餅乾，吃掉 '+q.b+' 塊，還剩幾塊？',
-        '有 '+q.a+' 顆彈珠，送給別人 '+q.b+' 顆，還剩幾顆？'
-      ];
-      q.story=stories[rnd(0,2)];
-    }
+  q.opts=optionsFor(q);
+  if(code==='D'){
+    var stories=[
+      '樹上有 '+q.a+' 隻小鳥，飛走了 '+q.b+' 隻，還剩幾隻？',
+      '盤子上有 '+q.a+' 塊餅乾，吃掉 '+q.b+' 塊，還剩幾塊？',
+      '有 '+q.a+' 顆彈珠，送給別人 '+q.b+' 顆，還剩幾顆？'
+    ];
+    q.story=stories[rnd(0,2)];
   }
   return q;
 }
 function newRound(){
   Q=[];var p=0;
   SEQ.forEach(function(code){var q=makeQ(code,p);p=q.a;Q.push(q)});
-  qi=0;score=0;busy=false;renderQ();
+  qi=0;score=0;busy=false;
+  loadQuestion();
+}
+function loadQuestion(){
+  if(qi>=Q.length)return renderEnd();
+  pieces=buildPieces(Q[qi].a);
+  changeCount=0;
+  renderQ();
 }
 function dots(){var h='<div class="dots">';for(var i=0;i<Q.length;i++)h+='<i class="'+(i<qi?'on':'')+(i===qi?' cur':'')+'"></i>';return h+'</div>'}
 
 function renderQ(){
   if(qi>=Q.length)return renderEnd();
   var q=Q[qi],h=dots();
-  var o=q.ones, b=q.b, bt=q.breakTen, ans=q.ans;
-
-  if(q.t==='A'||q.t==='D'){
-    if(q.t==='D'){
-      h+='<h2>聽故事，先寫出算式，再算算看。</h2>';
-      h+='<div class="story">'+q.story+'</div>';
-    }else{
-      h+='<h2>先看個位夠不夠減，不夠才拆十。</h2>';
-    }
-    h+='<div class="line"><span class="eq">'+q.a+' − '+q.b+' = </span><div class="zone num" data-drop="1">?</div></div>';
-    h+='<div class="check">看個位：<b>'+o+' 不夠減 '+b+'</b>（因為 '+o+' < '+b+'）→ 所以要把 1 個十破開。</div>';
-    h+='<div class="line" style="align-items:flex-end;gap:10px">';
-    h+='<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">'+tenHollow(b)+'<span class="hint">10 − '+b+' = '+bt+'</span></div>';
-    h+='<span class="op">+</span>';
-    h+='<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">'+smallRod(o)+'<span class="hint">個位 '+o+'</span></div>';
-    h+='</div>';
-    h+='<div class="line"><span class="eq">'+bt+' + '+o+' = </span><span class="hint">剛剛的答案</span></div>';
-    h+='<p class="arrow">把答案拖進框裡：</p>';
-    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
-  }else if(q.t==='B'){
-    h+='<h2>算出答案，拖進框裡。</h2>';
-    h+='<div class="line"><span class="eq">'+q.a+' − '+q.b+' = </span><div class="zone num" data-drop="1">?</div></div>';
-    h+='<div class="check">看個位：<b>'+o+' 不夠減 '+b+'</b>（因為 '+o+' < '+b+'）→ 要把 1 個十破開。</div>';
-    h+='<p class="arrow">選答案：</p>';
-    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
+  if(q.t==='D'){
+    h+='<h2>聽故事，點橘棒挖空、再補回找零白棒，選出答案。</h2>';
+    h+='<div class="story">'+q.story+'</div>';
+  }else if(q.t==='C'){
+    h+='<h2>挖空 10 橘棒，再從右邊拿找零白棒補回來，還剩多少？</h2>';
   }else{
-    if(q.cMode==='break'){
-      h+='<h2>先算破十這一步：10 − '+b+' = ?</h2>';
-      h+='<div class="line"><span class="eq">'+q.a+' − '+b+' = </span><span class="hint">先不算這個</span></div>';
-      h+='<div class="check">看個位：<b>'+o+' 不夠減 '+b+'</b> → 先把 10 破開，算 10 − '+b+'。</div>';
-      h+='<div class="line" style="align-items:flex-end;gap:10px">';
-      h+='<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">'+tenHollow(b)+'<span class="hint">10 根，拿走 '+b+'</span></div>';
-      h+='</div>';
-      h+='<div class="line"><span class="eq">10 − '+b+' = </span><div class="zone num" data-drop="1">?</div></div>';
-    }else{
-      h+='<h2>破十後，再把個位加回來：'+bt+' + '+o+' = ?</h2>';
-      h+='<div class="line"><span class="eq">'+q.a+' − '+b+' = </span><span class="hint">先算出 '+bt+'，再加 '+o+'</span></div>';
-      h+='<div class="line" style="align-items:flex-end;gap:10px">';
-      h+='<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">'+smallRod(bt)+'<span class="hint">'+bt+'</span></div>';
-      h+='<span class="op">+</span>';
-      h+='<div style="display:inline-flex;flex-direction:column;align-items:center;gap:4px">'+smallRod(o)+'<span class="hint">'+o+'</span></div>';
-      h+='</div>';
-      h+='<div class="line"><span class="eq">'+bt+' + '+o+' = </span><div class="zone num" data-drop="1">?</div></div>';
-    }
-    h+='<p class="arrow">選答案：</p>';
-    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
+    h+='<h2>'+q.a+' − '+q.b+' ＝ ?</h2>';
   }
+  h+=renderWorkArea();
+  h+='<div class="line"><span class="eq">'+q.a+' − '+q.b+' ＝ </span><div class="zone" data-drop="1">?</div><button type="button" class="btn" id="resetPieces" style="padding:7px 12px;font-size:.9rem">全部重設</button></div>';
+  h+='<p class="arrow">把答案拖進框裡：</p>';
+  h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
   h+='<p class="msg" id="msg" aria-live="polite"></p>';
   $('play').innerHTML=h;
 }
@@ -276,43 +287,27 @@ function renderEnd(){
   var st=score>=11?3:score>=9?2:1,s='';
   for(var i=0;i<3;i++)s+=i<st?'★':'☆';
   if(st>best){best=st;try{localStorage.setItem(KEY,best)}catch(e){}}
-  $('play').innerHTML='<div class="res"><h2>完成關卡 14！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄍㄨㄢ ㄎㄚˇ ㄕˊ ㄙˋ</span><br><span class="en" style="font-size:.8rem">Level 14 complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>第一次就答對 '+score+' / '+Q.length+' 題。</p><p class="hint">目前最佳:'+best+' 顆星</p><div class="line" style="justify-content:center"><button class="btn main" id="again">再玩一次<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄗㄞˋ ㄨㄢˊ ㄧ ㄘˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Play again</span></button><button class="btn" id="back">回去看破十<br><span class="zy" style="font-size:.75rem">ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄆㄛˋ ㄕˊ</span><br><span class="en" style="font-size:.72rem">Back</span></button></div></div>';
+  $('play').innerHTML='<div class="res"><h2>完成關卡 14！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄍㄨㄢ ㄎㄚˇ ㄕˊ ㄙˋ</span><br><span class="en" style="font-size:.8rem">Level 14 complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>第一次就答對 '+score+' / '+Q.length+' 題。</p><p class="hint">目前最佳:'+best+' 顆星</p><div class="line" style="justify-content:center"><button class="btn main" id="again">再玩一次<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄗㄞˋ ㄨㄢˊ ㄧ ㄘˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Play again</span></button><button class="btn" id="back">回去看示範<br><span class="zy" style="font-size:.75rem">ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄕˋ ㄈㄢˋ</span><br><span class="en" style="font-size:.72rem">Back</span></button></div></div>';
 }
 function say(t,k){var m=$('msg');if(m){m.textContent=t;m.className='msg'+(k?' '+k:'')}}
 function right(txt){
   busy=true;if(!Q[qi].miss)score++;
   say(txt,'ok');
-  setTimeout(function(){qi++;busy=false;renderQ()},1800);
+  setTimeout(function(){qi++;busy=false;loadQuestion()},1600);
 }
 function wrong(txt,z){
   Q[qi].miss=1;say(txt,'bad');
   if(z){z.classList.remove('shake');void z.offsetWidth;z.classList.add('shake')}
 }
-function feedback(q){
-  if(q.t==='C'){
-    if(q.cMode==='break'){
-      return '對了！10 − '+q.b+' = '+q.breakTen+'。接著把個位 '+q.ones+' 加回來：'+q.breakTen+' + '+q.ones+' = '+q.ans+'。';
-    }
-    return '對了！'+q.breakTen+' + '+q.ones+' = '+q.ans+'，所以 '+q.a+' − '+q.b+' = '+q.ans+'。';
-  }
-  return '對了！'+q.a+' − '+q.b+' = '+q.ans+'。因為個位 '+q.ones+' 不夠減 '+q.b+'，破十：10 − '+q.b+' = '+q.breakTen+'，再加 '+q.ones+' 得 '+q.ans+'。';
-}
-function wrongText(q){
-  if(q.t==='C'){
-    if(q.cMode==='break')return '數數看挖空後還剩幾格，那就是 10 − '+q.b+' 的答案。';
-    return '把 '+q.breakTen+' 和 '+q.ones+' 合起來數數看。';
-  }
-  return '個位 '+q.ones+' 不夠減 '+q.b+'，先把 10 減 '+q.b+' 得到 '+q.breakTen+'，再把個位 '+q.ones+' 加回來。';
-}
 function onDrop(v,z,el){
   if(busy||z.dataset.done)return;
-  var q=Q[qi], ans=(q.t==='C')?q.cAns:q.ans;
-  if(+v===ans){
-    z.innerHTML=String(ans);
+  var q=Q[qi];
+  if(+v===q.ans){
+    z.innerHTML=String(q.ans);
     z.dataset.done=1;el.remove();
-    right(feedback(q));
+    right('答對了！'+q.a+' − '+q.b+' ＝ '+q.ans+'！');
   }else{
-    wrong(wrongText(q),z);
+    wrong('再數一數左邊剩下的白棒加上右邊找回來的白棒，重新選一個答案。',z);
   }
 }
 
@@ -354,6 +349,40 @@ $('learn').addEventListener('click',function(e){
   sel=+row.dataset.pair;renderLearn();
 });
 $('play').addEventListener('click',function(e){
+  if(busy){
+    if(e.target.id==='again')newRound();
+    if(e.target.id==='back')show(false);
+    return;
+  }
+  var pEl=e.target.closest('[data-piece]');
+  if(pEl){
+    var idx=+pEl.dataset.piece;
+    if(pieces[idx]){
+      pieces[idx].gone=!pieces[idx].gone;
+      renderQ();
+    }
+    return;
+  }
+  if(e.target.closest('[data-add1]')){
+    if(changeCount<15){
+      changeCount++;
+      renderQ();
+    }
+    return;
+  }
+  if(e.target.closest('[data-change]')){
+    if(changeCount>0){
+      changeCount--;
+      renderQ();
+    }
+    return;
+  }
+  if(e.target.id==='resetPieces'){
+    pieces.forEach(function(p){ p.gone=false; });
+    changeCount=0;
+    renderQ();
+    return;
+  }
   if(e.target.id==='again')newRound();
   if(e.target.id==='back')show(false);
 });

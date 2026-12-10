@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>古氏數棒・關卡 18 100 減兩位數</title>
-<meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。100 減兩位數：100 是 10 根橘色 10 棒，把減數補到整十，圈起要扣掉的十棒，右邊找回零頭。例如 100-18：圈起 20，右邊找回 2 格紅棒，80+2=82。共約 12 題。">
+<meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。100 減兩位數：100 是 10 根橘色 10 棒，把減數補到整十，圈起要扣掉的十棒，讓學生自己填寫要找回多少，再算出最後答案。例如 100-67 = 100-70+?。共約 12 題。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 .nav-bar{margin-bottom:12px}
@@ -45,7 +45,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .rod-v .cell:first-child{border-top:0}
 /* 5+幾 垂直堆疊 */
 .vstack{display:inline-flex;flex-direction:column-reverse;gap:2px;flex-shrink:0}
-/* 10 棒列：flex-wrap，自動折行 */
+/* 10 棒列 */
 .ten-flex{display:flex;flex-wrap:wrap;gap:4px;align-items:flex-end;max-width:100%}
 /* 圈起來的框 */
 .box{
@@ -58,28 +58,6 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   background:var(--soft);
   flex-shrink:0;
 }
-/* 找回的 d 格 */
-.found{
-  display:inline-flex;
-  flex-direction:column;
-  align-items:center;
-  gap:3px;
-  flex-shrink:0;
-}
-.found .inner{
-  display:inline-flex;
-  padding:3px;
-  border:2px dashed var(--accent);
-  border-radius:6px;
-  background:var(--soft);
-}
-.found .cap{
-  font-size:.72rem;
-  font-weight:800;
-  color:var(--fg);
-  opacity:.85;
-}
-.arrow-inline{font-size:1.3rem;font-weight:800;align-self:center;color:var(--accent)}
 /* 先看看列 */
 .pair-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:10px 12px;border-radius:10px;border:2px solid transparent;cursor:pointer;font-size:1rem;font-weight:700;--u:clamp(6px,1.8vw,9px)}
 .pair-row[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
@@ -95,7 +73,8 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .zone{min-width:2em;min-height:2.4em;border:3px dashed var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;padding:6px 10px;font-size:1.2rem;font-weight:800;opacity:.95}
 .zone.hot{background:var(--soft);border-style:solid}
 .zone.shake{animation:sh .4s}
-.zone.num{min-width:3.4em;font-size:1.6rem}
+.zone.num{min-width:3em;font-size:1.5rem}
+.zone.done{border-style:solid;border-color:var(--ok);color:var(--ok);background:var(--soft)}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .card{min-width:70px;padding:0 12px;height:52px;border-radius:12px;background:var(--soft);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:800;cursor:grab;touch-action:none;user-select:none;white-space:nowrap}
@@ -107,7 +86,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .stars{font-size:2.6rem;letter-spacing:6px}
 .hint{font-size:.9rem;opacity:.85;line-height:1.6}
 .arrow{text-align:center;font-weight:700;margin:4px 0 10px;opacity:.85}
-.eq{font-size:1.4rem;font-weight:800;letter-spacing:.04em}
+.eq{font-size:1.35rem;font-weight:800;letter-spacing:.03em}
 .story{background:var(--soft);padding:10px 12px;border-radius:10px;margin:8px 0;font-weight:600}
 .check{background:var(--soft);border:2px dashed var(--bad);border-radius:10px;padding:8px 12px;margin:6px 0 10px;font-weight:700;line-height:1.6}
 .check b{color:var(--bad)}
@@ -122,14 +101,13 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   <a href="index.html" class="home-btn">← 回首頁 <span class="zy" style="font-size:.75rem;font-weight:500">ㄏㄨㄟˊ ㄕㄡˇ ㄧㄝˋ</span> <span class="en" style="font-size:.75rem;font-weight:500">Home</span></a>
 </div>
 <h1 class="bilingual"><div class="zh">關卡 18：100 減兩位數</div><div class="zy">ㄍㄨㄢ ㄎㄚˇ ㄕˊ ㄅㄚ：100 ㄐㄧㄢˇ ㄌㄧㄤˇ ㄨㄟˋ ㄕㄨˋ</div><div class="en">Level 18: 100 Minus Two-digit</div></h1>
-<p class="sub bilingual"><span class="zh">100 是 10 根橘色 10 棒。把減數補到整十，圈起要扣掉的十棒，右邊找回零頭。例如 100−18：圈起 20，右邊找回 2 格紅棒，80+2=82。</span><br><span class="zy">100 ㄕˋ 10 ㄍㄣ ㄐㄩˊ ㄙㄜˋ 10 ㄅㄤˋ。ㄅㄚˇ ㄐㄧㄢˇ ㄕㄨˋ ㄅㄨˇ ㄉㄠˋ ㄓㄥˇ ㄕˊ，ㄑㄩㄢ ㄑㄧˇ ㄧㄠˋ ㄎㄡˋ ㄉㄧㄠˋ ㄉㄜ˙ ㄕˊ ㄅㄤˋ，ㄧㄡˋ ㄅㄧㄢ ㄓㄠˇ ㄏㄨㄟˊ ㄌㄧㄥˊ ㄊㄡˊ。</span><br><span class="en">100 is 10 orange ten-rods. Round the subtrahend up to a ten, circle the ten-rods to take away, and get the change back on the right. For example 100−18: circle 20, get 2 red cells back, 80+2=82.</span></p>
+<p class="sub bilingual"><span class="zh">100 是 10 根橘色 10 棒。把減數補到整十，圈起要扣掉的十棒，再把多扣的零頭加回來。例如 100−67 ＝ 100−70+3 ＝ 33。</span><br><span class="zy">100 ㄕˋ 10 ㄍㄣ ㄐㄩˊ ㄙㄜˋ 10 ㄅㄤˋ。ㄅㄚˇ ㄐㄧㄢˇ ㄕㄨˋ ㄅㄨˇ ㄉㄠˋ ㄓㄥˇ ㄕˊ，ㄑㄩㄢ ㄑㄧˇ ㄧㄠˋ ㄎㄡˋ ㄉㄧㄠˋ ㄉㄜ˙ ㄕˊ ㄅㄤˋ，ㄗㄞˋ ㄅㄚˇ ㄉㄨㄛ ㄎㄡˋ ㄉㄜ˙ ㄌㄧㄥˊ ㄊㄡˊ ㄐㄧㄚ ㄏㄨㄟˊ ㄌㄞˊ。</span><br><span class="en">100 is 10 orange ten-rods. Round the subtrahend up to a ten, circle the ten-rods to take away, then add back the extra you took off. For example 100−67 ＝ 100−70+3 ＝ 33.</span></p>
 <div class="tabs"><button id="tL" aria-pressed="true">先看看<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄒㄧㄢ ㄎㄢˋ ㄎㄢˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Look first</span></button><button id="tP" aria-pressed="false">開始練習<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Practice</span></button></div>
 <section id="learn"></section>
 <section id="play" hidden></section>
 </main>
 <script>
 (function(){
-/* 古氏數棒顏色：1白 2紅 3淺綠 4紫 5黃 6深綠 7黑 8棕 9深藍 10橙 */
 var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
 var SEQ=['A','A','B','A','C','A','D','A','B','A','C','D'];
 var KEY='cuisenaire-l18-stars';
@@ -140,86 +118,71 @@ function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
 
 /* ---- 數棒顯示 ---- */
-function oneRod(n){
-  if(n<=5)return '<span class="smallrod" style="--c:'+C[n]+';--h:'+n+'" aria-label="'+n+' 格棒"></span>';
-  return '<span class="vstack" aria-label="5+'+ (n-5) +'='+n+'">'+
-    '<span class="smallrod" style="--c:'+C[5]+';--h:5"></span>'+
-    '<span class="smallrod" style="--c:'+C[n-5]+';--h:'+(n-5)+'"></span>'+
-    '</span>';
-}
 function tenRodFull(){
   var h='<span class="rod-v" aria-label="10 格棒">';
   for(var i=0;i<10;i++)h+='<span class="cell solid"></span>';
   return h+'</span>';
 }
-// 100 = 10 根 10 棒，最后 taken 根用框圈起
+// 100 = 10 根 10 棒，最後 taken 根用框圈起
 function circleInPlace100(taken){
   var h='<span class="ten-flex">';
   var remain=10-taken;
   for(var i=0;i<remain;i++) h+=tenRodFull();
   if(taken>0){
-    h+='<span class="box" aria-label="圈起 '+taken*10+'">';
+    h+='<span class="box" aria-label="圈起要扣掉的十棒">';
     for(var i=0;i<taken;i++) h+=tenRodFull();
     h+='</span>';
   }
   return h+'</span>';
 }
-// 找回的 d 格：虚线框里一根 d 格棒，用 C[d] 颜色
-function foundLabel(d){
-  var h='<span class="found">';
-  h+='<span class="inner">';
-  h+=oneRod(d);
-  h+='</span>';
-  h+='<span class="cap">找回 '+d+'</span>';
-  return h+'</span>';
-}
 
 /* ---- 先看看：6 個例子 ---- */
-var DEMOS=[18,67,46,25,73,89];
+var DEMOS=[67,18,46,25,73,89];
 function renderLearn(){
-  var h='<h2>找零法：圈起十位，找回零頭</h2>';
-  h+='<p class="hint" style="margin:0 0 10px">左邊是 100（10 根 10 棒），把十位圈起來扣掉；右邊是被找回來的零錢。</p>';
+  var h='<h2>找零法：圈起十位，想想要找回多少</h2>';
+  h+='<p class="hint" style="margin:0 0 10px">100 是 10 根 10 棒，把減數補到整十圈起來扣掉，想想看多扣了多少，再把零頭加回來。</p>';
   h+='<div id="pairs">';
   DEMOS.forEach(function(b,i){
     var d=10-(b%10),ru=b+d,ans=100-b;
     h+='<div class="pair-row" data-pair="'+i+'" aria-pressed="'+(sel===i)+'">';
     h+=circleInPlace100(ru/10);
-    h+='<span class="arrow-inline">→</span>';
-    h+=foundLabel(d);
-    h+='<span class="expr">100 − '+b+' = <b>'+ans+'</b></span>';
+    h+='<span class="expr">100 − '+b+' ＝ 100 − '+ru+' + '+d+' ＝ <b>'+ans+'</b></span>';
     h+='</div>';
   });
   h+='</div>';
-  h+='<div class="info">'+(sel<0?'點上面任一組，看看「圈起來、找回」的過程。':infoText(sel))+'</div>';
+  h+='<div class="info">'+(sel<0?'點上面任一組，看看怎麼把減法改寫成「減整十再找零」。':infoText(sel))+'</div>';
   h+='<div class="line" style="margin-top:14px"><button class="btn main" id="go">我看懂了，開始練習<br><span class="zy" style="font-size:.75rem">ㄨㄛˇ ㄎㄢˋ ㄉㄨㄥˇ ㄌㄜ˙，ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem">I got it — start</span></button></div>';
   $('learn').innerHTML=h;
 }
 function infoText(i){
   var b=DEMOS[i],d=10-(b%10),ru=b+d,ans=100-b,mid=100-ru;
   return '<div style="margin-bottom:6px"><b>① 看個位：</b>100 的個位是 0，不夠減 '+b+' 的個位 '+(b%10)+'。</div>'+
-    '<div style="margin-bottom:6px"><b>② 圈起 '+ru+'：</b>把 '+b+' 補到 '+ru+'，圈起 '+ru+' 扣掉。</div>'+
-    '<div style="margin-bottom:6px"><b>③ 找回 '+d+'：</b>但只減 '+b+'，所以多扣了 '+d+'，右邊找回 '+d+'。</div>'+
-    '<div style="margin-bottom:6px"><b>④ 合起來：</b>外面剩 '+mid+'，加上找回 '+d+'，'+mid+' + '+d+' = '+ans+'。</div>'+
-    '<div style="margin-top:8px;display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap">'+
-      circleInPlace100(ru/10)+
-      '<span class="arrow-inline">→</span>'+
-      foundLabel(d)+
-    '</div>';
+    '<div style="margin-bottom:6px"><b>② 圈起 '+ru+'：</b>本來只減 '+b+'，現在先圈起 '+ru+' 扣掉，多扣了 '+d+'。</div>'+
+    '<div style="margin-bottom:6px"><b>③ 寫成算式：</b>100 − '+b+' ＝ 100 − '+ru+' + '+d+'</div>'+
+    '<div><b>④ 算出結果：</b>'+mid+' + '+d+' ＝ '+ans+'。</div>';
 }
 
 /* ---- 出題 ---- */
 function genQ(){
   for(var i=0;i<300;i++){
     var b=rnd(11,99);
-    if(b%10===0)continue;     // 個位不能是 0，否則不用找零
+    if(b%10===0)continue;
     var d=10-(b%10), ru=b+d;
     return {b:b,d:d,ru:ru,ans:100-b};
   }
-  return {b:18,d:2,ru:20,ans:82};
+  return {b:67,d:3,ru:70,ans:33};
 }
-function buildNumOptions(ans,d,ru){
+function buildChangeOptions(d){
+  var opts=[d], pool=[];
+  for(var v=1;v<=9;v++){
+    if(v!==d)pool.push(v);
+  }
+  shuffle(pool);
+  while(opts.length<4&&pool.length)opts.push(pool.shift());
+  return shuffle(opts);
+}
+function buildNumOptions(ans,d){
   var opts=[ans], pool=[];
-  // 必放：忘記加回（100-ru）
   var trap=ans-d;
   if(trap>0&&trap!==ans)pool.push(trap);
   var cands=[ans-1,ans+1,ans-2,ans+2,ans+10,ans-10,ans+d];
@@ -248,16 +211,19 @@ function buildC(q){
 function makeQ(code,prev){
   var q, guard=0;
   do{ q=genQ(); }while(q.ans===prev&&++guard<30);
-  q.t=code; q.miss=0;
+  q.t=code; q.miss=0; q.step=1;
   if(code==='C'){
     q.opts=buildC(q);
     q.ansStr='100−'+q.ru+'+'+q.d;
+  }else if(code==='B'){
+    q.opts=buildNumOptions(q.ans,q.d);
   }else{
-    q.opts=buildNumOptions(q.ans,q.d,q.ru);
+    q.changeOpts=buildChangeOptions(q.d);
+    q.ansOpts=buildNumOptions(q.ans,q.d);
     if(code==='D'){
       var stories=[
-        '小明有 100 元，買了 '+q.b+' 元的東西。付 100 元，老闆找 '+q.d+' 元。還剩多少元？',
-        '媽媽有 100 元，買菜花了 '+q.b+' 元。付 100 元，找回 '+q.d+' 元。還剩多少元？'
+        '小明有 100 元，買了 '+q.b+' 元的東西。付了 '+q.ru+' 元，要找回幾元？最後還剩多少元？',
+        '媽媽有 100 元，買菜花了 '+q.b+' 元。付了 '+q.ru+' 元，要找回幾元？最後還剩多少元？'
       ];
       q.story=stories[rnd(0,1)];
     }
@@ -274,49 +240,42 @@ function dots(){var h='<div class="dots">';for(var i=0;i<Q.length;i++)h+='<i cla
 function renderQ(){
   if(qi>=Q.length)return renderEnd();
   var q=Q[qi],h=dots();
-  var mid=100-q.ru;
-  if(q.t==='A'){
-    h+='<h2>100 − '+q.b+' 是多少？</h2>';
-    h+='<div class="check">100 的個位是 <b>0</b>，不夠減 '+q.b+' 的個位 <b>'+(q.b%10)+'</b>。把 '+q.b+' 補到 '+q.ru+'，圈起來扣掉。</div>';
+  if(q.t==='A'||q.t==='D'){
+    if(q.t==='D'){
+      h+='<h2>聽故事，先把找零算式填完整，再算還剩多少。</h2>';
+      h+='<div class="story">'+q.story+'</div>';
+    }else{
+      h+='<h2>圈起整十扣掉後，多扣了多少要找回來？</h2>';
+    }
+    h+='<div class="check">100 的個位是 <b>0</b>，不夠減 '+q.b+' 的個位 <b>'+(q.b%10)+'</b>。框起來扣掉 '+q.ru+'，想想要找回多少？</div>';
     h+='<div class="line" style="align-items:flex-end;gap:10px">';
     h+=circleInPlace100(q.ru/10);
-    h+='<span class="arrow-inline">→</span>';
-    h+=foundLabel(q.d);
     h+='</div>';
-    h+='<p class="hint" style="margin:0 0 6px;text-align:center">框起來的是被扣掉的 '+q.ru+'，右邊是找回來的 '+q.d+' 格</p>';
-    h+='<div class="line"><span class="eq">'+mid+' + '+q.d+' = </span><div class="zone num" data-drop="1">?</div></div>';
-    h+='<p class="arrow">選答案：</p>';
-    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
+
+    if(q.step===1){
+      h+='<div class="line"><span class="eq">100 − '+q.b+' ＝ 100 − '+q.ru+' + </span><div class="zone num" data-drop="1">?</div></div>';
+      h+='<p class="arrow">第 1 步：把要找回的零頭拖進框裡</p>';
+      h+='<div class="opts">'+q.changeOpts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
+    }else{
+      h+='<div class="line"><span class="eq">100 − '+q.b+' ＝ 100 − '+q.ru+' + </span><div class="zone num done">'+q.d+'</div><span class="eq"> ＝ </span><div class="zone num" data-drop="2">?</div></div>';
+      h+='<p class="arrow">第 2 步：算出最後答案拖進框裡</p>';
+      h+='<div class="opts">'+q.ansOpts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
+    }
   }else if(q.t==='B'){
-    h+='<h2>算出答案，拖進框裡。</h2>';
-    h+='<div class="check">100 的個位是 <b>0</b>，不夠減 '+(q.b%10)+'。圈起 '+q.ru+'，找回 '+q.d+'。</div>';
-    h+='<div class="line"><span class="eq">100 − '+q.b+' = </span><div class="zone num" data-drop="1">?</div></div>';
-    h+='<p class="hint" style="margin:0 0 6px;text-align:center">先算 100 − '+q.ru+' = '+mid+'，再加回 '+q.d+'</p>';
+    h+='<h2>用找零法算出答案，拖進框裡。</h2>';
+    h+='<div class="check">100 的個位是 <b>0</b>，不夠減 '+(q.b%10)+'。先扣掉 '+q.ru+'，再把多扣的找回來。</div>';
+    h+='<div class="line"><span class="eq">100 − '+q.b+' ＝ </span><div class="zone num" data-drop="2">?</div></div>';
     h+='<p class="arrow">選答案：</p>';
     h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
-  }else if(q.t==='C'){
-    h+='<h2>這堆數棒表示哪一個算式？</h2>';
+  }else{
+    h+='<h2>框起來扣掉整十後，對應哪一個找零算式？</h2>';
     h+='<div class="line" style="align-items:flex-end;gap:10px">';
     h+=circleInPlace100(q.ru/10);
-    h+='<span class="arrow-inline">→</span>';
-    h+=foundLabel(q.d);
     h+='</div>';
-    h+='<p class="hint" style="margin:0 0 6px;text-align:center">框起來的是扣掉 '+q.ru+'，右邊是找回 '+q.d+' 格</p>';
-    h+='<div class="line"><div class="zone" data-drop="1" style="min-width:7em">?</div></div>';
+    h+='<p class="hint" style="margin:0 0 6px">原本要算 100 − '+q.b+'，現在框起來扣掉 '+q.ru+'</p>';
+    h+='<div class="line"><div class="zone" data-drop="2" style="min-width:7em">?</div></div>';
     h+='<p class="arrow">選算式：</p>';
     h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'" style="width:auto;padding:0 12px;font-size:1rem">'+v+'</div>'}).join('')+'</div>';
-  }else{
-    h+='<h2>聽故事，算算看還剩多少。</h2>';
-    h+='<div class="story">'+q.story+'</div>';
-    h+='<div class="check">100 的個位是 <b>0</b>，不夠減 '+(q.b%10)+'。圈起 '+q.ru+'，找回 '+q.d+'。</div>';
-    h+='<div class="line" style="align-items:flex-end;gap:10px">';
-    h+=circleInPlace100(q.ru/10);
-    h+='<span class="arrow-inline">→</span>';
-    h+=foundLabel(q.d);
-    h+='</div>';
-    h+='<div class="line"><span class="eq">'+mid+' + '+q.d+' = </span><div class="zone num" data-drop="1">?</div></div>';
-    h+='<p class="arrow">選答案：</p>';
-    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
   }
   h+='<p class="msg" id="msg" aria-live="polite"></p>';
   $('play').innerHTML=h;
@@ -339,29 +298,35 @@ function wrong(txt,z){
 }
 function feedback(q){
   if(q.t==='C'){
-    return '對了！就是 100 − '+q.ru+' + '+q.d+'。圈起 '+q.ru+'，右邊找回 '+q.d+'。';
+    return '對了！100 − '+q.b+' 就是 100 − '+q.ru+' + '+q.d+'。';
   }
   var mid=100-q.ru;
-  return '對了！100 − '+q.b+'：圈起 '+q.ru+' 扣掉，右邊找回 '+q.d+'。100 − '+q.ru+' = '+mid+'，'+mid+' + '+q.d+' = '+q.ans+'。';
-}
-function wrongText(q){
-  if(q.t==='C')return '看看框裡：扣掉的是 '+q.ru+'，右邊是找回的 '+q.d+' 格。';
-  return '100 的個位是 0，不夠減 '+(q.b%10)+'。先算 100 − '+q.ru+'，再加回 '+q.d+'。';
+  return '太棒了！100 − '+q.ru+' ＝ '+mid+'，再找回 '+q.d+' 就是 '+q.ans+'！';
 }
 function onDrop(v,z,el){
   if(busy||z.dataset.done)return;
-  var q=Q[qi],ok;
-  if(q.t==='C'){
-    ok=(v===q.ansStr);
-  }else{
-    ok=(+v===q.ans);
+  var q=Q[qi];
+  if(z.dataset.drop==='1'){
+    if(+v===q.d){
+      q.step=2;
+      renderQ();
+      say('對了！本來只減 '+q.b+'，多扣了 '+q.d+' 要加回來。現在算出最後答案吧！','ok');
+    }else{
+      wrong('想想看：'+q.b+' 距離 '+q.ru+' 差多少？那就是多扣掉要找回來的數。',z);
+    }
+    return;
   }
+  var ok=(q.t==='C')?(v===q.ansStr):(+v===q.ans);
   if(ok){
     z.innerHTML=v;
     z.dataset.done=1;el.remove();
     right(feedback(q));
   }else{
-    wrong(wrongText(q),z);
+    if(q.t==='C'){
+      wrong('原本減 '+q.b+'，先減 '+q.ru+' 多扣了 '+q.d+'，所以要再加 '+q.d+'。',z);
+    }else{
+      wrong('先算框外的 100 − '+q.ru+'，再加上找回來的 '+q.d+' 喔！',z);
+    }
   }
 }
 
