@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>古氏數棒・關卡 1 認識數棒</title>
-<meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。先認識 1 到 10 的數棒顏色、格數與數值,再用拖曳完成 12 題練習,包含配對數字、找顏色、比長短、用白棒排出長度。數棒由一格一格的方塊組成。類似數棒教具或數學小遊戲。">
+<meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。先認識 1 到 10 的數棒顏色、格數與數值,再用拖曳完成 10 題練習,包含看數棒選數字與用白棒排出長度。數棒由一格一格的方塊組成。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 .nav-bar{margin-bottom:12px}
@@ -26,9 +26,11 @@ h2{font-size:1.1rem;margin:0 0 10px}
 .tabs button{min-height:3.2em}
 .tabs button[aria-pressed="true"],.btn.main{background:var(--accent);color:var(--accent-fg)}
 button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.rod{display:inline-flex;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(0,0,0,.6);vertical-align:middle;background:var(--c)}
-.cell{width:var(--u);height:var(--u);border-right:1.5px solid rgba(0,0,0,.38);display:grid;place-items:center;font-weight:800;font-size:calc(var(--u)*.45);color:var(--t)}
+.rod{display:inline-flex;border-radius:5px;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.6);vertical-align:middle;background:var(--c);flex:none}
+.cell{width:var(--u);height:var(--u);border-right:1.5px solid rgba(0,0,0,.38);display:grid;place-items:center;font-weight:800;font-size:calc(var(--u)*.42);color:var(--t);box-sizing:border-box}
 .cell:last-child{border-right:0}
+.train{display:inline-flex;align-items:center;gap:0;vertical-align:middle;flex:none}
+.train .rod{border-radius:0;box-shadow:none}
 .stairs{display:grid;gap:6px}
 .stairs button{display:flex;align-items:center;gap:10px;background:none;border:2px solid transparent;border-radius:10px;padding:3px;cursor:pointer;color:var(--fg);font-family:inherit;text-align:left}
 .stairs button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
@@ -44,12 +46,10 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .zone.wide{justify-content:flex-start;width:100%;min-width:0;overflow-x:auto}
 .zone.shake{animation:sh .4s}
 @keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-.big{font-size:3rem;font-weight:800;min-width:2.4em;text-align:center}
 .opts{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.opts.col{flex-direction:column;align-items:flex-start;gap:9px}
 .card,.dr{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .card{width:58px;height:58px;border-radius:12px;background:var(--soft);border:2px solid var(--line);display:grid;place-items:center;font-size:1.7rem;font-weight:800}
-.dr{padding:4px;border-radius:10px;border:2px solid transparent}
+.dr{padding:2px;border-radius:10px;border:2px solid transparent;display:inline-flex;align-items:center;flex:none}
 .dr:hover{border-color:var(--line)}
 .lifted{opacity:.3}
 .ghost{position:fixed;z-index:99;pointer-events:none;margin:0;transform:scale(1.06);filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
@@ -61,7 +61,6 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .bilingual{line-height:1.35}
 .bilingual .zy{font-size:.82rem;opacity:.75;letter-spacing:.02em;margin-top:1px}
 .bilingual .en{font-size:.85rem;opacity:.7;margin-top:2px;font-weight:500}
-
 </style>
 </head>
 <body>
@@ -69,7 +68,6 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <div class="nav-bar">
   <a href="index.html" class="home-btn">← 回首頁 <span class="zy" style="font-size:.75rem;font-weight:500">ㄏㄨㄟˊ ㄕㄡˇ ㄧㄝˋ</span> <span class="en" style="font-size:.75rem;font-weight:500">Home</span></a>
 </div>
-<h1 class="bilingual">...
 <h1 class="bilingual"><div class="zh">關卡 1：認識數棒</div><div class="zy">ㄍㄨㄢ ㄎㄚˇ ㄧ：ㄖㄣˋ ㄕˋ ㄕㄨˋ ㄅㄤˋ</div><div class="en">Level 1: Meet the Rods</div></h1>
 <p class="sub bilingual"><span class="zh">每一格是 1，數棒有幾格，數值就是幾。</span><br><span class="zy">ㄇㄟˇ ㄧ ㄍㄜˊ ㄕˋ 1，ㄕㄨˋ ㄅㄤˋ ㄧㄡˇ ㄐㄧˇ ㄍㄜˊ，ㄕㄨˋ ㄓˊ ㄐㄧㄡˋ ㄕˋ ㄐㄧˇ。</span><br><span class="en">Each square is 1. The number of squares is the value of the rod.</span></p>
 <div class="tabs"><button id="tL" aria-pressed="true">先認識<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄒㄧㄢ ㄖㄣˋ ㄕˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Learn first</span></button><button id="tP" aria-pressed="false">開始練習<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Practice</span></button></div>
@@ -81,7 +79,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
 var T=['','#1a1a1a','#fff','#1a1a1a','#fff','#1a1a1a','#fff','#fff','#fff','#fff','#1a1a1a'];
 var N=['','白','紅','淺綠','紫','黃','深綠','黑','棕','深藍','橙'];
-var SEQ=[1,2,1,2,3,3,4,5,4,5,3,2],KEY='cuisenaire-l1-stars';
+var SEQ=[1,1,2,1,2,1,2,1,2,2],KEY='cuisenaire-l1-stars';
 var $=function(id){return document.getElementById(id)};
 var Q=[],qi=0,busy=false,score=0,best=0,sel=0,drag=null;
 try{best=+localStorage.getItem(KEY)||0}catch(e){}
@@ -94,45 +92,48 @@ function rod(n,m){
 }
 function near(n,k,lo,hi){var p=[];for(var v=lo;v<=hi;v++)if(v!==n)p.push(v);p.sort(function(a,b){return Math.abs(a-n)-Math.abs(b-n)+(Math.random()-.5)*3});return p.slice(0,k)}
 
-/* ---- 認識 ---- */
 function renderLearn(){
   var h='<h2>點一根數棒看看</h2><div class="stairs">';
-  for(var n=1;n<=10;n++)h+='<button data-n="'+n+'" aria-pressed="'+(sel===n)+'"><span class="lab">'+n+' '+N[n]+'</span>'+rod(n)+'</button>';
-  h+='</div><div class="info" id="info">'+(sel?infoText(sel):'點一根數棒,數數看它有幾格。')+'</div>';
+  for(var n=1;n<=10;n++)h+='<button data-n="'+n+'" aria-pressed="'+(sel===n)+'"><span class="lab">'+n+' '+N[n]+'</span>'+rod(n,sel===n?'idx':'')+'</button>';
+  h+='</div><div class="info" id="info">'+(sel?infoText(sel):'點一根數棒，數數看它有幾格。')+'</div>';
   h+='<div class="line" style="margin-top:14px"><button class="btn main" id="go">我認識了，開始練習<br><span class="zy" style="font-size:.75rem">ㄨㄛˇ ㄖㄣˋ ㄕˋ ㄌㄜ˙，ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem">I know them — start</span></button></div>';
   $('learn').innerHTML=h;
 }
-function infoText(n){return n+' 號棒是'+N[n]+'色,有 '+n+' 格,數值是 '+n+'。'+(n>1?'它和 '+n+' 個白棒一樣長。':'白棒只有 1 格,是最小的。')}
+function infoText(n){return n+' 號棒是'+N[n]+'色，有 '+n+' 格，數值是 '+n+'。'+(n>1?'它和 '+n+' 個白棒一樣長。':'白棒只有 1 格，是最小的。')}
 
-/* ---- 出題 ---- */
 function makeQ(t,prev){
-  var n=rnd(1,10);
-  if(t===5)n=rnd(2,7);
-  while(prev&&n===prev)n=rnd(t===5?2:1,t===5?7:10);
-  var q={t:t,n:n,miss:0,cnt:0};
-  if(t===1){q.opts=shuffle([n].concat(near(n,3,1,10)));q.ans=n}
-  else if(t===2||t===3){q.opts=shuffle([n].concat(near(n,3,1,10)));q.ans=n}
-  else if(t===4){var s=[];while(s.length<3){var v=rnd(1,10);if(s.indexOf(v)<0&&s.every(function(x){return Math.abs(x-v)>1}))s.push(v)}
-    q.opts=s;q.long=Math.random()<.5;q.ans=q.long?Math.max.apply(0,s):Math.min.apply(0,s);q.n=q.ans}
-  else q.ans=n;
+  var n=t===2?rnd(2,8):rnd(1,10);
+  while(prev&&n===prev)n=rnd(t===2?2:1,t===2?8:10);
+  var q={t:t,n:n,miss:0,cnt:0,ans:n};
+  if(t===1)q.opts=shuffle([n].concat(near(n,3,1,10)));
   return q;
 }
 function newRound(){Q=[];var p=0;SEQ.forEach(function(t){var q=makeQ(t,p);p=q.n;Q.push(q)});qi=0;score=0;busy=false;renderQ()}
 
 function dots(){var h='<div class="dots">';for(var i=0;i<Q.length;i++)h+='<i class="'+(i<qi?'on':'')+(i===qi?' cur':'')+'"></i>';return h+'</div>'}
+function renderWhiteTrain(cnt){
+  if(!cnt)return '<span class="hint">把白棒拖到這裡</span>';
+  return rod(cnt);
+}
 function renderQ(){
   if(qi>=Q.length)return renderEnd();
   var q=Q[qi],h=dots(),n=q.n;
-  if(q.t===1)h+='<h2>這根棒是幾?把數字拖到框裡。</h2><div class="line">'+rod(n)+'<div class="zone" data-drop="1">?</div></div><div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
-  if(q.t===2)h+='<h2>找出 '+n+' 號棒,拖到框裡。</h2><div class="line"><div class="big">'+n+'</div><div class="zone" data-drop="1">?</div></div><div class="opts col">'+q.opts.map(function(v){return '<div class="dr" data-drag="'+v+'">'+rod(v)+'</div>'}).join('')+'</div>';
-  if(q.t===3)h+='<h2>把「'+N[n]+'色」的棒拖到框裡。</h2><div class="line"><div class="zone" data-drop="1">?</div></div><div class="opts col">'+q.opts.map(function(v){return '<div class="dr" data-drag="'+v+'">'+rod(v)+'</div>'}).join('')+'</div>';
-  if(q.t===4)h+='<h2>把最'+(q.long?'長':'短')+'的棒拖到框裡。</h2><div class="line"><div class="zone" data-drop="1">?</div></div><div class="opts col">'+q.opts.map(function(v){return '<div class="dr" data-drag="'+v+'">'+rod(v)+'</div>'}).join('')+'</div>';
-  if(q.t===5)h+='<h2>用白棒排排看,排得和這根棒一樣長。</h2><div class="line">'+rod(n)+'</div><div class="zone wide" data-drop="1" id="bench"><span class="hint">把白棒拖到這裡</span></div><p class="hint" id="cnt">已排 0 格</p><div class="opts" style="margin-top:6px"><div class="dr" data-drag="1">'+rod(1)+'</div><span class="hint">白棒 = 1 格,可以一直拿</span></div>';
+  if(q.t===1){
+    h+='<h2>這根棒是幾？把數字拖到框裡。</h2>';
+    h+='<div class="line">'+rod(n)+'<div class="zone" data-drop="1">?</div></div>';
+    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
+  }else{
+    h+='<h2>用白棒排排看，排得和這根棒一樣長。</h2>';
+    h+='<div class="line">'+rod(n)+'</div>';
+    h+='<div class="zone wide" data-drop="1" id="bench">'+renderWhiteTrain(0)+'</div>';
+    h+='<p class="hint" id="cnt">已排 0 格</p>';
+    h+='<div class="opts" style="margin-top:6px"><div class="dr" data-drag="1">'+rod(1)+'</div><span class="hint">白棒 = 1 格，可以一直拿</span></div>';
+  }
   h+='<p class="msg" id="msg" aria-live="polite"></p>';
   $('play').innerHTML=h;
 }
 function renderEnd(){
-  var st=score>=11?3:score>=9?2:1,s='';for(var i=0;i<3;i++)s+=i<st?'★':'☆';
+  var st=score>=9?3:score>=7?2:1,s='';for(var i=0;i<3;i++)s+=i<st?'★':'☆';
   if(st>best){best=st;try{localStorage.setItem(KEY,best)}catch(e){}}
   $('play').innerHTML='<div class="res"><h2>完成關卡 1！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄍㄨㄢ ㄎㄚˇ ㄧ</span><br><span class="en" style="font-size:.8rem">Level 1 complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>第一次就答對 '+score+' / '+Q.length+' 題。</p><p class="hint">目前最佳:'+best+' 顆星</p><div class="line" style="justify-content:center"><button class="btn main" id="again">再玩一次<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄗㄞˋ ㄨㄢˊ ㄧ ㄘˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Play again</span></button><button class="btn" id="back">回去看數棒<br><span class="zy" style="font-size:.75rem">ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄕㄨˋ ㄅㄤˋ</span><br><span class="en" style="font-size:.72rem">Back to rods</span></button></div></div>';
 }
@@ -145,26 +146,31 @@ function wrong(txt,z){
   Q[qi].miss=1;say(txt,'bad');
   if(z){z.classList.remove('shake');void z.offsetWidth;z.classList.add('shake')}
 }
+function syncBench(){
+  var q=Q[qi],b=$('bench'),c=$('cnt');
+  if(b)b.innerHTML=renderWhiteTrain(q.cnt);
+  if(c)c.textContent='已排 '+q.cnt+' 格';
+}
 function onDrop(v,z,el){
   if(busy)return;var q=Q[qi],n=q.n;
-  if(q.t===5){
+  if(q.t===2){
     q.cnt++;
-    var b=$('bench');if(q.cnt===1)b.innerHTML='';
-    b.insertAdjacentHTML('beforeend',rod(1));$('cnt').textContent='已排 '+q.cnt+' 格';
-    if(q.cnt===n)right(n+' 個白棒 = '+n+' 號棒('+N[n]+'色)。');
-    else if(q.cnt>n){busy=true;wrong('排太長了,清掉重排。',z);setTimeout(function(){q.cnt=0;b.innerHTML='<span class="hint">把白棒拖到這裡</span>';$('cnt').textContent='已排 0 格';busy=false},1200)}
+    syncBench();
+    if(q.cnt===n)right(n+' 個白棒 = '+n+' 號棒（'+N[n]+'色）。');
+    else if(q.cnt>n){
+      busy=true;wrong('排太長了，清掉重排。',z);
+      setTimeout(function(){q.cnt=0;syncBench();say('','');busy=false},1200);
+    }
     return;
   }
   if(+v===q.ans){
     z.innerHTML=el.innerHTML;
-    right(q.t===4?q.ans+' 號棒最'+(q.long?'長':'短')+',有 '+q.ans+' 格。':n+' 號棒:'+N[n]+'色,有 '+n+' 格。');
+    right(n+' 號棒：'+N[n]+'色，有 '+n+' 格。');
   }else{
-    var hints={1:'數數看,這根棒有幾格?',2:'數字 '+n+' 就是有 '+n+' 格,再找找看。',3:'再看看顏色,試試別根。',4:'比一比,看哪一根'+(q.long?'比較長':'比較短')+'。'};
-    wrong(hints[q.t],z);
+    wrong('數數看，這根棒有幾格？',z);
   }
 }
 
-/* ---- 拖曳(滑鼠與觸控) ---- */
 document.addEventListener('pointerdown',function(e){
   var el=e.target.closest('[data-drag]');if(!el||busy||drag)return;
   e.preventDefault();var r=el.getBoundingClientRect(),g=el.cloneNode(true);
@@ -190,7 +196,6 @@ function endDrag(e,cancel){
 document.addEventListener('pointerup',function(e){endDrag(e,false)});
 document.addEventListener('pointercancel',function(e){endDrag(e,true)});
 
-/* ---- 事件 ---- */
 function show(p){
   $('learn').hidden=p;$('play').hidden=!p;
   $('tL').setAttribute('aria-pressed',!p);$('tP').setAttribute('aria-pressed',p);
