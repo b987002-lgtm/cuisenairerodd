@@ -2,12 +2,12 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>古氏數棒・關卡 9 橘色十棒到 100</title>
+<title>積木玩數學｜cuisenaire-level9</title>
 <meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。用橘色 10 棒排出 60、70、80、90、100，排完後按確認才進入下一關。湊到 100 時會變成黃色百格板，提示進位到百位。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="common.css?v=1">
+<link rel="stylesheet" href="common.css?v=3">
 <style>
-:root{--bg:#eaf1f6;--fg:#1d2b36;--card:#fff;--line:#c9d6e0;--accent:#0b7a75;--accent-fg:#fff;--ok:#2b8a3e;--bad:#c92a2a;--soft:#dbe7ef;--u:clamp(11px,3.6vw,20px);
+:root{--u:clamp(11px,3.6vw,20px);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
 h1{font-size:1.45rem;margin:0 0 2px}
@@ -57,7 +57,7 @@ h2{font-size:1.1rem;margin:0 0 10px}
 <body>
 <main>
 <div class="nav-bar">
-  <a href="index.html" class="home-btn">← 回首頁 <span class="zy" style="font-size:.75rem;font-weight:500">ㄏㄨㄟˊ ㄕㄡˇ ㄧㄝˋ</span> <span class="en" style="font-size:.75rem;font-weight:500">Home</span></a>
+  <a href="index.html" class="home-btn">← 積木玩數學 <span class="zy" style="font-size:.75rem;font-weight:500">ㄏㄨㄟˊ ㄕㄡˇ ㄧㄝˋ</span> <span class="en" style="font-size:.75rem;font-weight:500">Home</span></a>
 </div>
 <h1 class="bilingual"><div class="zh">關卡 9：橘色十棒到 100</div><div class="zy">ㄍㄨㄢ ㄎㄚˇ ㄐㄧㄡˇ：ㄔㄥˊ ㄙㄜˋ ㄕˊ ㄅㄤˋ ㄉㄠˋ 100</div><div class="en">Level 9: Orange Tens to 100</div></h1>
 <p class="sub bilingual"><span class="zh">一根橘棒是 10。排出 60、70、80、90、100，排完後按「確認」才進入下一題。湊到 100 會變成黃色百格板。</span><br><span class="zy">ㄧ ㄍㄣ ㄐㄩˊ ㄅㄤˋ ㄕˋ 10。ㄆㄞˊ ㄔㄨ 60、70、80、90、100，ㄆㄞˊ ㄨㄢˊ ㄏㄡˋ ㄢˋ「ㄑㄩㄝˋ ㄖㄣˋ」ㄘㄞˊ ㄐㄧㄣˋ ㄖㄨˋ ㄒㄧㄚˋ ㄧ ㄊㄧˊ。</span><br><span class="en">One orange rod is 10. Build 60–100 and press Confirm when done. At 100 it becomes a yellow hundred board.</span></p>
@@ -65,7 +65,7 @@ h2{font-size:1.1rem;margin:0 0 10px}
 <section id="learn"></section>
 <section id="play" hidden></section>
 </main>
-<script src="common.js?v=1"></script>
+<script src="common.js?v=3"></script>
 <script>
 (function(){
 var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
@@ -73,7 +73,7 @@ var SEQ=['A','A','A','A','A','B','A','B','A','C','A','B']; // 12 題
 var KEY='cuisenaire-l9-stars';
 var $=function(id){return document.getElementById(id)};
 var Q=[],qi=0,busy=false,score=0,best=0,sel=-1,drag=null,hot=null,placed=0;
-try{best=+localStorage.getItem(KEY)||0}catch(e){}
+best=0;
 function orange(){
   var h='<span class="rod" style="--c:#fb8c00" aria-label="橘棒 10">';
   for(var i=0;i<10;i++)h+='<span class="cell"></span>';
@@ -218,8 +218,8 @@ function renderQ(){
 function renderEnd(){
   var st=CR.stars(),s='';
   for(var i=0;i<3;i++)s+=i<st?'★':'☆';
-  if(st>best){best=st;try{localStorage.setItem(KEY,best)}catch(e){}}
-  $('play').innerHTML='<div class="res"><h2>完成關卡 9！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄍㄨㄢ ㄎㄚˇ ㄐㄧㄡˇ</span><br><span class="en" style="font-size:.8rem">Level 9 complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>第一次就答對 '+score+' / '+Q.length+' 題。</p><p class="hint">目前最佳:'+best+' 顆星</p><div class="line" style="justify-content:center"><button class="btn main" id="again">再玩一次<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄗㄞˋ ㄨㄢˊ ㄧ ㄘˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Play again</span></button><button class="btn" id="back">回去看十棒<br><span class="zy" style="font-size:.75rem">ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄕˊ ㄅㄤˋ</span><br><span class="en" style="font-size:.72rem">Back</span></button></div></div>';
+  best=0;
+  $('play').innerHTML='<div class="res"><h2>完成關卡 9！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄍㄨㄢ ㄎㄚˇ ㄐㄧㄡˇ</span><br><span class="en" style="font-size:.8rem">Level 9 complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>你完成了這一關，真棒！</p><div class="line" style="justify-content:center"><button class="btn main" id="again">再玩一次<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄗㄞˋ ㄨㄢˊ ㄧ ㄘˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Play again</span></button><button class="btn" id="back">回去看十棒<br><span class="zy" style="font-size:.75rem">ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄕˊ ㄅㄤˋ</span><br><span class="en" style="font-size:.72rem">Back</span></button></div></div>';
 }
 function right(txt){
   busy=true;if(!Q[qi].miss)score++;

@@ -1,25 +1,17 @@
-/* 古氏數棒・所有關卡共用的樣式。更新後把各關 common.css?v=1 的數字加 1。 */
-.nav-bar{margin-bottom:12px}
-.home-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;font-size:.9rem;font-weight:700;transition:border-color .15s}
-.home-btn:hover{border-color:var(--accent);color:var(--accent)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14202a;--fg:#e8f0f6;--card:#1d2d3a;--line:#385064;--accent:#4fd1c5;--accent-fg:#0b2a2a;--ok:#69db7c;--bad:#ff8787;--soft:#26394a}}
-:root[data-theme="dark"]{--bg:#14202a;--fg:#e8f0f6;--card:#1d2d3a;--line:#385064;--accent:#4fd1c5;--accent-fg:#0b2a2a;--ok:#69db7c;--bad:#ff8787;--soft:#26394a}
-*{box-sizing:border-box}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.5}
-section{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
-.tabs{display:flex;gap:8px;margin-bottom:12px}
-.tabs button[aria-pressed="true"],.btn.main{background:var(--accent);color:var(--accent-fg)}
-button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.dots{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
-.dots i{width:14px;height:14px;border-radius:50%;background:var(--soft);border:1.5px solid var(--line)}
-.dots i.on{background:var(--accent);border-color:var(--accent)}
-.dots i.cur{outline:2px solid var(--fg);outline-offset:1px}
-.lifted{opacity:.3}
-.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
-.res{text-align:center;padding:10px}
-.stars{font-size:2.6rem;letter-spacing:6px}
-.bilingual{line-height:1.35}
-.bilingual .zy{font-size:.82rem;opacity:.75;letter-spacing:.02em;margin-top:1px}
-.bilingual .en{font-size:.85rem;opacity:.7;margin-top:2px;font-weight:500}
-.lives{margin:-4px 0 8px;font-size:1.15rem;letter-spacing:.15em}
+/* 積木玩數學：積木紙感視覺系統，支援系統淺色／深色主題 */
+:root{color-scheme:light dark;--bg:#f3f0e8;--fg:#24313b;--card:#fffdf8;--line:#d9d3c7;--accent:#246f69;--accent-fg:#fff;--ok:#26734d;--bad:#b64242;--soft:#e9e3d7;--muted:#66737b;--shadow:0 5px 0 rgba(48,55,58,.07),0 12px 28px rgba(48,55,58,.06)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171f2b;--fg:#edf2f5;--card:#232f3e;--line:#435266;--accent:#75c8bc;--accent-fg:#102c2a;--ok:#8bd5a8;--bad:#ff9292;--soft:#303e4f;--muted:#b1bfca;--shadow:0 5px 0 rgba(0,0,0,.2),0 12px 28px rgba(0,0,0,.18)}}
+:root[data-theme="dark"]{--bg:#171f2b;--fg:#edf2f5;--card:#232f3e;--line:#435266;--accent:#75c8bc;--accent-fg:#102c2a;--ok:#8bd5a8;--bad:#ff9292;--soft:#303e4f;--muted:#b1bfca;--shadow:0 5px 0 rgba(0,0,0,.2),0 12px 28px rgba(0,0,0,.18)}
+:root[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.5;font-size:18px}
+main{max-width:1080px;margin:0 auto;padding:clamp(14px,2.5vw,28px) clamp(12px,2.5vw,24px) 40px}
+section{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(14px,2.4vw,24px);margin-bottom:16px;box-shadow:var(--shadow)}
+h1,h2,h3{color:var(--fg);line-height:1.35}h1{font-size:clamp(1.5rem,3vw,2.1rem);font-weight:900;margin:8px 0}h2{font-size:clamp(1.15rem,2.3vw,1.5rem)}
+.nav-bar{margin-bottom:14px}.home-btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:9px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--fg);text-decoration:none;font-size:1rem;font-weight:800;box-shadow:0 3px 0 var(--soft)}.home-btn:hover{border-color:var(--accent)}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.tabs button,.btn{min-height:52px;padding:12px 20px;border-radius:15px;border:2px solid var(--line);background:var(--card);color:var(--fg);font:800 1.02rem inherit;font-family:inherit;cursor:pointer;touch-action:manipulation}.tabs button[aria-pressed="true"],.btn.main{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button,.dr,[data-drop],.pair-row,.stair button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}.dr{padding:8px;min-width:48px;min-height:48px;display:inline-flex;align-items:center;justify-content:center;border-radius:12px}.slot{min-width:calc(var(--u) + 34px);min-height:calc(var(--u) + 24px);border-width:3px;border-radius:12px}.msg{font-size:1rem;line-height:1.55;min-height:2.2em}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}.info{border-radius:14px;font-size:1rem;line-height:1.6;padding:14px;background:var(--soft);color:var(--fg)}
+.dots{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:10px}.dots i{width:15px;height:15px;border-radius:50%;background:var(--soft);border:2px solid var(--line)}.dots i.on{background:var(--accent);border-color:var(--accent)}.dots i.cur{outline:2px solid var(--fg);outline-offset:2px}.lives{margin:-2px 0 10px;font-size:1.35rem;letter-spacing:.12em}.lifted{opacity:.3}.res{text-align:center;padding:12px}.stars{font-size:2.6rem;letter-spacing:6px}/* 注音與英文輔助文字保留顯示，協助孩子對照閱讀。 */
+/* 立體積木感：邊緣、柔和陰影與較大的觸控面積 */
+.item,section,.card,.zone,.dr,.btn,.tabs button{transition:background-color .18s,border-color .18s,transform .12s,box-shadow .18s}.dr,.card{border-radius:12px}.rod{filter:drop-shadow(0 2px 1px rgba(0,0,0,.16))}.btn:active,.tabs button:active{transform:translateY(2px)}
+@media(orientation:landscape) and (min-width:700px){main{max-width:1160px}.cols{gap:14px}}@media(max-width:600px){body{font-size:17px}.tabs button,.btn{flex:1 1 100%;min-height:54px}.line{gap:10px}.dr{padding:6px}}

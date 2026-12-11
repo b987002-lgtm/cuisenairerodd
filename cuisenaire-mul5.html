@@ -2,12 +2,12 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>古氏數棒・ 6 的乘法</title>
+<title>積木玩數學｜cuisenaire-mul5</title>
 <meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。6 的乘法：6 格棒以黃色 5 棒加白色 1 棒垂直堆疊呈現，排成 n 組，讓小朋友看到乘法就是連續加法（6+6=12），並用可翻轉的卡片展示交換律 6×2=2×6。先看看完整列出 6×1 到 6×10。共約 12 題。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="common.css?v=1">
+<link rel="stylesheet" href="common.css?v=3">
 <style>
-:root{--bg:#eaf1f6;--fg:#1d2b36;--card:#fff;--line:#c9d6e0;--accent:#0b7a75;--accent-fg:#fff;--ok:#2b8a3e;--bad:#c92a2a;--soft:#dbe7ef;--u:clamp(12px,4vw,22px);
+:root{--u:clamp(12px,4vw,22px);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
 h1{font-size:1.4rem;margin:0 0 2px}
@@ -69,7 +69,7 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 <body>
 <main>
 <div class="nav-bar">
-  <a href="index.html" class="home-btn">← 回首頁 <span class="zy" style="font-size:.75rem;font-weight:500">ㄏㄨㄟˊ ㄕㄡˇ ㄧㄝˋ</span> <span class="en" style="font-size:.75rem;font-weight:500">Home</span></a>
+  <a href="index.html" class="home-btn">← 積木玩數學 <span class="zy" style="font-size:.75rem;font-weight:500">ㄏㄨㄟˊ ㄕㄡˇ ㄧㄝˋ</span> <span class="en" style="font-size:.75rem;font-weight:500">Home</span></a>
 </div>
 <h1 class="bilingual"><div class="zh">6 的乘法</div><div class="zy">ㄔㄥˊ ㄈㄚˇ ㄨˇ：6 ㄉㄜ˙ ㄔㄥˊ ㄈㄚˇ</div><div class="en">Multiplication 5: Times 6</div></h1>
 <p class="sub bilingual"><span class="zh">乘法就是連續加法：6 × 2 就是 2 個 6 連加（6 + 6 = 12）。6 格棒是「黃色 5 加白色 1」。而且 6 × 2 和 2 × 6 一樣多，這是交換律。</span><br><span class="zy">ㄔㄥˊ ㄈㄚˇ ㄐㄧㄡˋ ㄕˋ ㄌㄧㄢˊ ㄒㄩˋ ㄐㄧㄚ ㄈㄚˇ：6 × 2 ㄐㄧㄡˋ ㄕˋ 2 ㄍㄜ˙ 6 ㄌㄧㄢˊ ㄐㄧㄚ（6 + 6 = 12）。6 ㄍㄜˊ ㄅㄤˋ ㄕˋ ㄏㄨㄤˊ ㄙㄜˋ 5 ㄐㄧㄚ ㄅㄞˊ ㄙㄜˋ 1。</span><br><span class="en">Multiplication is repeated addition: 6 × 2 means 6 + 6 = 12. A 6-rod is a yellow 5 plus a white 1. And 6 × 2 = 2 × 6 — that's the commutative property.</span></p>
@@ -77,7 +77,7 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 <section id="learn"></section>
 <section id="play" hidden></section>
 </main>
-<script src="common.js?v=1"></script>
+<script src="common.js?v=3"></script>
 <script>
 (function(){
 var YELLOW='#fdd835', WHITE='#f5f5f5', RED='#e53935';
@@ -85,7 +85,7 @@ var SEQ=['A','A','B','A','C','A','B','D','A','C','B','C'];
 var KEY='cuisenaire-mul5-stars';
 var $=function(id){return document.getElementById(id)};
 var Q=[],qi=0,busy=false,score=0,best=0,sel=-1,drag=null,hot=null;
-try{best=+localStorage.getItem(KEY)||0}catch(e){}
+best=0;
 
 /* ---- 數棒顯示 ---- */
 function rod(h,color){
@@ -244,8 +244,8 @@ function renderQ(){
 function renderEnd(){
   var st=CR.stars(),s='';
   for(var i=0;i<3;i++)s+=i<st?'★':'☆';
-  if(st>best){best=st;try{localStorage.setItem(KEY,best)}catch(e){}}
-  $('play').innerHTML='<div class="res"><h2>完成乘法 5！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄔㄥˊ ㄈㄚˇ ㄨˇ</span><br><span class="en" style="font-size:.8rem">Multiplication 5 complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>第一次就答對 '+score+' / '+Q.length+' 題。</p><p class="hint">目前最佳:'+best+' 顆星</p><div class="line" style="justify-content:center"><button class="btn main" id="again">再玩一次<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄗㄞˋ ㄨㄢˊ ㄧ ㄘˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Play again</span></button><button class="btn" id="back">回去看乘法<br><span class="zy" style="font-size:.75rem">ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄔㄥˊ ㄈㄚˇ</span><br><span class="en" style="font-size:.72rem">Back</span></button></div></div>';
+  best=0;
+  $('play').innerHTML='<div class="res"><h2>完成乘法 5！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄔㄥˊ ㄈㄚˇ ㄨˇ</span><br><span class="en" style="font-size:.8rem">Multiplication 5 complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>你完成了這一關，真棒！</p><div class="line" style="justify-content:center"><button class="btn main" id="again">再玩一次<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄗㄞˋ ㄨㄢˊ ㄧ ㄘˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Play again</span></button><button class="btn" id="back">回去看乘法<br><span class="zy" style="font-size:.75rem">ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄔㄥˊ ㄈㄚˇ</span><br><span class="en" style="font-size:.72rem">Back</span></button></div></div>';
 }
 function right(txt){
   busy=true;if(!Q[qi].miss)score++;

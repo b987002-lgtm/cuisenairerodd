@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>積木數學大挑戰</title>
+<title>積木玩數學</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{
@@ -138,7 +138,10 @@ h1 .en{font-size:.86rem;color:var(--en);font-weight:700;margin-top:3px}
 }
 .item .dots i.on{background:var(--gc,var(--accent));box-shadow:none}
 .item .title{margin:0;font-size:.98rem;font-weight:800;line-height:1.3}
-.item .en{font-size:.7rem;color:var(--en);font-weight:600;line-height:1.2}
+.item .zy{font-size:.76rem;color:var(--zy);font-weight:600;line-height:1.25}
+.item .en{font-size:.76rem;color:var(--en);font-weight:600;line-height:1.25}
+.item .stars{display:inline-flex;gap:2px;font-size:1rem;line-height:1;color:#d6a126;letter-spacing:1px;margin-top:6px}
+.item .stars .off{color:var(--line)}
 @media (hover:none){.item:hover{transform:none;box-shadow:none}}
 
 @media (max-width:520px){
@@ -153,6 +156,20 @@ h1 .en{font-size:.86rem;color:var(--en);font-weight:700;margin-top:3px}
   .scale i{width:10px;height:calc(var(--h) * 3.8px)}
   .scale{height:45px;gap:3px}
 }
+
+/* 積木玩數學：積木工坊風格，淺／深色皆使用語意色票 */
+:root{color-scheme:light dark;--bg:#f3f0e8;--fg:#24313b;--card:#fffdf8;--line:#d9d3c7;--accent:#246f69;--accent-fg:#fff;--soft:#e9e3d7;--muted:#66737b;--c-base:#87939c;--c-add:#4786c7;--c-sub:#d99a35;--c-mul:#9574c9;--c-div:#3b9c82}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171f2b;--fg:#edf2f5;--card:#232f3e;--line:#435266;--accent:#75c8bc;--accent-fg:#102c2a;--soft:#303e4f;--muted:#b1bfca;--c-base:#a2b0bd;--c-add:#77b7f2;--c-sub:#f4c36c;--c-mul:#c0a7f3;--c-div:#72d2b4}}
+:root[data-theme="dark"]{--bg:#171f2b;--fg:#edf2f5;--card:#232f3e;--line:#435266;--accent:#75c8bc;--accent-fg:#102c2a;--soft:#303e4f;--muted:#b1bfca;--c-base:#a2b0bd;--c-add:#77b7f2;--c-sub:#f4c36c;--c-mul:#c0a7f3;--c-div:#72d2b4}
+:root[data-theme="light"]{color-scheme:light}
+body{background:var(--bg);color:var(--fg);font-size:18px}
+header{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:clamp(20px,4vw,34px);box-shadow:0 6px 0 var(--soft),0 14px 28px rgba(0,0,0,.06)}
+h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{display:block!important}.sub{font-size:1.08rem;margin-top:14px;color:var(--muted)}
+.meta{border:0;padding:0;margin-top:8px}.hint{color:var(--muted)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.tabs button{min-height:76px;border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--fg);font-size:1.1rem;box-shadow:0 4px 0 var(--soft)}.tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}.tabs .ico{width:38px;height:38px;font-size:1.35rem;border-radius:12px;background:var(--soft)}
+.panel{background:transparent;border:0;box-shadow:none;padding:0}.group{margin:18px 0 24px}.group-head{font-size:1.15rem;padding:4px 4px 12px;color:var(--fg)!important}.group-bar{background:var(--soft)}
+.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}.item{min-height:112px;padding:18px;border:2px solid var(--line);border-radius:19px;justify-content:center;background:var(--card);color:var(--fg);box-shadow:0 4px 0 var(--soft)}.item::before{width:7px}.item .lvl{font-size:.85rem;color:var(--muted)}.item .title{font-size:1.15rem;line-height:1.4;color:var(--fg)}.item .en,.item .zy{display:block}.item:active{transform:scale(.985);background:var(--soft)}.item .saved{display:inline-flex;align-items:center;gap:5px;color:var(--ok);font-size:.85rem;font-weight:800;margin-top:7px}
+@media(max-width:600px){.tabs{grid-template-columns:1fr}.tabs button{min-height:64px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.item{min-height:108px;padding:14px}}
 </style>
 </head>
 <body>
@@ -162,16 +179,17 @@ h1 .en{font-size:.86rem;color:var(--en);font-weight:700;margin-top:3px}
       <div class="scale" id="scale" aria-hidden="true"></div>
       <div class="brand-text">
         <h1>
-          <div>積木數學大挑戰</div>
-          <div class="zy">ㄐㄧ ㄇㄨˋ ㄕㄨˋ ㄒㄩㄝˊ ㄉㄚˋ ㄊㄧㄠ ㄓㄢˋ</div>
-          <div class="en">Cuisenaire Rods Challenge</div>
+          <div>積木玩數學</div>
+          <div class="zy">ㄐㄧ ㄇㄨˋ ㄨㄢˊ ㄕㄨˋ ㄒㄩㄝˊ</div>
+          <div class="en">Play Math with Rods</div>
         </h1>
       </div>
     </div>
-    <p class="sub">選一個關卡，開始挑戰！<br>Pick a level and start the challenge!</p>
+    <p class="sub">選一個單元，開始玩數棒！</p>
+    <p class="zy" style="margin:3px 0 0;color:var(--zy);font-size:.86rem;font-weight:600">ㄒㄩㄢˇ ㄧˊ ㄍㄜˋ ㄉㄢ ㄩㄢˊ，ㄎㄞ ㄕˇ ㄨㄢˊ ㄕㄨˋ ㄅㄤˋ</p>
+    <p class="en" style="margin:3px 0 0;color:var(--en);font-size:.86rem;font-weight:700">Choose a unit and start playing with number rods!</p>
     <div class="meta">
-      <span id="overall" class="progress">已獲得 0 / 0 顆星</span>
-      <span class="hint" id="totalLevels">共 0 個關卡</span>
+      <span class="hint" id="totalLevels">共有 32 個活動，想玩哪一個都可以！</span>
     </div>
   </header>
 
@@ -180,21 +198,21 @@ h1 .en{font-size:.86rem;color:var(--en);font-weight:700;margin-top:3px}
       <span class="ico">±</span>
       <span class="lbl">
         <span>加法與減法</span>
-        <span class="small">Addition &amp; Subtraction</span>
+        <span class="small">加法、減法與數棒基礎</span>
       </span>
     </button>
     <button id="tab-mul" data-tab="mul" aria-pressed="false">
       <span class="ico">×</span>
       <span class="lbl">
         <span>乘法</span>
-        <span class="small">Multiplication</span>
+        <span class="small">一組一組來數</span>
       </span>
     </button>
     <button id="tab-div" data-tab="div" aria-pressed="false">
       <span class="ico">÷</span>
       <span class="lbl">
         <span>除法</span>
-        <span class="small">Division</span>
+        <span class="small">分一分、看一看</span>
       </span>
     </button>
   </nav>
@@ -274,81 +292,44 @@ h1 .en{font-size:.86rem;color:var(--en);font-weight:700;margin-top:3px}
     scaleEl.appendChild(bar);
   }
 
-  function getBest(key) {
-    try { return Math.max(0, Math.min(3, +localStorage.getItem(key) || 0)); }
-    catch (e) { return 0; }
-  }
-  function renderDots(count) {
-    var s = '';
-    for (var i = 0; i < 3; i++) s += '<i class="' + (i < count ? 'on' : '') + '"></i>';
-    return s;
-  }
-
   function renderPanel(panelId, list, groups) {
     var panel = document.getElementById(panelId);
-    var totalStars = 0;
-    var totalMax = list.length * 3;
-
     var buckets = {};
     groups.forEach(function(g){ buckets[g.id] = []; });
     list.forEach(function(lv){
       if(!buckets[lv.group]) buckets[lv.group] = [];
       buckets[lv.group].push(lv);
     });
-
     var html = '';
     groups.forEach(function(g){
       var arr = buckets[g.id] || [];
       if(!arr.length) return;
-
-      var gStars = 0;
-      var gMax = arr.length * 3;
-
-      var cardsHtml = '';
-      arr.forEach(function(lv){
-        var best = getBest(lv.key);
-        gStars += best;
-        totalStars += best;
-        cardsHtml +=
-          '<a class="item" href="' + lv.file + '" style="--gc:' + g.color + '">' +
-            '<div class="row1">' +
-              '<span class="lvl">關卡 ' + lv.n + '</span>' +
-              '<span class="dots" aria-label="最佳 ' + best + ' 顆星">' + renderDots(best) + '</span>' +
-            '</div>' +
-            '<h2 class="title">' + lv.zh + '</h2>' +
-            '<div class="en">' + lv.en + '</div>' +
+      var saved={};try{saved=JSON.parse(localStorage.getItem('blocks-math-student-progress-v1')||'{}').completed||{}}catch(e){}
+      var cardsHtml = arr.map(function(lv){
+        var record=saved[lv.file.replace(/\.html$/,'')];
+        var done=!!record;
+        var earned=done?(typeof record==='object'?(record.stars||3):3):0;
+        var stars='<span class="stars" aria-label="' + earned + ' 顆星">' +
+          '<span>' + (earned>=1?'★':'<i class="off">☆</i>') + '</span>' +
+          '<span>' + (earned>=2?'★':'<i class="off">☆</i>') + '</span>' +
+          '<span>' + (earned>=3?'★':'<i class="off">☆</i>') + '</span></span>';
+        return '<a class="item" href="' + lv.file + '" style="--gc:' + g.color + '">' +
+          '<div class="row1"><span class="lvl">活動 ' + lv.n + '</span>' + stars + '</div>' +
+          '<h2 class="title">' + lv.zh + '</h2>' +
+          '<div class="en">' + lv.en + '</div>' +
+          (done?'<span class="saved">✓ 已完成</span>':'') +
           '</a>';
-      });
-
-      var pct = gMax ? Math.round(gStars / gMax * 100) : 0;
-
-      html +=
-        '<div class="group">' +
-          '<div class="group-head" style="color:' + g.color + '">' +
-            '<span class="gname"><span class="dot" style="background:' + g.color + '"></span>' + g.name + '</span>' +
-            '<span class="gcount" style="color:var(--fg)">' + gStars + ' / ' + gMax + ' ⭐</span>' +
-          '</div>' +
-          '<div class="group-bar" style="color:' + g.color + '"><i style="width:' + pct + '%"></i></div>' +
-          '<div class="grid">' + cardsHtml + '</div>' +
-        '</div>';
+      }).join('');
+      html += '<div class="group"><div class="group-head" style="color:' + g.color + '"><span class="gname"><span class="dot" style="background:' + g.color + '"></span>' + g.name + '</span></div><div class="grid">' + cardsHtml + '</div></div>';
     });
-
     panel.innerHTML = html;
-    return { stars: totalStars, max: totalMax };
   }
 
-  var resAdd = renderPanel('panel-addsub', LEVELS, GROUPS_ADDSUB);
-  var resMul = renderPanel('panel-mul', MUL_LEVELS, GROUPS_MUL);
-  var resDiv = renderPanel('panel-div', DIV_LEVELS, GROUPS_DIV);
-
-  var grandStars = resAdd.stars + resMul.stars + resDiv.stars;
-  var grandMax = resAdd.max + resMul.max + resDiv.max;
-  var grandLevels = LEVELS.length + MUL_LEVELS.length + DIV_LEVELS.length;
-
-  document.getElementById('overall').textContent =
-    '已獲得 ' + grandStars + ' / ' + grandMax + ' 顆星';
-  document.getElementById('totalLevels').textContent =
-    '共 ' + grandLevels + ' 個關卡 · ' + grandLevels + ' Levels';
+  renderPanel('panel-addsub', LEVELS, GROUPS_ADDSUB);
+  renderPanel('panel-mul', MUL_LEVELS, GROUPS_MUL);
+  renderPanel('panel-div', DIV_LEVELS, GROUPS_DIV);
+  var doneCount=0;try{var p=JSON.parse(localStorage.getItem('blocks-math-student-progress-v1')||'{}');doneCount=Object.keys(p.completed||{}).length}catch(e){}
+  document.getElementById('totalLevels').textContent = '已完成 ' + doneCount + ' / ' + (LEVELS.length + MUL_LEVELS.length + DIV_LEVELS.length) + ' 個活動';
 
   var tabs = document.querySelectorAll('.tabs button');
   var panels = {
