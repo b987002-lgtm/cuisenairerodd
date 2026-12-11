@@ -102,6 +102,7 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .lifted{opacity:.3}
 .ghost{position:fixed;z-index:99;pointer-events:none;margin:0;transform:scale(1.05);filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
 .msg{min-height:3em;margin:8px 0 0;font-weight:700;line-height:1.6}
+.lives{margin:-4px 0 8px;font-size:1.15rem;letter-spacing:.15em}
 .msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
 .res{text-align:center;padding:10px}
 .stars{font-size:2.6rem;letter-spacing:6px}
@@ -133,6 +134,7 @@ var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a',
 var SEQ=['A','A','B','A','C','A','D','A','B','A','C','D'];
 var KEY='cuisenaire-l17-stars';
 var $=function(id){return document.getElementById(id)};
+var MAXMISS=3,miss=0;
 var Q=[],qi=0,busy=false,score=0,best=0,sel=-1,drag=null,hot=null;
 try{best=+localStorage.getItem(KEY)||0}catch(e){}
 function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
@@ -272,9 +274,9 @@ function makeQ(code,prev){
 function newRound(){
   Q=[];var p=0;
   SEQ.forEach(function(code){var q=makeQ(code,p);p=q.ans;Q.push(q)});
-  qi=0;score=0;busy=false;renderQ();
+  qi=0;score=0;miss=0;busy=false;renderQ();
 }
-function dots(){var h='<div class="dots">';for(var i=0;i<Q.length;i++)h+='<i class="'+(i<qi?'on':'')+(i===qi?' cur':'')+'"></i>';return h+'</div>'}
+function dots(){var h='<div class="dots">';for(var i=0;i<Q.length;i++)h+='<i class="'+(i<qi?'on':'')+(i===qi?' cur':'')+'"></i>';h+='</div>';var hs='';for(var k=0;k<MAXMISS;k++)hs+=k<MAXMISS-miss?'❤️':'🤍';return h+'<p class="lives" aria-label="還可以錯 '+(MAXMISS-miss)+' 次">'+hs+'</p>'}
 
 function renderQ(){
   if(qi>=Q.length)return renderEnd();
@@ -332,8 +334,17 @@ function right(txt){
   setTimeout(function(){qi++;busy=false;renderQ()},1800);
 }
 function wrong(txt,z){
-  Q[qi].miss=1;say(txt,'bad');
+  Q[qi].miss=1;miss++;
   if(z){z.classList.remove('shake');void z.offsetWidth;z.classList.add('shake')}
+  var lv=document.querySelector('#play .lives');
+  if(lv){var hs='';for(var k=0;k<MAXMISS;k++)hs+=k<MAXMISS-miss?'❤️':'🤍';lv.textContent=hs}
+  if(miss>=MAXMISS){
+    busy=true;
+    say('答錯三次了，這一關要重新開始喔！（Three mistakes. Let’s start this level again!）','bad');
+    setTimeout(function(){newRound()},2200);
+    return;
+  }
+  say(txt+'（還可以錯 '+(MAXMISS-miss)+' 次）','bad');
 }
 function feedback(q){
   if(q.t==='C'){
