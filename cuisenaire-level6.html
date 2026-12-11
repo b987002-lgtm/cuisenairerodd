@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>古氏數棒・關卡 6 找出缺少的數棒</title>
-<meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。目標棒已放好一部分，找出缺少的那一根補上去，讓兩根接起來剛好等於目標長度。訓練「補」的概念。共約 12 題。">
+<meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。目標棒已放好一部分，用加法想一想缺少的那一根補上去，數棒與問號框依格數精準對齊，接起來剛好等於目標長度。共 12 題。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 .nav-bar{margin-bottom:12px}
@@ -26,26 +26,44 @@ h2{font-size:1.1rem;margin:0 0 10px}
 .tabs button{min-height:3.2em}
 .tabs button[aria-pressed="true"],.btn.main{background:var(--accent);color:var(--accent-fg)}
 button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.rod{display:inline-flex;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(0,0,0,.6);vertical-align:middle;background:var(--c)}
-.cell{width:var(--u);height:var(--u);border-right:1.5px solid rgba(0,0,0,.38)}
+.rod{display:inline-flex;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(0,0,0,.6);vertical-align:middle;background:var(--c);flex:none}
+.cell{width:var(--u);height:var(--u);border-right:1.5px solid rgba(0,0,0,.38);flex:none}
 .cell:last-child{border-right:0}
-.pair-row{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;margin:8px 0;padding:8px;border-radius:10px;border:2px solid transparent;cursor:pointer}
+.pair-row{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;overflow-x:auto;margin:8px 0;padding:8px 10px;border-radius:10px;border:2px solid transparent;cursor:pointer}
 .pair-row[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
-.train{display:inline-flex;align-items:center;gap:0}
+.train{display:inline-flex;align-items:center;gap:0;flex:none}
 .ref-bar{display:flex;align-items:center;gap:8px;margin:8px 0 6px;flex-wrap:wrap}
-.info{margin-top:12px;padding:12px;border-radius:10px;background:var(--soft);font-weight:600;min-height:3.2em}
+.align-box{padding:12px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line);margin:8px 0 12px;overflow-x:auto}
+.align-row{display:flex;align-items:center;gap:8px;margin:6px 0}
+.align-label{min-width:3.2em;font-size:.85rem;font-weight:700;opacity:.8;flex:none}
+.add-eq{font-size:1.15rem;font-weight:800;margin:8px 0 10px;padding:8px 12px;border-radius:10px;background:var(--soft);display:inline-block}
+.info{margin-top:12px;padding:12px;border-radius:10px;background:var(--soft);font-weight:600;min-height:3.2em;line-height:1.65}
 .dots{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
 .dots i{width:14px;height:14px;border-radius:50%;background:var(--soft);border:1.5px solid var(--line)}
 .dots i.on{background:var(--accent);border-color:var(--accent)}
 .dots i.cur{outline:2px solid var(--fg);outline-offset:1px}
 .line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
-.zone{min-width:calc(var(--u)*1.8);min-height:calc(var(--u) + 18px);border:3px dashed var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;padding:6px;font-size:1.2rem;font-weight:800;opacity:.95}
-.zone.hot{background:var(--soft);border-style:solid}
+.zone{
+  height:var(--u);
+  border:2.5px dashed var(--accent);
+  border-radius:5px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1rem;
+  font-weight:800;
+  color:var(--accent);
+  background:var(--soft);
+  flex:none;
+  vertical-align:middle;
+  transition:background .15s,border-color .15s
+}
+.zone.hot{background:var(--card);border-style:solid}
+.zone.done{border:0;background:transparent}
 .zone.shake{animation:sh .4s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.train .zone{margin:0}
 .opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.dr{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:3px;border-radius:8px;border:2px solid transparent}
+.dr{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:3px;border-radius:8px;border:2px solid transparent;flex:none}
 .dr:hover{border-color:var(--line)}
 .lifted{opacity:.3}
 .ghost{position:fixed;z-index:99;pointer-events:none;margin:0;transform:scale(1.06);filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
@@ -65,8 +83,8 @@ button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 <div class="nav-bar">
   <a href="index.html" class="home-btn">← 回首頁 <span class="zy" style="font-size:.75rem;font-weight:500">ㄏㄨㄟˊ ㄕㄡˇ ㄧㄝˋ</span> <span class="en" style="font-size:.75rem;font-weight:500">Home</span></a>
 </div>
-<h1 class="bilingual"><div class="zh">關卡 6：找出缺少的數棒</div><div class="zy">ㄍㄨㄢ ㄎㄚˇ ㄌㄧㄡˋ：ㄓㄠˇ ㄔㄨ ㄑㄩㄝ ㄕㄠˇ ㄉㄜ˙ ㄕㄨˋ ㄅㄤˋ</div><div class="en">Level 6: Find the Missing Rod</div></h1>
-<p class="sub bilingual"><span class="zh">目標已經放了一部分，找出缺少的那一根補上去，接起來剛好一樣長。</span><br><span class="zy">ㄇㄨˋ ㄅㄧㄠ ㄧˇ ㄐㄧㄥ ㄈㄤˋ ㄌㄜ˙ ㄧ ㄅㄨˋ ㄈㄣˋ，ㄓㄠˇ ㄔㄨ ㄑㄩㄝ ㄕㄠˇ ㄉㄜ˙ ㄋㄚˋ ㄧ ㄍㄣ ㄅㄨˇ ㄕㄤˋ ㄑㄩˋ，ㄐㄧㄝ ㄑㄧˇ ㄌㄞˊ ㄍㄤ ㄏㄠˇ ㄧ ㄧㄤˋ ㄔㄤˊ。</span><br><span class="en">Part of the target is already placed. Find the missing rod to complete the length.</span></p>
+<h1 class="bilingual"><div class="zh">關卡 6：找出缺少的數棒（用加法想）</div><div class="zy">ㄍㄨㄢ ㄎㄚˇ ㄌㄧㄡˋ：ㄓㄠˇ ㄔㄨ ㄑㄩㄝ ㄕㄠˇ ㄉㄜ˙ ㄕㄨˋ ㄅㄤˋ</div><div class="en">Level 6: Find the Missing Rod (Think with Addition)</div></h1>
+<p class="sub bilingual"><span class="zh">用「加法」想一想：已經放了一部分，再加多少才會和目標一樣長？問號框大小會和缺少的棒子一樣長！</span><br><span class="zy">ㄩㄥˋ「ㄐㄧㄚ ㄈㄚˇ」ㄒㄧㄤˇ ㄧ ㄒㄧㄤˇ：ㄧˇ ㄐㄧㄥ ㄈㄤˋ ㄌㄜ˙ ㄧ ㄅㄨˋ ㄈㄣˋ，ㄗㄞˋ ㄐㄧㄚ ㄉㄨㄛ ㄕㄠˇ ㄘㄞˊ ㄏㄨㄟˋ ㄏㄢˋ ㄇㄨˋ ㄅㄧㄠ ㄧ ㄧㄤˋ ㄔㄤˊ？</span><br><span class="en">Think with addition: how much more is needed to match the target length? The question box matches the missing rod's exact size!</span></p>
 <div class="tabs"><button id="tL" aria-pressed="true">先看看<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄒㄧㄢ ㄎㄢˋ ㄎㄢˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Look first</span></button><button id="tP" aria-pressed="false">開始練習<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Practice</span></button></div>
 <section id="learn"></section>
 <section id="play" hidden></section>
@@ -94,33 +112,32 @@ function near(n,k,lo,hi){
 
 /* ---- 先看看 ---- */
 function renderLearn(){
-  var h='<h2>點一組看看缺了哪一根</h2>';
-  h+='<div class="ref-bar"><span class="hint">目標在右邊，左邊是已經放好的 + 空位</span></div>';
+  var h='<h2>點一組看看怎麼用加法找缺少的數棒</h2>';
+  h+='<div class="ref-bar"><span class="hint">上面是「目標」，下面是「已放 ＋ 缺少的問號框」（大小已對齊）</span></div>';
   h+='<div id="pairs">';
   var demos=[[7,3,4],[8,5,3],[6,2,4],[9,6,3],[10,4,6]];
   demos.forEach(function(d,i){
     var total=d[0], given=d[1], miss=d[2];
     h+='<div class="pair-row" data-pair="'+i+'" aria-pressed="'+(sel===i)+'">';
-    h+='<span class="train">'+rod(given)+'<span style="display:inline-block;min-width:calc(var(--u)*'+miss+');height:var(--u);border:2px dashed var(--accent);border-radius:4px;margin:0 1px;opacity:.7"></span></span>';
-    h+='<span style="margin:0 8px;opacity:.7;flex-shrink:0">→</span>';
+    h+='<span class="train">'+rod(given)+'<span style="display:inline-flex;align-items:center;justify-content:center;width:calc(var(--u)*'+miss+');height:var(--u);border:2px dashed var(--accent);border-radius:5px;font-weight:800;font-size:.9rem;color:var(--accent)">?</span></span>';
+    h+='<span style="margin:0 8px;opacity:.7;flex-shrink:0">→ 目標</span>';
     h+='<span style="flex-shrink:0">'+rod(total)+'</span>';
     h+='</div>';
   });
   h+='</div>';
-  h+='<div class="info">'+(sel<0?'點上面一組，想像空位要補哪一根，接起來才會和右邊一樣長。':infoText(sel))+'</div>';
+  h+='<div class="info">'+(sel<0?'點上面一組，用「'+N[3]+'棒 加 幾 剛好等於 目標」來想一想！':infoText(sel))+'</div>';
   h+='<div class="line" style="margin-top:14px"><button class="btn main" id="go">我看懂了，開始練習<br><span class="zy" style="font-size:.75rem">ㄨㄛˇ ㄎㄢˋ ㄉㄨㄥˇ ㄌㄜ˙，ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem">I got it — start</span></button></div>';
   $('learn').innerHTML=h;
 }
 function infoText(i){
   var demos=[[7,3,4],[8,5,3],[6,2,4],[9,6,3],[10,4,6]];
   var total=demos[i][0], given=demos[i][1], miss=demos[i][2];
-  return '已經放了 '+N[given]+'棒，還差 '+N[miss]+'棒，接起來剛好是 '+N[total]+'棒。';
+  return '<b>加法算式：</b>'+given+' ＋（ <b>'+miss+'</b> ）＝ '+total+'<br>已經放了 '+given+'（'+N[given]+'棒），再加 <b>'+miss+'（'+N[miss]+'棒）</b>，接起來剛好等於 '+total+'（'+N[total]+'棒）！';
 }
 
 /* ---- 出題 ---- */
 function makeQ(code,prev){
   var t=code,q={t:t,miss:0};
-  // total 5~10, given 至少 1，missing 至少 1
   var total, given;
   do{
     total=rnd(5,10);
@@ -130,10 +147,6 @@ function makeQ(code,prev){
   q.given=given;
   q.ans=total-given;
   q.side=t==='B'?'L':'R'; // B: 空位在左；A/C: 空位在右
-  if(t==='C'){
-    // 只給數字目標，不顯示目標棒圖
-    q.noRod=true;
-  }
   var opts=[q.ans].concat(near(q.ans,3,1,Math.min(9,total-1)));
   q.opts=shuffle(opts);
   return q;
@@ -148,19 +161,27 @@ function dots(){var h='<div class="dots">';for(var i=0;i<Q.length;i++)h+='<i cla
 function renderQ(){
   if(qi>=Q.length)return renderEnd();
   var q=Q[qi],h=dots();
+  var zoneStyle='style="width:calc(var(--u)*'+q.ans+')"';
   if(q.t==='A'||q.t==='B'){
-    h+='<h2>補上缺少的數棒，接起來剛好和目標一樣長。</h2>';
-    h+='<div class="ref-bar">'+rod(q.total)+'<span class="hint">目標</span></div>';
+    h+='<h2>用加法想一想：還要加哪一根，接起來才和目標一樣長？</h2>';
+    h+='<div class="add-eq">'+q.given+' ＋（ ？ ）＝ '+q.total+'</div>';
+    h+='<div class="align-box">';
+    h+='<div class="align-row"><span class="align-label">目標</span>'+rod(q.total)+'</div>';
+    h+='<div class="align-row"><span class="align-label">拼湊</span>';
     if(q.side==='R'){
-      h+='<div class="line"><span class="train">'+rod(q.given)+'<div class="zone" data-drop="1">?</div></span></div>';
+      h+='<span class="train">'+rod(q.given)+'<div class="zone" data-drop="1" '+zoneStyle+'>?</div></span>';
     }else{
-      h+='<div class="line"><span class="train"><div class="zone" data-drop="1">?</div>'+rod(q.given)+'</span></div>';
+      h+='<span class="train"><div class="zone" data-drop="1" '+zoneStyle+'>?</div>'+rod(q.given)+'</span>';
     }
+    h+='</div></div>';
   }else{
-    h+='<h2>目標是 '+q.total+'，已經放了這根，還缺哪一根？</h2>';
-    h+='<div class="line"><span class="train">'+rod(q.given)+'<div class="zone" data-drop="1">?</div></span></div>';
+    h+='<h2>目標是 '+q.total+'！用加法想：'+q.given+' 再加多少會等於 '+q.total+'？</h2>';
+    h+='<div class="add-eq">'+q.given+' ＋（ ？ ）＝ '+q.total+'</div>';
+    h+='<div class="align-box">';
+    h+='<div class="align-row"><span class="align-label">拼湊</span><span class="train">'+rod(q.given)+'<div class="zone" data-drop="1" '+zoneStyle+'>?</div></span></div>';
+    h+='</div>';
   }
-  h+='<p class="arrow">選一根補上去：</p>';
+  h+='<p class="arrow">選一根補上去（看問號框有多長）：</p>';
   h+='<div class="opts">'+q.opts.map(function(v){return '<div class="dr" data-drag="'+v+'">'+rod(v)+'</div>'}).join('')+'</div>';
   h+='<p class="msg" id="msg" aria-live="polite"></p>';
   $('play').innerHTML=h;
@@ -175,7 +196,7 @@ function say(t,k){var m=$('msg');if(m){m.textContent=t;m.className='msg'+(k?' '+
 function right(txt){
   busy=true;if(!Q[qi].miss)score++;
   say(txt,'ok');
-  setTimeout(function(){qi++;busy=false;renderQ()},1500);
+  setTimeout(function(){qi++;busy=false;renderQ()},1600);
 }
 function wrong(txt,z){
   Q[qi].miss=1;say(txt,'bad');
@@ -184,12 +205,15 @@ function wrong(txt,z){
 function onDrop(v,z,el){
   if(busy||z.dataset.done)return;
   var q=Q[qi],val=+v;
+  var sum=q.given+val;
   if(val===q.ans){
-    z.innerHTML=rod(val);z.dataset.done=1;el.remove();
-    right('對了！補上 '+N[val]+'棒，剛好和目標一樣長。');
+    z.style.width='auto';
+    z.innerHTML=rod(val);z.classList.add('done');z.dataset.done=1;el.remove();
+    right('答對了！'+q.given+' ＋ '+val+' ＝ '+q.total+'，補上 '+N[val]+'棒剛剛好！');
+  }else if(sum>q.total){
+    wrong(q.given+' ＋ '+val+' ＝ '+sum+'，超過目標 '+q.total+' 了，再加小一點試試！',z);
   }else{
-    var sum=q.given+val;
-    wrong('接起來'+(sum>q.total?'太長':'太短')+'了，再找找看。',z);
+    wrong(q.given+' ＋ '+val+' ＝ '+sum+'，還差 '+(q.total-sum)+' 才到 '+q.total+'，再加長一點！',z);
   }
 }
 
