@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>積木玩數學｜自由排列區</title>
+<meta name="claude:search" content="給小朋友玩的位值排列區。把黃色百格板（100）、橘色十棒（10）、黃色五棒（5）、白色一棒（1）放進百位、十位、個位三個區，畫面會算出合計；也可以輸入 0 到 999 的數字，由程式自動排好積木。沒有題目，也不計分。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="common.css?v=3">
+<style>
+:root{--u:20px;--zy:#155eef;--en:#d9381e}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--zy:#66b2ff;--en:#ff876b}}
+main{max-width:760px;margin:0 auto;padding:8px 10px 10px}
+.btn{padding:8px 14px;border-radius:12px;border:2px solid var(--accent);background:transparent;color:var(--fg);font-weight:700;font-size:1rem;font-family:inherit;cursor:pointer;line-height:1.25}
+.btn.main{background:var(--accent);color:var(--accent-fg)}
+.entry .btn,.total .btn{flex:0 0 auto;min-height:44px}
+.tens{color:#fb8c00;font-weight:800}
+.hundreds{color:#eab308;font-weight:800;text-shadow:0 1px 0 rgba(0,0,0,.18)}
+
+/* 頁首：回首頁與標題放同一列，省空間 */
+.top{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;margin-bottom:8px}
+.top .nav-bar{margin:0}
+.top .home-btn{min-height:40px;padding:5px 12px}
+.top h1{margin:0;font-size:1.3rem;line-height:1.3}
+.top h1 .zy{font-size:.72rem;font-weight:600;color:var(--zy)}
+.top h1 .en{font-size:.78rem;font-weight:700;color:var(--en)}
+
+/* 版面：窄螢幕由上往下，寬螢幕（橫放）左邊位值區、右邊工具 */
+#free{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"entry" "tray" "stage" "total" "msg";gap:8px;padding:10px 12px;margin:0}
+.entry{grid-area:entry}.tray{grid-area:tray}.stage{grid-area:stage}.total{grid-area:total}.msg{grid-area:msg}
+@media(min-width:820px) and (min-aspect-ratio:5/4){
+  main{max-width:1120px}
+  #free{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);grid-template-areas:"stage entry" "stage tray" "stage total" "stage msg";grid-template-rows:auto auto auto 1fr;align-content:start}
+}
+
+/* 輸入數字 */
+.entry{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.entry label{font-weight:800}
+.entry input{width:5.5em;min-height:44px;padding:4px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--fg);font-weight:800;font-size:1.3rem;font-family:inherit;text-align:center}
+.entry input:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-color:var(--accent)}
+
+/* 積木盒：縮小的圖示 */
+.tray{display:flex;align-items:center;gap:4px 6px;flex-wrap:wrap}
+.tray-item{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:12px;border:2px solid transparent;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.tray-item:hover{border-color:var(--line)}
+.tray-item:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tray-item .lbl{font-size:.8rem;font-weight:700;line-height:1.2}
+.tray-item .lbl small{display:block;font-weight:600;opacity:.8}
+
+/* 積木：用 --w / --h（單位格數）決定大小 */
+.piece{position:relative;width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));background-color:var(--c);
+  background-image:linear-gradient(to right,rgba(0,0,0,.3) 1.2px,transparent 1.2px),linear-gradient(to bottom,rgba(0,0,0,.3) 1.2px,transparent 1.2px);
+  background-size:var(--u) var(--u);border-radius:4px;box-shadow:0 0 0 1.5px rgba(0,0,0,.55);flex-shrink:0}
+.piece.flat{--c:#fdd835;border-radius:5px}
+.piece.ten{--c:#fb8c00}
+.piece.five{--c:#fdd835}
+.piece.one{--c:#f5f5f6}
+.tray .piece.flat{width:50px;height:50px;background-size:5px 5px}
+.tray .piece.ten{width:10px;height:50px;background-size:10px 5px}
+.tray .piece.five{width:10px;height:25px;background-size:10px 5px}
+.tray .piece.one{width:10px;height:10px;background-size:10px 10px}
+.ghost{position:fixed;z-index:99;pointer-events:none;margin:0;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+
+/* 位值分區 */
+.board{display:flex;flex-direction:column;gap:6px}
+.band{display:flex;gap:8px;border:2px dashed var(--line);border-radius:12px;background:var(--card);padding:6px 8px 8px;transition:background-color .15s,border-color .15s}
+.band.ok{border-style:solid;border-color:var(--ok);background:var(--soft)}
+.band.no{border-style:solid;border-color:var(--bad)}
+.band.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.band-head{flex:0 0 3.4rem;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-weight:800;line-height:1.25}
+.band-head small{font-size:.7rem;font-weight:600;opacity:.75}
+.band-body{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:flex-end;align-content:flex-start;gap:calc(var(--u)*.6);min-height:calc(var(--mh)*var(--u))}
+.band-body:empty::before{content:"還沒有積木";font-weight:600;opacity:.45;align-self:center}
+.band[data-zone="h"]{--mh:10}
+.band[data-zone="t"]{--mh:10}
+.band[data-zone="o"]{--mh:5}
+.band-body .piece{cursor:pointer}
+.band-body .piece.g5{margin-right:calc(var(--u)*1.4)}
+
+/* 合計 */
+.total{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:8px 10px;border-radius:12px;background:var(--soft)}
+.total .digits{display:flex;gap:4px}
+.total .dg{min-width:2.7em;padding:2px 4px;border-radius:10px;background:var(--card);border:2px solid var(--line);text-align:center;line-height:1.15}
+.total .dg b{display:block;font-size:1.3rem}
+.total .dg span{font-size:.75rem;font-weight:700}
+.total .eq{font-size:1.4rem;font-weight:900}
+.total .actions{margin-left:auto}
+.msg{font-size:1rem;line-height:1.5;min-height:3em;margin:0;font-weight:700}
+.msg.dflt{font-size:.9rem;font-weight:600;opacity:.75}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <div class="nav-bar"><a href="index.html" class="home-btn">← 積木玩數學 <span class="zy" style="font-size:.75rem;font-weight:500">ㄏㄨㄟˊ ㄕㄡˇ ㄧㄝˋ</span> <span class="en" style="font-size:.75rem;font-weight:500">Home</span></a></div>
+  <h1 class="bilingual"><span class="zh">自由排列區</span> <span class="zy">ㄗˋ ㄧㄡˊ ㄆㄞˊ ㄌㄧㄝˋ ㄑㄩ</span> <span class="en">Free Build Area</span></h1>
+</div>
+
+<section id="free" aria-label="自由排列區">
+  <div class="entry">
+    <label for="numIn">輸入數字</label>
+    <input id="numIn" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="0–999" autocomplete="off" aria-describedby="msg">
+    <button class="btn main" id="arrange" type="button">幫我排好</button>
+  </div>
+
+  <div class="tray" id="tray" aria-label="積木盒">
+    <div class="tray-item" data-new="flat" role="button" tabindex="0" aria-label="黃色百格板 100，放進百位">
+      <div class="piece flat" style="--w:10;--h:10"></div>
+      <div class="lbl">百格板<small>100</small></div>
+    </div>
+    <div class="tray-item" data-new="ten" role="button" tabindex="0" aria-label="橘色十棒 10，放進十位">
+      <div class="piece ten" style="--w:1;--h:10"></div>
+      <div class="lbl">十棒<small>10</small></div>
+    </div>
+    <div class="tray-item" data-new="five" role="button" tabindex="0" aria-label="黃色五棒 5，放進個位">
+      <div class="piece five" style="--w:1;--h:5"></div>
+      <div class="lbl">五棒<small>5</small></div>
+    </div>
+    <div class="tray-item" data-new="one" role="button" tabindex="0" aria-label="白色一棒 1，放進個位">
+      <div class="piece one" style="--w:1;--h:1"></div>
+      <div class="lbl">一棒<small>1</small></div>
+    </div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="board" id="board">
+      <div class="band" data-zone="h"><div class="band-head"><span class="hundreds">百位</span><small>百格板</small></div><div class="band-body" id="z-h"></div></div>
+      <div class="band" data-zone="t"><div class="band-head"><span class="tens">十位</span><small>十棒</small></div><div class="band-body" id="z-t"></div></div>
+      <div class="band" data-zone="o"><div class="band-head"><span>個位</span><small>五棒<br>一棒</small></div><div class="band-body" id="z-o"></div></div>
+    </div>
+  </div>
+
+  <div class="total" aria-live="polite">
+    <span class="digits">
+      <span class="dg"><b class="hundreds" id="dh">0</b><span>百位</span></span>
+      <span class="dg"><b class="tens" id="dt">0</b><span>十位</span></span>
+      <span class="dg"><b id="do">0</b><span>個位</span></span>
+    </span>
+    <span class="eq">＝ <span id="num">0</span></span>
+    <span class="actions"><button class="btn" id="clear" type="button">全部收回</button></span>
+  </div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+</section>
+</main>
+<script>
+(function(){
+var MAXTOTAL=999;
+var TYPES={
+  flat:{v:100,zone:'h',zn:'百位',name:'黃色百格板'},
+  ten: {v:10, zone:'t',zn:'十位',name:'橘色十棒'},
+  five:{v:5,  zone:'o',zn:'個位',name:'黃色五棒'},
+  one: {v:1,  zone:'o',zn:'個位',name:'白色一棒'}
+};
+var SIZE={flat:[10,10],ten:[1,10],five:[1,5],one:[1,1]};
+var $=function(id){return document.getElementById(id)};
+var free=$('free'),stage=$('stage');
+var n={flat:0,ten:0,five:0,one:0},u=24,drag=null,clearTimer=null;
+
+var HINT='拖到對的位置，或點一下積木；點放好的積木可以收回。';
+function say(t,k){var m=$('msg');m.textContent=t||HINT;m.className='msg'+(t?(k?' '+k:''):' dflt');fit()}
+function total(){return n.flat*100+n.ten*10+n.five*5+n.one}
+function setU(k){u=k;free.style.setProperty('--u',k+'px')}
+/* 讓整個畫面剛好放進一個螢幕：先用寬度算最大尺寸，再逐步縮小到不用捲動為止 */
+function fit(){
+  var bw=(stage.clientWidth||320)-90;
+  var max=Math.max(6,Math.min(28,Math.floor(bw/21)));
+  for(var k=max;k>=6;k--){
+    setU(k);
+    if(document.documentElement.scrollHeight<=window.innerHeight+1)break;
+  }
+}
+function mk(type){
+  var d=document.createElement('div'),s=SIZE[type];
+  d.className='piece '+type;d.dataset.rm=type;d.title='點一下收回';
+  d.style.setProperty('--w',s[0]);d.style.setProperty('--h',s[1]);
+  d.setAttribute('role','img');d.setAttribute('aria-label',TYPES[type].name+' '+TYPES[type].v+'，點一下收回');
+  return d;
+}
+/* 每 5 個分開一點：十棒、百格板、一棒每滿 5 個空一格；每根五棒本身就是一組 5 */
+function gap5(t,i){
+  if(t==='five')return i<n.five||n.one>0;
+  return i%5===0&&i<n[t];
+}
+function render(){
+  [['h',['flat']],['t',['ten']],['o',['five','one']]].forEach(function(z){
+    var box=$('z-'+z[0]);box.textContent='';
+    z[1].forEach(function(t){for(var i=1;i<=n[t];i++){var d=mk(t);if(gap5(t,i))d.classList.add('g5');box.appendChild(d)}});
+  });
+  var h=n.flat,t=n.ten,o=n.five*5+n.one;
+  $('dh').textContent=h;$('dt').textContent=t;$('do').textContent=o;$('num').textContent=total();fit();
+}
+function carryNote(){
+  var t=n.ten,o=n.five*5+n.one;
+  if(t>=10)say('十位已經有 '+t+' 根了，10 根橘色十棒可以換成 1 個黃色百格板喔！','');
+  else if(o>=10)say('個位已經有 '+o+' 了，10 個一可以換成 1 根橘色十棒喔！','');
+}
+function add(type){
+  if(total()+TYPES[type].v>MAXTOTAL){say('最多只能排到 '+MAXTOTAL+' 喔！','bad');return false}
+  n[type]++;render();say('');carryNote();return true;
+}
+function removeOne(type){if(n[type]>0){n[type]--;render();say('');carryNote()}}
+function bandAt(x,y){var t=document.elementFromPoint(x,y);return t&&t.closest?t.closest('.band'):null}
+function clearHot(){Array.prototype.forEach.call(document.querySelectorAll('.band.ok,.band.no'),function(b){b.classList.remove('ok','no')})}
+function shake(b){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}
+
+document.addEventListener('pointerdown',function(e){
+  if(drag||(e.pointerType==='mouse'&&e.button!==0))return;
+  var tray=e.target.closest('[data-new]');
+  if(tray){
+    e.preventDefault();
+    drag={type:tray.dataset.new,src:tray.querySelector('.piece'),g:null,sx:e.clientX,sy:e.clientY,moved:false};
+    return;
+  }
+  var pc=e.target.closest('#board .piece');
+  if(pc){e.preventDefault();removeOne(pc.dataset.rm)}
+});
+document.addEventListener('pointermove',function(e){
+  if(!drag)return;
+  if(!drag.moved){
+    if(Math.abs(e.clientX-drag.sx)+Math.abs(e.clientY-drag.sy)<=6)return;
+    drag.moved=true;
+    var g=drag.src.cloneNode(true);g.classList.add('ghost');g.style.setProperty('--u',u+'px');
+    document.body.appendChild(g);drag.g=g;
+  }
+  var s=SIZE[drag.type];
+  drag.g.style.left=(e.clientX-s[0]*u/2)+'px';drag.g.style.top=(e.clientY-s[1]*u/2)+'px';
+  clearHot();
+  var b=bandAt(e.clientX,e.clientY);
+  if(b)b.classList.add(b.dataset.zone===TYPES[drag.type].zone?'ok':'no');
+});
+function finish(e,cancel){
+  if(!drag)return;var d=drag;drag=null;
+  if(d.g)d.g.remove();clearHot();
+  if(cancel)return;
+  if(!d.moved){add(d.type);return}
+  var b=bandAt(e.clientX,e.clientY);
+  if(!b)return;
+  var T=TYPES[d.type];
+  if(b.dataset.zone===T.zone)add(d.type);
+  else{shake(b);say(T.name+'（'+T.v+'）要放在「'+T.zn+'」喔！','bad')}
+}
+document.addEventListener('pointerup',function(e){finish(e,false)});
+document.addEventListener('pointercancel',function(e){finish(e,true)});
+
+$('tray').addEventListener('keydown',function(e){
+  var t=e.target.closest('[data-new]');
+  if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();add(t.dataset.new)}
+});
+
+/* 輸入數字，自動排好：百位用百格板、十位用十棒、個位 5 以上先放一根五棒 */
+function arrange(){
+  var raw=$('numIn').value.trim();
+  if(!/^\d{1,3}$/.test(raw)){say('請輸入 0 到 999 的數字喔！','bad');return}
+  var v=parseInt(raw,10),h=Math.floor(v/100),t=Math.floor(v%100/10),o=v%10;
+  n.flat=h;n.ten=t;n.five=o>=5?1:0;n.one=o>=5?o-5:o;
+  render();
+  var parts=[];
+  if(h)parts.push(h+' 個百格板');if(t)parts.push(t+' 根十棒');
+  if(n.five)parts.push('1 根五棒');if(n.one)parts.push(n.one+' 個一棒');
+  say(v===0?'0 沒有積木，位值區是空的。':'排好了！'+v+' ＝ '+parts.join('、')+'。','ok');
+}
+$('arrange').addEventListener('click',arrange);
+$('numIn').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();arrange()}});
+$('numIn').addEventListener('input',function(e){e.target.value=e.target.value.replace(/\D/g,'').slice(0,3)});
+
+/* 全部收回：要再按一次才會清空，避免不小心點到 */
+$('clear').addEventListener('click',function(){
+  var b=$('clear');
+  if(!total())return;
+  if(b.dataset.ask){
+    clearTimeout(clearTimer);delete b.dataset.ask;b.textContent='全部收回';
+    n.flat=n.ten=n.five=n.one=0;render();say('');return;
+  }
+  b.dataset.ask='1';b.textContent='再按一次確認收回';
+  clearTimer=setTimeout(function(){delete b.dataset.ask;b.textContent='全部收回'},3000);
+});
+
+window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);
+say('');render();
+})();
+</script>
+</body>
+</html>
