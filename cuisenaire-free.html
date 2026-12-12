@@ -2,10 +2,10 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>積木玩數學｜自由排列區</title>
-<meta name="claude:search" content="給小朋友玩的位值排列區。把黃色百格板（100）、橘色十棒（10）、黃色五棒（5）、白色一棒（1）放進百位、十位、個位三個區，畫面會算出合計；也可以輸入 0 到 999 的數字，由程式自動排好積木。沒有題目，也不計分。">
+<title>自由排列區｜積木玩數學</title>
+<meta name="description" content="給小朋友玩的位值排列區。把黃色百格板（100）、橘色十棒（10）、黃色五棒（5）、白色一棒（1）放進百位、十位、個位三個區，畫面會算出合計；也可以輸入 0 到 999 的數字，由程式自動排好積木。沒有題目，也不計分。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="common.css?v=3">
+<link rel="stylesheet" href="common.css?v=4">
 <style>
 :root{--u:20px;--zy:#155eef;--en:#d9381e}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--zy:#66b2ff;--en:#ff876b}}
@@ -58,7 +58,7 @@ main{max-width:760px;margin:0 auto;padding:8px 10px 10px}
 .tray .piece.ten{width:10px;height:50px;background-size:10px 5px}
 .tray .piece.five{width:10px;height:25px;background-size:10px 5px}
 .tray .piece.one{width:10px;height:10px;background-size:10px 10px}
-.ghost{position:fixed;z-index:99;pointer-events:none;margin:0;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.ghost{position:fixed;z-index:99;pointer-events:none;margin:0;transform:none;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
 
 /* 位值分區 */
 .board{display:flex;flex-direction:column;gap:6px}
@@ -143,6 +143,7 @@ main{max-width:760px;margin:0 auto;padding:8px 10px 10px}
   <p class="msg" id="msg" aria-live="polite"></p>
 </section>
 </main>
+<script src="common.js?v=4"></script>
 <script>
 (function(){
 var MAXTOTAL=999;
@@ -158,16 +159,43 @@ var free=$('free'),stage=$('stage');
 var n={flat:0,ten:0,five:0,one:0},u=24,drag=null,clearTimer=null;
 
 var HINT='拖到對的位置，或點一下積木；點放好的積木可以收回。';
-function say(t,k){var m=$('msg');m.textContent=t||HINT;m.className='msg'+(t?(k?' '+k:''):' dflt');fit()}
+function say(t,k){var m=$('msg');m.textContent=t||HINT;m.className='msg'+(t?(k?' '+k:''):' dflt')}
 function total(){return n.flat*100+n.ten*10+n.five*5+n.one}
 function setU(k){u=k;free.style.setProperty('--u',k+'px')}
-/* 讓整個畫面剛好放進一個螢幕：先用寬度算最大尺寸，再逐步縮小到不用捲動為止 */
+/* 尺寸只依螢幕與「999 完整排列」計算，不依目前放了多少積木改變，
+   避免放／收積木時整個位值區一下變大、一下變小。超過 9 個同類積木時允許捲動。 */
+function rowsFor(count,itemUnits,bodyWidth,k){
+  var rows=1,used=0,gap=k*.6;
+  for(var i=1;i<=count;i++){
+    var width=itemUnits*k+(i%5===0&&i<count?k*1.4:0);
+    var needed=used?used+gap+width:width;
+    if(used&&needed>bodyWidth){rows++;used=width}
+    else used=needed;
+  }
+  return rows;
+}
+function boardHeight(k,bodyWidth){
+  var gap=k*.6;
+  var flatRows=rowsFor(9,10,bodyWidth,k);
+  var tenRows=rowsFor(9,1,bodyWidth,k);
+  var flatHeight=flatRows*10*k+(flatRows-1)*gap;
+  var tenHeight=Math.max(10*k,tenRows*10*k+(tenRows-1)*gap);
+  var oneHeight=5*k;
+  return flatHeight+tenHeight+oneHeight+18*3+12;
+}
 function fit(){
-  var bw=(stage.clientWidth||320)-90;
-  var max=Math.max(6,Math.min(28,Math.floor(bw/21)));
+  var stageWidth=stage.clientWidth||320;
+  var bodyWidth=Math.max(120,stageWidth-82);
+  var max=Math.max(6,Math.min(28,Math.floor((stageWidth-90)/21)));
+  var top=document.querySelector('.top');
+  var entry=document.querySelector('.entry'),tray=$('tray'),totalEl=document.querySelector('.total'),msg=$('msg');
+  var controlsHeight=entry.offsetHeight+tray.offsetHeight+totalEl.offsetHeight+Math.max(msg.offsetHeight,72);
+  var wide=window.matchMedia('(min-width:820px) and (min-aspect-ratio:5/4)').matches;
   for(var k=max;k>=6;k--){
-    setU(k);
-    if(document.documentElement.scrollHeight<=window.innerHeight+1)break;
+    var board=boardHeight(k,bodyWidth);
+    var content=wide?Math.max(board,controlsHeight+24):controlsHeight+board+32;
+    var layout=top.offsetHeight+content+50;
+    if(layout<=window.innerHeight+1||k===6){setU(k);break}
   }
 }
 function mk(type){
@@ -188,7 +216,7 @@ function render(){
     z[1].forEach(function(t){for(var i=1;i<=n[t];i++){var d=mk(t);if(gap5(t,i))d.classList.add('g5');box.appendChild(d)}});
   });
   var h=n.flat,t=n.ten,o=n.five*5+n.one;
-  $('dh').textContent=h;$('dt').textContent=t;$('do').textContent=o;$('num').textContent=total();fit();
+  $('dh').textContent=h;$('dt').textContent=t;$('do').textContent=o;$('num').textContent=total();
 }
 function carryNote(){
   var t=n.ten,o=n.five*5+n.one;
@@ -220,11 +248,15 @@ document.addEventListener('pointermove',function(e){
   if(!drag.moved){
     if(Math.abs(e.clientX-drag.sx)+Math.abs(e.clientY-drag.sy)<=6)return;
     drag.moved=true;
-    var g=drag.src.cloneNode(true);g.classList.add('ghost');g.style.setProperty('--u',u+'px');
+    var rect=drag.src.getBoundingClientRect();
+    var g=drag.src.cloneNode(true);g.classList.add('ghost');
+    /* 拖曳圖案保持積木盒圖示的實際尺寸，不跳成位值區的大尺寸。 */
+    g.style.width=rect.width+'px';g.style.height=rect.height+'px';
+    g.style.backgroundSize=getComputedStyle(drag.src).backgroundSize;
+    drag.gw=rect.width;drag.gh=rect.height;
     document.body.appendChild(g);drag.g=g;
   }
-  var s=SIZE[drag.type];
-  drag.g.style.left=(e.clientX-s[0]*u/2)+'px';drag.g.style.top=(e.clientY-s[1]*u/2)+'px';
+  drag.g.style.left=(e.clientX-drag.gw/2)+'px';drag.g.style.top=(e.clientY-drag.gh/2)+'px';
   clearHot();
   var b=bandAt(e.clientX,e.clientY);
   if(b)b.classList.add(b.dataset.zone===TYPES[drag.type].zone?'ok':'no');
@@ -273,11 +305,11 @@ $('clear').addEventListener('click',function(){
     n.flat=n.ten=n.five=n.one=0;render();say('');return;
   }
   b.dataset.ask='1';b.textContent='再按一次確認收回';
-  clearTimer=setTimeout(function(){delete b.dataset.ask;b.textContent='全部收回'},3000);
+  clearTimer=CR.delay(function(){delete b.dataset.ask;b.textContent='全部收回'},3000);
 });
 
 window.addEventListener('resize',fit);window.addEventListener('orientationchange',fit);
-say('');render();
+fit();say('');render();
 })();
 </script>
 </body>

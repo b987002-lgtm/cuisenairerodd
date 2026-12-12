@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>三位數加法（雙進位）｜積木玩數學</title>
+<meta name="description" content="給小朋友玩的古氏數棒互動練習頁。三位數加三位數，用直式排列，百位、十位、個位分列對齊。每題個位相加滿 10、十位相加也滿 10，練習連續兩次進位；百位用縮小的黃色百格板（1 塊=100），十位用橘色十棒，個位用 1~9 數棒，結果不超過 999。共 12 題。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="common.css?v=4">
+<style>
+:root{--u:clamp(4px,1.5vw,6px);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:1.45rem;margin:0 0 2px}
+.sub{margin:0 0 12px;opacity:.8}
+h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
+.tabs button,.btn{padding:10px 16px;border-radius:12px;border:2px solid var(--accent);background:transparent;color:var(--fg);font:700 1rem inherit;font-family:inherit;cursor:pointer;line-height:1.25;text-align:center}
+.tabs button{min-height:3.2em}
+/* 百格板：4u×4u 的黃色方塊 */
+.board100{
+  display:inline-block;
+  width:calc(var(--u)*4);
+  height:calc(var(--u)*4);
+  background:
+    repeating-linear-gradient(to right, transparent 0, transparent calc(var(--u) - 1px), rgba(0,0,0,.18) calc(var(--u) - 1px), rgba(0,0,0,.18) var(--u)),
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--u) - 1px), rgba(0,0,0,.18) calc(var(--u) - 1px), rgba(0,0,0,.18) var(--u)),
+    #fdd835;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.4);
+  border-radius:3px;
+  flex-shrink:0;
+}
+/* 橘色十棒：1u 寬 × 10u 高 */
+.tensrod{
+  display:inline-block;
+  width:var(--u);
+  height:calc(var(--u)*10);
+  background:
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--u) - 1.2px), rgba(0,0,0,.3) calc(var(--u) - 1.2px), rgba(0,0,0,.3) var(--u)),
+    #fb8c00;
+  box-shadow:0 0 0 1.5px rgba(0,0,0,.55);
+  border-radius:4px;
+  flex-shrink:0;
+}
+/* 個位小棒 */
+.smallrod{
+  display:inline-block;
+  width:var(--u);
+  height:calc(var(--u) * var(--h,1));
+  background:
+    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--u) - 1.2px), rgba(0,0,0,.3) calc(var(--u) - 1.2px), rgba(0,0,0,.3) var(--u)),
+    var(--c);
+  box-shadow:0 0 0 1.5px rgba(0,0,0,.55);
+  border-radius:4px;
+  flex-shrink:0;
+}
+.vstack{display:inline-flex;flex-direction:column-reverse;gap:2px;flex-shrink:0}
+/* ---- 直式：整個直式共用一套 grid 列，保證上下行對齊 ---- */
+.vert-wrap{overflow-x:auto;max-width:100%;padding-bottom:4px}
+.vert-calc{
+  display:grid;
+  grid-template-columns:1.6em auto auto auto;
+  column-gap:14px;
+  row-gap:2px;
+  align-items:end;
+  width:max-content;
+  padding:4px 0 6px;
+}
+.vert-calc .lab{font-size:.75rem;opacity:.7;text-align:center;padding-bottom:4px}
+.vert-calc .sign{font-size:1.3rem;font-weight:800;text-align:center;padding-bottom:2px;line-height:1}
+/* 每列內容底部對齊 */
+.hgroup,.tgroup,.ogroup{display:flex;align-items:flex-end;gap:2px;min-width:calc(var(--u)*1);min-height:1px}
+/* 百格板有多塊時，塊與塊間隙稍大，方便數 */
+.hgroup{gap:3px}
+.hgroup .board100{min-width:calc(var(--u)*4)}
+/* 橫式列表 */
+.pair-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:10px 12px;border-radius:10px;border:2px solid transparent;cursor:pointer;font-size:1.05rem;font-weight:700}
+.pair-row[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+.info{margin-top:12px;padding:12px;border-radius:10px;background:var(--soft);font-weight:600;min-height:3.2em;line-height:1.7}
+.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
+.zone{min-width:2em;min-height:2.4em;border:3px dashed var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;padding:6px 10px;font-size:1.2rem;font-weight:800;opacity:.95}
+.zone.hot{background:var(--soft);border-style:solid}
+.zone.shake{animation:sh .4s}
+.zone.num{min-width:3.6em;font-size:1.6rem}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card{min-width:84px;padding:0 12px;height:52px;border-radius:12px;background:var(--soft);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:800;cursor:grab;touch-action:none;user-select:none;white-space:nowrap}
+.ghost{position:fixed;z-index:99;pointer-events:none;margin:0;transform:scale(1.05);filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.msg{min-height:3em;margin:8px 0 0;font-weight:700;line-height:1.6}
+.hint{font-size:.9rem;opacity:.85;line-height:1.6}
+.arrow{text-align:center;font-weight:700;margin:4px 0 10px;opacity:.85}
+.eq{font-size:1.4rem;font-weight:800;letter-spacing:.04em}
+.story{background:var(--soft);padding:10px 12px;border-radius:10px;margin:8px 0;font-weight:600}
+.tens{color:#fb8c00;font-weight:800}
+.hundreds{color:#eab308;font-weight:800;text-shadow:0 1px 0 rgba(0,0,0,.18)}
+</style>
+</head>
+<body>
+<main>
+<div class="nav-bar">
+  <a href="index.html" class="home-btn">← 積木玩數學 <span class="zy" style="font-size:.75rem;font-weight:500">ㄏㄨㄟˊ ㄕㄡˇ ㄧㄝˋ</span> <span class="en" style="font-size:.75rem;font-weight:500">Home</span></a>
+</div>
+<h1 class="bilingual"><div class="zh">關卡 21：三位數加法（雙進位）</div><div class="zy">ㄍㄨㄢ ㄎㄚˇ ㄦˋ ㄕˊ ㄧ：ㄙㄢ ㄨㄟˋ ㄕㄨˋ ㄐㄧㄚ ㄈㄚˇ（ㄕㄨㄤ ㄐㄧㄣˋ ㄨㄟˋ）</div><div class="en">Level 21: Three-digit Addition (Double Carry)</div></h1>
+<p class="sub bilingual"><span class="zh">個位滿 10 先進位到十位，十位再滿 10 進位到百位。從個位開始，一位一位加。</span><br><span class="zy">ㄍㄜˋ ㄨㄟˋ ㄇㄢˇ 10 ㄒㄧㄢ ㄐㄧㄣˋ ㄨㄟˋ ㄉㄠˋ ㄕˊ ㄨㄟˋ，ㄕˊ ㄨㄟˋ ㄗㄞˋ ㄇㄢˇ 10 ㄐㄧㄣˋ ㄨㄟˋ ㄉㄠˋ ㄅㄞˇ ㄨㄟˋ。ㄘㄨㄥˊ ㄍㄜˋ ㄨㄟˋ ㄎㄞ ㄕˇ，ㄧ ㄨㄟˋ ㄧ ㄨㄟˋ ㄐㄧㄚ。</span><br><span class="en">The ones carry to the tens, then the tens carry to the hundreds. Start with the ones and add digit by digit.</span></p>
+<div class="tabs"><button id="tL" aria-pressed="true">先看看<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄒㄧㄢ ㄎㄢˋ ㄎㄢˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Look first</span></button><button id="tP" aria-pressed="false">開始練習<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Practice</span></button></div>
+<section id="learn"></section>
+<section id="play" hidden></section>
+</main>
+<script src="common.js?v=4"></script>
+<script>
+(function(){
+var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
+var N=['','白','紅','淺綠','紫','黃','深綠','黑','棕','深藍','橙'];
+var SEQ=['A','A','A','B','A','C','A','D','A','B','A','C'];
+var $=function(id){return document.getElementById(id)};
+var Q=[],qi=0,busy=false,sel=-1;
+
+/* ---- 數棒顯示 ---- */
+function smallRod(n){
+  if(n<=5){
+    return '<span class="smallrod" style="--c:'+C[n]+';--h:'+n+'" aria-label="'+N[n]+'棒 '+n+'"></span>';
+  }
+  var r=n-5;
+  return '<span class="vstack" aria-label="5+'+r+'='+n+'">'+
+    '<span class="smallrod" style="--c:'+C[5]+';--h:5"></span>'+
+    '<span class="smallrod" style="--c:'+C[r]+';--h:'+r+'"></span>'+
+    '</span>';
+}
+// 把一個數拆成三組：百位板、十位棒、個位小棒
+function groupCells(n){
+  var h=Math.floor(n/100), t=Math.floor((n%100)/10), o=n%10;
+  var hg='<span class="hgroup" aria-label="百位 '+h+' 塊">';
+  for(var i=0;i<h;i++)hg+='<span class="board100"></span>';
+  hg+='</span>';
+  var tg='<span class="tgroup" aria-label="十位 '+t+' 根">';
+  for(var i=0;i<t;i++)tg+='<span class="tensrod"></span>';
+  tg+='</span>';
+  var og='<span class="ogroup" aria-label="個位 '+o+'">'+(o>0?smallRod(o):'')+'</span>';
+  return [hg,tg,og];
+}
+// 整個直式：一個 grid，四列（符號 + 百 + 十 + 個），三行（標題 + 加數 a + 加數 b）
+function vertCalc(a,b){
+  var cellsA=groupCells(a), cellsB=groupCells(b);
+  var html='<div class="vert-wrap"><div class="vert-calc">';
+  // 標題行
+  html+='<span class="sign"></span><span class="lab">百</span><span class="lab">十</span><span class="lab">個</span>';
+  // a 行
+  html+='<span class="sign"></span>'+cellsA[0]+cellsA[1]+cellsA[2];
+  // b 行
+  html+='<span class="sign">+</span>'+cellsB[0]+cellsB[1]+cellsB[2];
+  html+='</div></div>';
+  return html;
+}
+function formatNum(n){
+  if(n<10)return ''+n;
+  var h=Math.floor(n/100), t=Math.floor((n%100)/10), o=n%10;
+  if(h>0)return '<span class="hundreds">'+h+'</span><span class="tens">'+t+'</span>'+o;
+  return '<span class="tens">'+t+'</span>'+o;
+}
+
+/* ---- 先看看 ---- */
+var DEMOS=[[268,175],[379,248],[456,187],[287,396],[168,275],[349,186]];
+function renderLearn(){
+  var h='<h2>點一組看看</h2>';
+  h+='<p class="hint" style="margin:0 0 8px">黃色方塊 = 100，橘色長條 = 10，彩色小棒 = 1。每組個位和十位都滿 10，要進位兩次。</p>';
+  h+='<div id="pairs">';
+  DEMOS.forEach(function(d,i){
+    var a=d[0],b=d[1],s=a+b;
+    h+='<div class="pair-row" data-pair="'+i+'" aria-pressed="'+(sel===i)+'">';
+    h+='<span>'+formatNum(a)+' + '+formatNum(b)+' = '+formatNum(s)+'</span>';
+    h+='</div>';
+  });
+  h+='</div>';
+  h+='<div class="info">'+(sel<0?'點上面一組，看看個位怎麼進位到十位、十位怎麼進位到百位。':infoText(sel))+'</div>';
+  h+='<div class="line" style="margin-top:14px"><button class="btn main" id="go">我看懂了，開始練習<br><span class="zy" style="font-size:.75rem">ㄨㄛˇ ㄎㄢˋ ㄉㄨㄥˇ ㄌㄜ˙，ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem">I got it — start</span></button></div>';
+  $('learn').innerHTML=h;
+}
+function infoText(i){
+  var d=DEMOS[i],a=d[0],b=d[1],s=a+b;
+  var ah=Math.floor(a/100),at=Math.floor((a%100)/10),ao=a%10;
+  var bh=Math.floor(b/100),bt=Math.floor((b%100)/10),bo=b%10;
+  var ones=ao+bo, tens=at+bt+1, hundreds=ah+bh+1;
+  return vertCalc(a,b)+
+    '<div style="margin-top:10px">'+
+    '個位：'+ao+' + '+bo+' = '+ones+'，寫 '+(ones-10)+'，進位 1 個十。<br>'+
+    '十位：'+at+' + '+bt+' + 進位 1 = '+tens+'，寫 '+(tens-10)+'，進位 1 個百。<br>'+
+    '百位：'+ah+' + '+bh+' + 進位 1 = '+hundreds+'。<br>'+
+    '合起來就是 '+s+'。'+
+    '</div>';
+}
+
+/* ---- 出題（個位、十位相加都滿 10；和不超過 999） ---- */
+function genQ(){
+  var ah=rnd(1,7), bh=rnd(1,8-ah);
+  var at=rnd(2,9), bt=rnd(Math.max(2,10-at),9);
+  var ao=rnd(2,9), bo=rnd(Math.max(2,10-ao),9);
+  var a=ah*100+at*10+ao;
+  var b=bh*100+bt*10+bo;
+  return {a:a,b:b,ah:ah,at:at,ao:ao,bh:bh,bt:bt,bo:bo,ans:a+b};
+}
+function buildNumOptions(q){
+  var ans=q.ans, opts=[ans], pool=[];
+  var cands=[ans-10,ans-100,ans-110,ans+10,ans+100,ans+1,ans-1];
+  cands.forEach(function(v){
+    if(v>=100&&v<1000&&v!==ans&&pool.indexOf(v)<0)pool.push(v);
+  });
+  shuffle(pool);
+  while(opts.length<4&&pool.length)opts.push(pool.shift());
+  return shuffle(opts);
+}
+function buildEqOptions(q){
+  var correct=q.a+' + '+q.b;
+  var cands=[
+    q.a+' + '+(q.b+100),
+    (q.a+100)+' + '+q.b,
+    q.a+' + '+(q.b+10),
+    (q.a+10)+' + '+q.b,
+    (q.a>110?q.a-100:q.a+200)+' + '+q.b
+  ];
+  var pool=[];
+  cands.forEach(function(s){ if(s!==correct&&pool.indexOf(s)<0)pool.push(s); });
+  shuffle(pool);
+  var opts=[correct].concat(pool.slice(0,2));
+  return shuffle(opts);
+}
+function makeQ(code,prev){
+  var q,guard=0;
+  do{ q=genQ(); }while(q.ans===prev&&++guard<30);
+  q.t=code; q.miss=0;
+  if(code==='C'){
+    q.opts=buildEqOptions(q);
+    q.ansStr=q.a+' + '+q.b;
+  }else{
+    q.opts=buildNumOptions(q);
+    if(code==='D'){
+      var stories=[
+        '圖書館有 '+q.a+' 本書，又買了 '+q.b+' 本，一共幾本？',
+        '倉庫裡有 '+q.a+' 個箱子，再送來 '+q.b+' 個，一共幾個？',
+        '第一車載了 '+q.a+' 顆蘋果，第二車載了 '+q.b+' 顆，一共幾顆？'
+      ];
+      q.story=stories[rnd(0,2)];
+    }
+  }
+  return q;
+}
+function newRound(){
+  Q=[];var p=0;
+  SEQ.forEach(function(code){var q=makeQ(code,p);p=q.ans;Q.push(q)});
+  qi=0;busy=false;CR.reset(newRound);renderQ();
+}
+
+function renderQ(){
+  if(qi>=Q.length)return renderEnd();
+  var q=Q[qi],h=CR.dots(Q.length,qi);
+  if(q.t==='A'||q.t==='D'){
+    if(q.t==='D'){
+      h+='<h2>聽故事，算算看一共有多少。</h2>';
+      h+='<div class="story">'+q.story+'</div>';
+    }else{
+      h+='<h2>從個位開始加，記得進位兩次。</h2>';
+    }
+    h+=vertCalc(q.a,q.b);
+    h+='<div class="line"><span class="eq">'+q.a+' + '+q.b+' = </span><div class="zone num" data-drop="1">?</div></div>';
+    h+='<p class="arrow">選答案：</p>';
+    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+formatNum(v)+'</div>'}).join('')+'</div>';
+  }else if(q.t==='B'){
+    h+='<h2>算出答案，拖進框裡。</h2>';
+    h+='<div class="line"><span class="eq">'+q.a+' + '+q.b+' = </span><div class="zone num" data-drop="1">?</div></div>';
+    h+='<p class="arrow">選答案：</p>';
+    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+formatNum(v)+'</div>'}).join('')+'</div>';
+  }else{
+    h+='<h2>這組直式對應哪一個算式？</h2>';
+    h+=vertCalc(q.a,q.b);
+    h+='<div class="line"><div class="zone" data-drop="1" style="min-width:6em">?</div></div>';
+    h+='<p class="arrow">選算式：</p>';
+    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'" style="width:auto;padding:0 12px;font-size:1.05rem">'+v+'</div>'}).join('')+'</div>';
+  }
+  h+='<p class="msg" id="msg" aria-live="polite"></p>';
+  $('play').innerHTML=h;
+}
+function renderEnd(){
+  var st=CR.stars(),s='';
+  for(var i=0;i<3;i++)s+=i<st?'★':'☆';
+  $('play').innerHTML='<div class="res"><h2>完成關卡 21！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄍㄨㄢ ㄎㄚˇ ㄦˋ ㄕˊ ㄧ</span><br><span class="en" style="font-size:.8rem">Level 21 complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>你完成了這一關，真棒！</p><div class="line" style="justify-content:center"><button class="btn main" id="again">再玩一次<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄗㄞˋ ㄨㄢˊ ㄧ ㄘˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Play again</span></button><button class="btn" id="back">回去看加法<br><span class="zy" style="font-size:.75rem">ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄐㄧㄚ ㄈㄚˇ</span><br><span class="en" style="font-size:.72rem">Back</span></button></div></div>';
+}
+function right(txt){
+  busy=true;
+  say(txt,'ok');
+  CR.delay(function(){qi++;busy=false;renderQ()},1600);
+}
+function wrong(txt,z){Q[qi].miss=1;if(CR.miss(txt,z))busy=true}
+function feedback(q){
+  if(q.t==='C')return '對了！這組直式就是 '+q.a+' + '+q.b+'。';
+  return '對了！'+q.a+' + '+q.b+' = '+q.ans+'。個位 '+q.ao+'+'+q.bo+'='+(q.ao+q.bo)+'，進位 1 個十；十位 '+q.at+'+'+q.bt+'+1='+(q.at+q.bt+1)+'，進位 1 個百；百位 '+q.ah+'+'+q.bh+'+1='+(q.ah+q.bh+1)+'。';
+}
+function wrongText(q){
+  if(q.t==='C')return '數數看三列各有幾塊黃色方塊、幾根橘棒、幾根小棒，再選算式。';
+  return '從個位開始：個位滿 10 要進位 1 個十，十位加進位後滿 10，再進位 1 個百。';
+}
+function onDrop(v,z,el){
+  if(busy||z.dataset.done)return;
+  var q=Q[qi],ok;
+  if(q.t==='C'){ ok=(v===q.ansStr); }
+  else{ ok=(+v===q.ans); }
+  if(ok){
+    z.innerHTML=q.t==='C'?v:formatNum(q.ans);
+    z.dataset.done=1;el.remove();
+    right(feedback(q));
+  }else{
+    wrong(wrongText(q),z);
+  }
+}
+
+CR.draggable({canStart:function(){return !busy},zoneEnabled:function(zone){return !zone.dataset.done},onDrop:onDrop});
+
+/* ---- 事件 ---- */
+var show=CR.bindActivityTabs(function(){return Q.length>0},newRound);
+$('learn').addEventListener('click',function(e){
+  if(e.target.closest('#go')){show(true);return}
+  var row=e.target.closest('.pair-row');if(!row)return;
+  sel=+row.dataset.pair;renderLearn();
+});
+$('play').addEventListener('click',function(e){
+  if(e.target.id==='again')newRound();
+  if(e.target.id==='back')show(false);
+});
+renderLearn();
+})();
+</script>
+</body>
+</html>

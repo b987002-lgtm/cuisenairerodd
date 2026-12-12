@@ -2,10 +2,10 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>積木玩數學｜cuisenaire-level10</title>
-<meta name="claude:search" content="給小朋友玩的古氏數棒互動練習頁。十的加法：10+10、20+30、50+60 等，總和在 200 以內。用橘色十棒表示十，滿 10 根變成黃色百格板提示進位，百位數字用黃色顯示。共約 12 題。">
+<title>十的加法｜積木玩數學</title>
+<meta name="description" content="給小朋友玩的古氏數棒互動練習頁。十的加法：10+10、20+30、50+60 等，總和在 200 以內。用橘色十棒表示十，滿 10 根變成黃色百格板提示進位，百位數字用黃色顯示。共約 12 題。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="common.css?v=3">
+<link rel="stylesheet" href="common.css?v=4">
 <style>
 :root{--u:clamp(11px,3.6vw,20px);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -22,7 +22,7 @@ h2{font-size:1.1rem;margin:0 0 10px}
 /* 超過 5 根時，第 5 根後的空隙：讓 60 以上一眼看出 5 + 幾 */
 .gap5{display:inline-block;width:14px;flex-shrink:0;min-height:calc(var(--u)*10)}
 .op{font-size:1.4rem;font-weight:800;margin:0 6px;align-self:center;flex-shrink:0}
-.pair-row{display:flex;align-items:flex-end;gap:8px;flex-wrap:nowrap;overflow-x:auto;margin:8px 0;padding:8px;border-radius:10px;border:2px solid transparent;cursor:pointer}
+.pair-row{display:flex;align-items:flex-end;gap:8px;flex-wrap:nowrap;overflow-x:auto;--u:clamp(8px,2.6vw,14px);margin:8px 0;padding:8px;border-radius:10px;border:2px solid transparent;cursor:pointer}
 .pair-row[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
 /* 讓數字在數棒高度中間垂直居中 */
 .val{align-self:center}
@@ -62,14 +62,12 @@ h2{font-size:1.1rem;margin:0 0 10px}
 <section id="learn"></section>
 <section id="play" hidden></section>
 </main>
-<script src="common.js?v=3"></script>
+<script src="common.js?v=4"></script>
 <script>
 (function(){
 var SEQ=['A','A','A','A','B','A','B','C','A','D','A','B']; // 12 題
-var KEY='cuisenaire-l10-stars';
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,score=0,best=0,sel=-1,drag=null,hot=null;
-best=0;
+var Q=[],qi=0,busy=false,sel=-1;
 
 /* ---- 數棒與數字顯示 ---- */
 function orange(){
@@ -137,7 +135,7 @@ function infoText(i){
 
 /* ---- 出題 ---- */
 function genPair(){
-  var cross=Math.random()<0.55;
+  var cross=CR.random()<0.55;
   for(var i=0;i<300;i++){
     var a=rnd(1,10)*10,b=rnd(1,10)*10,s=a+b;
     if(s<20||s>200)continue;
@@ -190,13 +188,12 @@ function makeQ(code,prev){
 function newRound(){
   Q=[];var p=0;
   SEQ.forEach(function(code){var q=makeQ(code,p);p=q.ans;Q.push(q)});
-  qi=0;score=0;busy=false;CR.reset(newRound);renderQ();
+  qi=0;busy=false;CR.reset(newRound);renderQ();
 }
-function dots(){return CR.dots(Q.length,qi)}
 
 function renderQ(){
   if(qi>=Q.length)return renderEnd();
-  var q=Q[qi],h=dots();
+  var q=Q[qi],h=CR.dots(Q.length,qi);
   if(q.t==='A'){
     h+='<h2>兩堆接起來是多少？把答案拖進框裡。</h2>';
     h+='<div class="line"><span class="train">'+pile(q.a)+'<span class="op">+</span>'+pile(q.b)+'</span></div>';
@@ -228,13 +225,12 @@ function renderQ(){
 function renderEnd(){
   var st=CR.stars(),s='';
   for(var i=0;i<3;i++)s+=i<st?'★':'☆';
-  best=0;
   $('play').innerHTML='<div class="res"><h2>完成關卡 10！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄍㄨㄢ ㄎㄚˇ ㄕˊ</span><br><span class="en" style="font-size:.8rem">Level 10 complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>你完成了這一關，真棒！</p><div class="line" style="justify-content:center"><button class="btn main" id="again">再玩一次<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄗㄞˋ ㄨㄢˊ ㄧ ㄘˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Play again</span></button><button class="btn" id="back">回去看加法<br><span class="zy" style="font-size:.75rem">ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄐㄧㄚ ㄈㄚˇ</span><br><span class="en" style="font-size:.72rem">Back</span></button></div></div>';
 }
 function right(txt){
-  busy=true;if(!Q[qi].miss)score++;
+  busy=true;
   say(txt,'ok');
-  setTimeout(function(){qi++;busy=false;renderQ()},1500);
+  CR.delay(function(){qi++;busy=false;renderQ()},1500);
 }
 function wrong(txt,z){Q[qi].miss=1;if(CR.miss(txt,z))busy=true}
 function onDrop(v,z,el){
@@ -259,37 +255,10 @@ function onDrop(v,z,el){
   }
 }
 
-/* ---- 拖曳 ---- */
-document.addEventListener('pointerdown',function(e){
-  var el=e.target.closest('#play [data-drag]');if(!el||busy||drag)return;
-  e.preventDefault();var r=el.getBoundingClientRect(),g=el.cloneNode(true);
-  g.classList.add('ghost');g.style.left=r.left+'px';g.style.top=r.top+'px';g.style.width=r.width+'px';
-  document.body.appendChild(g);el.classList.add('lifted');
-  drag={el:el,g:g,dx:e.clientX-r.left,dy:e.clientY-r.top,x:e.clientX,y:e.clientY,moved:false};
-});
-document.addEventListener('pointermove',function(e){
-  if(!drag)return;
-  if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>6)drag.moved=true;
-  drag.g.style.left=(e.clientX-drag.dx)+'px';drag.g.style.top=(e.clientY-drag.dy)+'px';
-  var z=zoneAt(e.clientX,e.clientY);if(hot&&hot!==z)hot.classList.remove('hot');if(z&&!z.dataset.done)z.classList.add('hot');hot=z;
-});
-function endDrag(e,cancel){
-  if(!drag)return;var d=drag;drag=null;
-  d.g.remove();d.el.classList.remove('lifted');if(hot){hot.classList.remove('hot');hot=null}
-  if(cancel)return;
-  var z=d.moved?zoneAt(e.clientX,e.clientY):document.querySelector('#play [data-drop]:not([data-done])');
-  if(z)onDrop(d.el.dataset.drag,z,d.el);
-}
-document.addEventListener('pointerup',function(e){endDrag(e,false)});
-document.addEventListener('pointercancel',function(e){endDrag(e,true)});
+CR.draggable({canStart:function(){return !busy},zoneEnabled:function(zone){return !zone.dataset.done},onDrop:onDrop});
 
 /* ---- 事件 ---- */
-function show(p){
-  $('learn').hidden=p;$('play').hidden=!p;
-  $('tL').setAttribute('aria-pressed',!p);$('tP').setAttribute('aria-pressed',p);
-  if(p&&!Q.length)newRound();
-}
-$('tL').onclick=function(){show(false)};$('tP').onclick=function(){show(true)};
+var show=CR.bindActivityTabs(function(){return Q.length>0},newRound);
 $('learn').addEventListener('click',function(e){
   if(e.target.closest('#go')){show(true);return}
   var row=e.target.closest('.pair-row');if(!row)return;

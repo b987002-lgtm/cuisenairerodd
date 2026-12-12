@@ -15,3 +15,15 @@ button,.dr,[data-drop],.pair-row,.stair button{-webkit-tap-highlight-color:trans
 /* 立體積木感：邊緣、柔和陰影與較大的觸控面積 */
 .item,section,.card,.zone,.dr,.btn,.tabs button{transition:background-color .18s,border-color .18s,transform .12s,box-shadow .18s}.dr,.card{border-radius:12px}.rod{filter:drop-shadow(0 2px 1px rgba(0,0,0,.16))}.btn:active,.tabs button:active{transform:translateY(2px)}
 @media(orientation:landscape) and (min-width:700px){main{max-width:1160px}.cols{gap:14px}}@media(max-width:600px){body{font-size:17px}.tabs button,.btn{flex:1 1 100%;min-height:54px}.line{gap:10px}.dr{padding:6px}}
+
+/* 未來分數／小數／幾何單元的語意色與共用互動狀態 */
+:root{--c-fraction:#c65d8f;--c-decimal:#2f7fb8;--c-geometry:#7a68b8}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--c-fraction:#f0a3c4;--c-decimal:#8fc9ee;--c-geometry:#c4b8f2}}
+:root[data-theme="dark"]{--c-fraction:#f0a3c4;--c-decimal:#8fc9ee;--c-geometry:#c4b8f2}
+[data-drag]:focus-visible,[data-pool-idx]:focus-visible,[data-drop]:focus-visible,[data-slot]:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.kb-selected{outline:4px solid var(--accent)!important;outline-offset:3px}
+.ghost{position:fixed;z-index:99;pointer-events:none;margin:0;transform:scale(1.06);filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+  .shake{animation:none!important}
+}

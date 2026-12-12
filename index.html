@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>積木玩數學</title>
+<meta name="description" content="以古氏數棒學習加法、減法、乘法與除法的互動數學活動。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{
@@ -158,9 +159,9 @@ h1 .en{font-size:.86rem;color:var(--en);font-weight:700;margin-top:3px}
 }
 
 /* 積木玩數學：積木工坊風格，淺／深色皆使用語意色票 */
-:root{color-scheme:light dark;--bg:#f3f0e8;--fg:#24313b;--card:#fffdf8;--line:#d9d3c7;--accent:#246f69;--accent-fg:#fff;--soft:#e9e3d7;--muted:#66737b;--c-base:#87939c;--c-add:#4786c7;--c-sub:#d99a35;--c-mul:#9574c9;--c-div:#3b9c82}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171f2b;--fg:#edf2f5;--card:#232f3e;--line:#435266;--accent:#75c8bc;--accent-fg:#102c2a;--soft:#303e4f;--muted:#b1bfca;--c-base:#a2b0bd;--c-add:#77b7f2;--c-sub:#f4c36c;--c-mul:#c0a7f3;--c-div:#72d2b4}}
-:root[data-theme="dark"]{--bg:#171f2b;--fg:#edf2f5;--card:#232f3e;--line:#435266;--accent:#75c8bc;--accent-fg:#102c2a;--soft:#303e4f;--muted:#b1bfca;--c-base:#a2b0bd;--c-add:#77b7f2;--c-sub:#f4c36c;--c-mul:#c0a7f3;--c-div:#72d2b4}
+:root{color-scheme:light dark;--bg:#f3f0e8;--fg:#24313b;--card:#fffdf8;--line:#d9d3c7;--accent:#246f69;--accent-fg:#fff;--soft:#e9e3d7;--muted:#66737b;--c-base:#87939c;--c-add:#4786c7;--c-sub:#d99a35;--c-mul:#9574c9;--c-div:#3b9c82;--c-fraction:#c65d8f;--c-decimal:#2f7fb8;--c-geometry:#7a68b8}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171f2b;--fg:#edf2f5;--card:#232f3e;--line:#435266;--accent:#75c8bc;--accent-fg:#102c2a;--soft:#303e4f;--muted:#b1bfca;--c-base:#a2b0bd;--c-add:#77b7f2;--c-sub:#f4c36c;--c-mul:#c0a7f3;--c-div:#72d2b4;--c-fraction:#f0a3c4;--c-decimal:#8fc9ee;--c-geometry:#c4b8f2}}
+:root[data-theme="dark"]{--bg:#171f2b;--fg:#edf2f5;--card:#232f3e;--line:#435266;--accent:#75c8bc;--accent-fg:#102c2a;--soft:#303e4f;--muted:#b1bfca;--c-base:#a2b0bd;--c-add:#77b7f2;--c-sub:#f4c36c;--c-mul:#c0a7f3;--c-div:#72d2b4;--c-fraction:#f0a3c4;--c-decimal:#8fc9ee;--c-geometry:#c4b8f2}
 :root[data-theme="light"]{color-scheme:light}
 body{background:var(--bg);color:var(--fg);font-size:18px}
 header{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:clamp(20px,4vw,34px);box-shadow:0 6px 0 var(--soft),0 14px 28px rgba(0,0,0,.06)}
@@ -189,184 +190,144 @@ h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{dis
     <p class="zy" style="margin:3px 0 0;color:var(--zy);font-size:.86rem;font-weight:600">ㄒㄩㄢˇ ㄧˊ ㄍㄜˋ ㄉㄢ ㄩㄢˊ，ㄎㄞ ㄕˇ ㄨㄢˊ ㄕㄨˋ ㄅㄤˋ</p>
     <p class="en" style="margin:3px 0 0;color:var(--en);font-size:.86rem;font-weight:700">Choose a unit and start playing with number rods!</p>
     <div class="meta">
-      <span class="hint" id="totalLevels">共有 32 個活動，想玩哪一個都可以！</span>
+      <span class="hint" id="totalLevels">共有 34 個活動，想玩哪一個都可以！</span>
     </div>
   </header>
 
-  <nav class="tabs" aria-label="單元切換">
-    <button id="tab-addsub" data-tab="addsub" aria-pressed="true">
-      <span class="ico">±</span>
-      <span class="lbl">
-        <span>加法與減法</span>
-        <span class="small">加法、減法與數棒基礎</span>
-      </span>
-    </button>
-    <button id="tab-mul" data-tab="mul" aria-pressed="false">
-      <span class="ico">×</span>
-      <span class="lbl">
-        <span>乘法</span>
-        <span class="small">一組一組來數</span>
-      </span>
-    </button>
-    <button id="tab-div" data-tab="div" aria-pressed="false">
-      <span class="ico">÷</span>
-      <span class="lbl">
-        <span>除法</span>
-        <span class="small">分一分、看一看</span>
-      </span>
-    </button>
-    <button id="tab-free" data-tab="free" aria-pressed="false">
-      <span class="ico">▦</span>
-      <span class="lbl">
-        <span>自由排列</span>
-        <span class="small">自己拿積木排排看</span>
-      </span>
-    </button>
-  </nav>
-
-  <section class="panel" id="panel-addsub" aria-label="加法與減法關卡"></section>
-  <section class="panel" id="panel-mul" aria-label="乘法關卡" hidden></section>
-  <section class="panel" id="panel-div" aria-label="除法關卡" hidden></section>
-  <section class="panel" id="panel-free" aria-label="自由排列區" hidden>
-    <div class="group"><div class="group-head" style="color:var(--accent)"><span class="gname"><span class="dot" style="background:var(--accent)"></span>自由玩</span></div>
-      <div class="grid">
-        <a class="item" href="cuisenaire-free.html" style="--gc:var(--accent)">
-          <div class="row1"><span class="lvl">沒有題目、不計分</span></div>
-          <h2 class="title">自由排列區</h2>
-          <div class="en">Free Build Area</div>
-        </a>
-      </div>
-    </div>
-  </section>
+  <nav class="tabs" id="moduleTabs" aria-label="單元切換"></nav>
+  <div id="modulePanels"></div>
 </main>
 
+<script src="curriculum.js?v=2"></script>
+<script src="common.js?v=4"></script>
 <script>
 (function(){
-  var C = ['','#f5f5f6','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
-
-  var LEVELS = [
-    {n:1,  file:'cuisenaire-level1.html',  key:'cuisenaire-l1-stars',  zh:'認識數棒',           en:'Meet the Rods',                group:'base'},
-    {n:2,  file:'cuisenaire-level2.html',  key:'cuisenaire-l2-stars',  zh:'排列數棒',           en:'Order the Rods',               group:'base'},
-    {n:3,  file:'cuisenaire-level3.html',  key:'cuisenaire-l3-stars',  zh:'找好朋友（10）',     en:'Friends that Make 10',         group:'base'},
-    {n:4,  file:'cuisenaire-level4.html',  key:'cuisenaire-l4-stars',  zh:'黃棒加幾',           en:'Yellow Rod Plus How Many',     group:'base'},
-    {n:5,  file:'cuisenaire-level5.html',  key:'cuisenaire-l5-stars',  zh:'兩根組合成',         en:'Make It with Two Rods',        group:'base'},
-    {n:6,  file:'cuisenaire-level6.html',  key:'cuisenaire-l6-stars',  zh:'找出缺少的數棒',     en:'Find the Missing Rod',         group:'base'},
-
-    {n:7,  file:'cuisenaire-level7.html',  key:'cuisenaire-l7-stars',  zh:'10 以內加法',        en:'Addition within 10',           group:'add'},
-    {n:8,  file:'cuisenaire-level8.html',  key:'cuisenaire-l8-stars',  zh:'跨十加法',           en:'Addition across 10',           group:'add'},
-    {n:9,  file:'cuisenaire-level9.html',  key:'cuisenaire-l9-stars',  zh:'橘色十棒到 100',     en:'Orange Tens to 100',           group:'add'},
-    {n:10, file:'cuisenaire-level10.html', key:'cuisenaire-l10-stars', zh:'十的加法',           en:'Adding Tens',                  group:'add'},
-    {n:11, file:'cuisenaire-level11.html', key:'cuisenaire-l11-stars', zh:'兩位數加法',         en:'Two-digit Addition',           group:'add'},
-    {n:12, file:'cuisenaire-level12.html', key:'cuisenaire-l12-stars', zh:'兩位數加法（進位）', en:'Two-digit Addition (Carry)',   group:'add'},
-    {n:16, file:'cuisenaire-level16.html', key:'cuisenaire-l16-stars', zh:'三位數加法',         en:'Three-digit Addition',         group:'add'},
-
-    {n:13, file:'cuisenaire-level13.html', key:'cuisenaire-l13-stars', zh:'10 的減法',          en:'Subtracting from 10',          group:'sub'},
-    {n:14, file:'cuisenaire-level14.html', key:'cuisenaire-l14-stars', zh:'十幾減幾（破十法）', en:'Teen Minus One-digit',         group:'sub'},
-    {n:15, file:'cuisenaire-level15.html', key:'cuisenaire-l15-stars', zh:'兩位數減法',         en:'Two-digit Subtraction',        group:'sub'},
-    {n:17, file:'cuisenaire-level17.html', key:'cuisenaire-l17-stars', zh:'兩位數減法（找零法）', en:'Two-digit Subtraction (Change)', group:'sub'},
-    {n:18, file:'cuisenaire-level18.html', key:'cuisenaire-l18-stars', zh:'100 減兩位數',       en:'100 Minus Two-digit',          group:'sub'},
-    {n:19, file:'cuisenaire-level19.html', key:'cuisenaire-l19-stars', zh:'三位數減法',         en:'Three-digit Subtraction',      group:'sub'},
-    {n:20, file:'cuisenaire-level20.html', key:'cuisenaire-l20-stars', zh:'三位數減法（借位）', en:'Three-digit Subtraction (Borrow)', group:'sub'}
-  ];
-
-  var GROUPS_ADDSUB = [
-    {id:'base', name:'基礎', color:'var(--c-base)'},
-    {id:'add',  name:'加法', color:'var(--c-add)'},
-    {id:'sub',  name:'減法', color:'var(--c-sub)'}
-  ];
-
-  var MUL_LEVELS = [
-    {n:1,  file:'cuisenaire-mul1.html',  key:'cuisenaire-mul1-stars',  zh:'2 的乘法',     en:'Times 2',       group:'mul-base'},
-    {n:2,  file:'cuisenaire-mul2.html',  key:'cuisenaire-mul2-stars',  zh:'5 的乘法',     en:'Times 5',       group:'mul-base'},
-    {n:3,  file:'cuisenaire-mul3.html',  key:'cuisenaire-mul3-stars',  zh:'3 的乘法',     en:'Times 3',       group:'mul-base'},
-    {n:4,  file:'cuisenaire-mul4.html',  key:'cuisenaire-mul4-stars',  zh:'4 的乘法',     en:'Times 4',       group:'mul-base'},
-    {n:5,  file:'cuisenaire-mul5.html',  key:'cuisenaire-mul5-stars',  zh:'6 的乘法',     en:'Times 6',       group:'mul-base'},
-    {n:6,  file:'cuisenaire-mul6.html',  key:'cuisenaire-mul6-stars',  zh:'7 的乘法',     en:'Times 7',       group:'mul-base'},
-    {n:7,  file:'cuisenaire-mul7.html',  key:'cuisenaire-mul7-stars',  zh:'8 的乘法',     en:'Times 8',       group:'mul-base'},
-    {n:8,  file:'cuisenaire-mul8.html',  key:'cuisenaire-mul8-stars',  zh:'9 的乘法',     en:'Times 9',       group:'mul-base'},
-    {n:9,  file:'cuisenaire-mul9.html',  key:'cuisenaire-mul9-stars',  zh:'11 的乘法',    en:'Times 11',      group:'mul-adv'},
-    {n:10, file:'cuisenaire-mul10.html', key:'cuisenaire-mul10-stars', zh:'十幾的乘法',   en:'Teen Numbers',  group:'mul-adv'}
-  ];
-
-  var GROUPS_MUL = [
-    {id:'mul-base', name:'基礎乘法', color:'var(--c-mul)'},
-    {id:'mul-adv',  name:'進階乘法', color:'var(--c-mul)'}
-  ];
-
-  var DIV_LEVELS = [
-    {n:1, file:'cuisenaire-division2.html', key:'cuisenaire-div2-stars', zh:'2 的除法（平分成兩半）', en:'Divide by 2', group:'div-base'},
-    {n:2, file:'cuisenaire-division.html',  key:'cuisenaire-div-stars',  zh:'4 的除法（分給 4 人）',  en:'Divide by 4', group:'div-base'}
-  ];
-
-  var GROUPS_DIV = [
-    {id:'div-base', name:'平均分配', color:'var(--c-div)'}
-  ];
-
+  'use strict';
+  var ROD_COLORS = ['','#f5f5f6','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
   var scaleEl = document.getElementById('scale');
   for (var i = 1; i <= 10; i++) {
     var bar = document.createElement('i');
     bar.style.setProperty('--h', i);
-    bar.style.setProperty('--c', C[i]);
+    bar.style.setProperty('--c', ROD_COLORS[i]);
     scaleEl.appendChild(bar);
   }
 
-  function renderPanel(panelId, list, groups) {
-    var panel = document.getElementById(panelId);
-    var buckets = {};
-    groups.forEach(function(g){ buckets[g.id] = []; });
-    list.forEach(function(lv){
-      if(!buckets[lv.group]) buckets[lv.group] = [];
-      buckets[lv.group].push(lv);
-    });
-    var html = '';
-    groups.forEach(function(g){
-      var arr = buckets[g.id] || [];
-      if(!arr.length) return;
-      var saved={};try{saved=JSON.parse(localStorage.getItem('blocks-math-student-progress-v1')||'{}').completed||{}}catch(e){}
-      var cardsHtml = arr.map(function(lv){
-        var record=saved[lv.file.replace(/\.html$/,'')];
-        var done=!!record;
-        var earned=done?(typeof record==='object'?(record.stars||3):3):0;
-        var stars='<span class="stars" aria-label="' + earned + ' 顆星">' +
-          '<span>' + (earned>=1?'★':'<i class="off">☆</i>') + '</span>' +
-          '<span>' + (earned>=2?'★':'<i class="off">☆</i>') + '</span>' +
-          '<span>' + (earned>=3?'★':'<i class="off">☆</i>') + '</span></span>';
-        return '<a class="item" href="' + lv.file + '" style="--gc:' + g.color + '">' +
-          '<div class="row1"><span class="lvl">活動 ' + lv.n + '</span>' + stars + '</div>' +
-          '<h2 class="title">' + lv.zh + '</h2>' +
-          '<div class="en">' + lv.en + '</div>' +
-          (done?'<span class="saved">✓ 已完成</span>':'') +
-          '</a>';
-      }).join('');
-      html += '<div class="group"><div class="group-head" style="color:' + g.color + '"><span class="gname"><span class="dot" style="background:' + g.color + '"></span>' + g.name + '</span></div><div class="grid">' + cardsHtml + '</div></div>';
-    });
-    panel.innerHTML = html;
+  function element(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
   }
 
-  renderPanel('panel-addsub', LEVELS, GROUPS_ADDSUB);
-  renderPanel('panel-mul', MUL_LEVELS, GROUPS_MUL);
-  renderPanel('panel-div', DIV_LEVELS, GROUPS_DIV);
-  var doneCount=0;try{var p=JSON.parse(localStorage.getItem('blocks-math-student-progress-v1')||'{}');doneCount=Object.keys(p.completed||{}).length}catch(e){}
-  document.getElementById('totalLevels').textContent = '已完成 ' + doneCount + ' / ' + (LEVELS.length + MUL_LEVELS.length + DIV_LEVELS.length) + ' 個活動';
+  function earnedStars(record) {
+    if (!record) return 0;
+    var value = typeof record === 'object' ? Number(record.stars) : 3;
+    if (!isFinite(value)) return 0;
+    return Math.max(0, Math.min(3, Math.floor(value)));
+  }
 
-  var tabs = document.querySelectorAll('.tabs button');
-  var panels = {
-    addsub: document.getElementById('panel-addsub'),
-    mul: document.getElementById('panel-mul'),
-    div: document.getElementById('panel-div'),
-    free: document.getElementById('panel-free')
-  };
-  Array.prototype.forEach.call(tabs, function(btn){
-    btn.addEventListener('click', function(){
-      var t = btn.dataset.tab;
-      Array.prototype.forEach.call(tabs, function(b){
-        b.setAttribute('aria-pressed', String(b === btn));
+  function renderCard(activity, group, completed) {
+    var card = element('a', 'item');
+    card.href = activity.file;
+    card.style.setProperty('--gc', group.color);
+
+    var row = element('div', 'row1');
+    row.appendChild(element('span', 'lvl', activity.cardLabel || ('活動 ' + activity.number)));
+
+    if (activity.countsTowardProgress) {
+      var earned = earnedStars(completed[activity.id]);
+      var stars = element('span', 'stars');
+      stars.setAttribute('aria-label', earned + ' 顆星');
+      for (var star = 1; star <= 3; star++) {
+        var starWrap = element('span');
+        if (earned >= star) starWrap.textContent = '★';
+        else starWrap.appendChild(element('i', 'off', '☆'));
+        stars.appendChild(starWrap);
+      }
+      row.appendChild(stars);
+    }
+
+    card.appendChild(row);
+    card.appendChild(element('h2', 'title', activity.titleZh));
+    card.appendChild(element('div', 'en', activity.titleEn));
+    if (activity.countsTowardProgress && completed[activity.id]) {
+      card.appendChild(element('span', 'saved', '✓ 已完成'));
+    }
+    return card;
+  }
+
+  function renderPanel(module, completed) {
+    var panel = element('section', 'panel');
+    panel.id = 'panel-' + module.id;
+    panel.setAttribute('aria-label', module.panelLabel);
+
+    module.groups.forEach(function(group) {
+      var activities = CURRICULUM.activitiesFor(module.id).filter(function(activity) {
+        return activity.group === group.id;
       });
-      Object.keys(panels).forEach(function(k){
-        panels[k].hidden = (k !== t);
+      if (!activities.length) return;
+
+      var groupEl = element('div', 'group');
+      var head = element('div', 'group-head');
+      head.style.color = group.color;
+      var name = element('span', 'gname');
+      var dot = element('span', 'dot');
+      dot.style.background = group.color;
+      name.appendChild(dot);
+      name.appendChild(document.createTextNode(group.name));
+      head.appendChild(name);
+      groupEl.appendChild(head);
+
+      var grid = element('div', 'grid');
+      activities.forEach(function(activity) {
+        grid.appendChild(renderCard(activity, group, completed));
+      });
+      groupEl.appendChild(grid);
+      panel.appendChild(groupEl);
+    });
+    return panel;
+  }
+
+  var modules = CURRICULUM.activeModules();
+  var completed = CR.progress().completed || {};
+  var tabsEl = document.getElementById('moduleTabs');
+  var panelsEl = document.getElementById('modulePanels');
+  var tabButtons = [];
+  var panels = {};
+
+  modules.forEach(function(module, index) {
+    var button = element('button');
+    button.id = 'tab-' + module.id;
+    button.dataset.tab = module.id;
+    button.setAttribute('aria-pressed', String(index === 0));
+    button.appendChild(element('span', 'ico', module.icon));
+    var label = element('span', 'lbl');
+    label.appendChild(element('span', '', module.titleZh));
+    label.appendChild(element('span', 'small', module.subtitleZh));
+    button.appendChild(label);
+    tabsEl.appendChild(button);
+    tabButtons.push(button);
+
+    var panel = renderPanel(module, completed);
+    panel.hidden = index !== 0;
+    panelsEl.appendChild(panel);
+    panels[module.id] = panel;
+
+    button.addEventListener('click', function() {
+      tabButtons.forEach(function(item) {
+        item.setAttribute('aria-pressed', String(item === button));
+      });
+      Object.keys(panels).forEach(function(id) {
+        panels[id].hidden = id !== module.id;
       });
     });
   });
+
+  var summary = CR.progressSummary(CURRICULUM.countableActivities().map(function(activity) {
+    return activity.id;
+  }));
+  document.getElementById('totalLevels').textContent =
+    '已完成 ' + summary.done + ' / ' + summary.total + ' 個活動';
 })();
 </script>
 </body>

@@ -2,10 +2,10 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<title>積木玩數學｜cuisenaire-division2</title>
-<meta name="claude:search" content="給小朋友玩的古氏數棒除 2 互動練習頁（範圍 2 到 50，包含有餘數題目）。平分完後出現選擇題（整除題不用選餘數），答對後顯示反過來用乘法驗算的過程。">
+<title>2 的除法（平分成兩半）｜積木玩數學</title>
+<meta name="description" content="給小朋友玩的古氏數棒除 2 互動練習頁（範圍 2 到 50，包含有餘數題目）。平分完後出現選擇題（整除題不用選餘數），答對後顯示反過來用乘法驗算的過程。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="common.css?v=3">
+<link rel="stylesheet" href="common.css?v=4">
 <style>
 :root{--u:clamp(14px,4vw,24px);
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -84,7 +84,7 @@ h2{font-size:1.1rem;margin:0 0 10px}
 <section id="learn"></section>
 <section id="play" hidden></section>
 </main>
-<script src="common.js?v=3"></script>
+<script src="common.js?v=4"></script>
 <script>
 (function(){
 var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
@@ -92,11 +92,9 @@ var T=['','#1a1a1a','#fff','#1a1a1a','#fff','#1a1a1a','#fff','#fff','#fff','#fff
 var N=['','白','紅','淺綠','紫','黃','深綠','黑','棕','深藍','橙'];
 var FACES=['🧒','👧'];
 var NAMES=['小美','阿明'];
-var KEY='cuisenaire-div2-50-stars';
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,score=0,best=0,demoIdx=0,drag=null,hot=null;
+var Q=[],qi=0,busy=false,demoIdx=0;
 var poolItems=[], slots=[], step='split', wrongChoices={};
-best=0;
 
 
 function rod(n){
@@ -273,7 +271,7 @@ function makeQuestions(){
 
 function newRound(){
   Q=makeQuestions();
-  qi=0;score=0;busy=false;CR.reset(newRound);
+  qi=0;busy=false;CR.reset(newRound);
   startQ();
 }
 function startQ(){
@@ -285,10 +283,9 @@ function startQ(){
   wrongChoices={};
   renderQ();
 }
-function dots(){return CR.dots(Q.length,qi)}
 
 function renderQ(){
-  var q=Q[qi],h=dots();
+  var q=Q[qi],h=CR.dots(Q.length,qi);
   h+='<h2>把總共 '+q.total+' 盡量平均分給 2 個小人，每人要一樣長！</h2>';
   h+='<div class="pool-box">';
   h+='<div class="pool-head"><span><strong>待分積木（總共 '+q.total+'）</strong>・<span class="hint">點 10 → 拆成兩個 5；再點 5 → 拆成五個 1</span></span>'+(step==='split'?'<button type="button" class="btn sm" id="resetQ">重新分</button>':'')+'</div>';
@@ -333,7 +330,6 @@ function renderQ(){
 function renderEnd(){
   var st=CR.stars(),s='';
   for(var i=0;i<3;i++)s+=i<st?'★':'☆';
-  best=0;
   $('play').innerHTML='<div class="res"><h2>完成 50 以內除 2 挑戰！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄔㄨˊ ㄦˋ ㄊㄧㄠˇ ㄓㄢˋ</span><br><span class="en" style="font-size:.8rem">Divide by 2 (up to 50) complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>你完成了平均分配挑戰，真棒！</p><div class="line"><button type="button" class="btn main" id="again">再玩一次<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄗㄞˋ ㄨㄢˊ ㄧ ㄘˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Play again</span></button><button type="button" class="btn" id="back">回去看示範<br><span class="zy" style="font-size:.75rem">ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄕˋ ㄈㄢˋ</span><br><span class="en" style="font-size:.72rem">Back to examples</span></button></div></div>';
 }
 
@@ -394,7 +390,7 @@ function pickChoice(idx){
   var opt=q.opts[idx];
   if(!opt)return;
   if(opt.ok){
-    if(!q.miss)score++;
+
     step='done';
     renderQ();
   }else{
@@ -409,48 +405,16 @@ function pickChoice(idx){
   }
 }
 
-/* ---- 拖曳與點擊拆解 ---- */
-function slotAt(x,y){var t=document.elementFromPoint(x,y);return t&&t.closest?t.closest('[data-slot]'):null}
-document.addEventListener('pointerdown',function(e){
-  var el=e.target.closest('#play [data-pool-idx]');
-  if(!el||busy||drag||step!=='split')return;
-  e.preventDefault();
-  var r=el.getBoundingClientRect(),g=el.cloneNode(true);
-  g.classList.add('ghost');g.style.left=r.left+'px';g.style.top=r.top+'px';g.style.width=r.width+'px';
-  document.body.appendChild(g);el.classList.add('lifted');
-  drag={el:el,g:g,idx:+el.dataset.poolIdx,val:+el.dataset.val,dx:e.clientX-r.left,dy:e.clientY-r.top,x:e.clientX,y:e.clientY,moved:false};
+CR.draggable({
+  selector:'#play [data-pool-idx]',
+  zoneSelector:'#play [data-slot]',
+  canStart:function(){return !busy&&step==='split'},
+  value:function(el){return +el.dataset.poolIdx},
+  onTap:function(el){var val=+el.dataset.val;if(val===10||val===5)breakRodAt(+el.dataset.poolIdx)},
+  onDrop:function(idx,slot){onDropToSlot(idx,+slot.dataset.slot)}
 });
-document.addEventListener('pointermove',function(e){
-  if(!drag)return;
-  if(Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)>6)drag.moved=true;
-  drag.g.style.left=(e.clientX-drag.dx)+'px';drag.g.style.top=(e.clientY-drag.dy)+'px';
-  var s=slotAt(e.clientX,e.clientY);
-  if(hot&&hot!==s)hot.classList.remove('hot');
-  if(s)s.classList.add('hot');
-  hot=s;
-});
-function endDrag(e,cancel){
-  if(!drag)return;var d=drag;drag=null;
-  d.g.remove();d.el.classList.remove('lifted');
-  if(hot){hot.classList.remove('hot');hot=null}
-  if(cancel)return;
-  if(!d.moved){
-    if(d.val===10||d.val===5)breakRodAt(d.idx);
-    return;
-  }
-  var s=slotAt(e.clientX,e.clientY);
-  if(s)onDropToSlot(d.idx,+s.dataset.slot);
-}
-document.addEventListener('pointerup',function(e){endDrag(e,false)});
-document.addEventListener('pointercancel',function(e){endDrag(e,true)});
 
-function show(p){
-  $('learn').hidden=p;$('play').hidden=!p;
-  $('tL').setAttribute('aria-pressed',!p);$('tP').setAttribute('aria-pressed',p);
-  if(p&&!Q.length)newRound();
-}
-$('tL').onclick=function(){show(false)};
-$('tP').onclick=function(){show(true)};
+var show=CR.bindActivityTabs(function(){return Q.length>0},newRound);
 $('learn').addEventListener('click',function(e){
   if(e.target.closest('#go')){show(true);return}
   var b=e.target.closest('[data-demo]');if(!b)return;
