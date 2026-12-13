@@ -32,34 +32,35 @@ var CURRICULUM = (function () {
         { id: 'div-base', name: '平均分配', color: 'var(--c-div)' }
       ]
     },
+        {
+      id: 'fraction', status: 'active', icon: '½',
+      titleZh: '分數', subtitleZh: '一個整體，平均分',
+      panelLabel: '分數關卡',
+      groups: [
+        { id: 'fraction-whole', name: '認識分數', color: 'var(--c-fraction, #c65d8f)' },
+        { id: 'fraction-compare', name: '比較與等值', color: 'var(--c-fraction, #c65d8f)' },
+        { id: 'fraction-operations', name: '同分母加減', color: 'var(--c-fraction, #c65d8f)' },
+        { id: 'fraction-advanced', name: '帶分數與乘除', color: 'var(--c-fraction, #c65d8f)' }
+      ]
+    },
+    {
+      id: 'decimal', status: 'active', icon: '0.1',
+      titleZh: '小數', subtitleZh: '百格板、10 數棒與 1 數棒',
+      panelLabel: '小數關卡',
+      groups: [
+        { id: 'decimal-recognize', name: '認識小數', color: 'var(--c-decimal, #2f7fb8)' },
+        { id: 'decimal-place-value', name: '位值與數線', color: 'var(--c-decimal, #2f7fb8)' },
+        { id: 'decimal-compare', name: '比較與排序', color: 'var(--c-decimal, #2f7fb8)' },
+        { id: 'decimal-operations', name: '小數加減', color: 'var(--c-decimal, #2f7fb8)' },
+        { id: 'decimal-applications', name: '生活應用', color: 'var(--c-decimal, #2f7fb8)' }
+      ]
+    },
     {
       id: 'free', status: 'active', icon: '▦',
       titleZh: '自由排列', subtitleZh: '自己拿積木排排看',
       panelLabel: '自由排列區',
       groups: [
         { id: 'free-build', name: '自由玩', color: 'var(--accent)' }
-      ]
-    },
-    /* 以下三個單元先保留註冊位置與分組，活動完成後把 status 改為 active，
-       並在 activities 加入活動；首頁會自動產生頁籤與面板。 */
-    {
-      id: 'fraction', status: 'planned', icon: '½',
-      titleZh: '分數', subtitleZh: '一個整體，平均分',
-      panelLabel: '分數關卡',
-      groups: [
-        { id: 'fraction-whole', name: '整體與等分', color: 'var(--c-fraction, #c65d8f)' },
-        { id: 'fraction-compare', name: '等值與比較', color: 'var(--c-fraction, #c65d8f)' },
-        { id: 'fraction-operations', name: '分數加減', color: 'var(--c-fraction, #c65d8f)' }
-      ]
-    },
-    {
-      id: 'decimal', status: 'planned', icon: '0.1',
-      titleZh: '小數', subtitleZh: '十分之一與百分之一',
-      panelLabel: '小數關卡',
-      groups: [
-        { id: 'decimal-place-value', name: '小數與位值', color: 'var(--c-decimal, #2f7fb8)' },
-        { id: 'decimal-compare', name: '比較與排序', color: 'var(--c-decimal, #2f7fb8)' },
-        { id: 'decimal-operations', name: '小數加減', color: 'var(--c-decimal, #2f7fb8)' }
       ]
     },
     {
@@ -113,6 +114,24 @@ var CURRICULUM = (function () {
     activity('addsub', 'sub', 19, 'cuisenaire-level19.html', '三位數減法', 'Three-digit Subtraction', ['subtraction.three-digit']),
     activity('addsub', 'sub', 20, 'cuisenaire-level20.html', '三位數減法（借位）', 'Three-digit Subtraction (Borrow)', ['subtraction.borrow']),
 
+    activity('fraction', 'fraction-whole', 1, 'cuisenaire-fraction1.html', '圓形與方塊平均分', 'Equal Parts: Circles and Squares', ['fraction.equal-parts']),
+    activity('fraction', 'fraction-whole', 2, 'cuisenaire-fraction2.html', '認識完整分數', 'Recognizing Whole Fractions', ['fraction.recognize', 'fraction.parts']),
+    activity('fraction', 'fraction-compare', 3, 'cuisenaire-fraction3.html', '比較分數', 'Comparing Fractions', ['fraction.compare']),
+    activity('fraction', 'fraction-compare', 4, 'cuisenaire-fraction4.html', '等值分數', 'Equivalent Fractions', ['fraction.equivalent']),
+    activity('fraction', 'fraction-operations', 5, 'cuisenaire-fraction5.html', '同分母加法', 'Adding Fractions', ['fraction.add-same-denominator']),
+    activity('fraction', 'fraction-operations', 6, 'cuisenaire-fraction6.html', '同分母減法', 'Subtracting Fractions', ['fraction.subtract-same-denominator']),
+    activity('fraction', 'fraction-advanced', 7, 'cuisenaire-fraction7.html', '認識帶分數', 'Mixed Numbers', ['fraction.mixed']),
+    activity('fraction', 'fraction-advanced', 8, 'cuisenaire-fraction8.html', '分數乘法', 'Multiplying Fractions', ['fraction.multiply']),
+    activity('fraction', 'fraction-advanced', 9, 'cuisenaire-fraction9.html', '分數除法', 'Dividing Fractions', ['fraction.divide']),
+    activity('fraction', 'fraction-advanced', 10, 'cuisenaire-fraction10.html', '帶分數乘除綜合', 'Mixed Number Operations', ['fraction.mixed-operations']),
+    activity('decimal', 'decimal-recognize', 1, 'cuisenaire-decimal1.html', '認識 0.1：10 數棒', 'Tenths with Ten Rods', ['decimal.tenths']),
+    activity('decimal', 'decimal-recognize', 2, 'cuisenaire-decimal2.html', '認識 0.01：1 數棒', 'Hundredths with One Rods', ['decimal.hundredths']),
+    activity('decimal', 'decimal-recognize', 3, 'cuisenaire-decimal3.html', '讀寫完整小數', 'Reading and Writing Decimals', ['decimal.read-write']),
+    activity('decimal', 'decimal-place-value', 4, 'cuisenaire-decimal4.html', '位值與小數的組成', 'Place Value and Composition', ['decimal.place-value']),
+    activity('decimal', 'decimal-place-value', 5, 'cuisenaire-decimal5.html', '小數數線', 'Decimals on a Number Line', ['decimal.number-line']),
+    activity('decimal', 'decimal-compare', 6, 'cuisenaire-decimal6.html', '比較與排序', 'Comparing and Ordering Decimals', ['decimal.compare']),
+    activity('decimal', 'decimal-operations', 7, 'cuisenaire-decimal7.html', '小數加減', 'Adding and Subtracting Decimals', ['decimal.add-subtract']),
+    activity('decimal', 'decimal-applications', 8, 'cuisenaire-decimal8.html', '生活中的小數與單位換算', 'Decimals in Daily Life', ['decimal.units']),
     activity('mul', 'mul-base', 1, 'cuisenaire-mul1.html', '2 的乘法', 'Times 2', ['multiplication.times-2']),
     activity('mul', 'mul-base', 2, 'cuisenaire-mul2.html', '5 的乘法', 'Times 5', ['multiplication.times-5']),
     activity('mul', 'mul-base', 3, 'cuisenaire-mul3.html', '3 的乘法', 'Times 3', ['multiplication.times-3']),

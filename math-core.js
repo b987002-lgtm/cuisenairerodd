@@ -34,6 +34,15 @@ var MathCore = (function () {
     return addFractions(a, fraction(-b.numerator, b.denominator));
   }
 
+  function multiplyFractions(a, b) {
+    return fraction(a.numerator * b.numerator, a.denominator * b.denominator);
+  }
+
+  function divideFractions(a, b) {
+    if (b.numerator === 0) throw new RangeError('除數不能是 0');
+    return fraction(a.numerator * b.denominator, a.denominator * b.numerator);
+  }
+
   function compareFractions(a, b) {
     var left = a.numerator * b.denominator;
     var right = b.numerator * a.denominator;
@@ -152,6 +161,8 @@ var MathCore = (function () {
     fraction: fraction,
     addFractions: addFractions,
     subtractFractions: subtractFractions,
+    multiplyFractions: multiplyFractions,
+    divideFractions: divideFractions,
     compareFractions: compareFractions,
     fractionsEqual: fractionsEqual,
     mixedFraction: mixedFraction,

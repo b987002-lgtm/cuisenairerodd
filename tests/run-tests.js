@@ -30,13 +30,13 @@ function test(name, fn) {
   console.log('ok -', name);
 }
 
-test('課程註冊表保留 34 個計分活動與自由排列區', () => {
-  assert.equal(curriculum.countableActivities().length, 34);
-  assert.equal(curriculum.activities.length, 35);
-  assert.equal(curriculum.activeModules().map((m) => m.id).join(','), 'addsub,mul,div,free');
+test('課程註冊表保留 44 個計分活動與自由排列區', () => {
+  assert.equal(curriculum.countableActivities().length, 44);
+  assert.equal(curriculum.activities.length, 45);
+  assert.equal(curriculum.activeModules().map((m) => m.id).join(','), 'addsub,mul,div,fraction,free');
   assert.deepEqual(
     curriculum.modules.filter((m) => m.status === 'planned').map((m) => m.id),
-    ['fraction', 'decimal', 'geometry']
+    ['decimal', 'geometry']
   );
 });
 
@@ -108,6 +108,12 @@ test('分數核心使用整數運算並正確約分、比較、加減', () => {
   assert.throws(() => math.fraction(1, 0), /分母不能是 0/);
 });
 
+test('分數乘除核心正確處理倒數與帶分數', () => {
+  assert.deepEqual(math.multiplyFractions(math.fraction(3,5), math.fraction(6,5)), math.fraction(18,25));
+  assert.deepEqual(math.divideFractions(math.fraction(7,4), math.fraction(14,5)), math.fraction(5,8));
+  assert.deepEqual(math.divideFractions(math.fraction(1,1), math.fraction(2,5)), math.fraction(5,2));
+});
+
 test('小數核心以百分之一整數保存，避免浮點誤差', () => {
   const sum = math.addDecimals(math.decimalFromTenths(1), math.decimalFromTenths(2));
   assert.equal(math.formatDecimal(sum), '0.3');
@@ -130,7 +136,7 @@ test('幾何核心計算面積與正交多邊形周長', () => {
 
 test('HTML 本機連結存在且內嵌 JavaScript 語法正確', () => {
   const htmlFiles = fs.readdirSync(root).filter((file) => file.endsWith('.html'));
-  assert.equal(htmlFiles.length, 36);
+  assert.equal(htmlFiles.length, 46);
   for (const file of htmlFiles) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
@@ -144,17 +150,23 @@ test('HTML 本機連結存在且內嵌 JavaScript 語法正確', () => {
   }
 });
 
-test('34 個活動都已使用共用拖曳、頁籤與計時基礎', () => {
+test('44 個活動都已使用共用拖曳、頁籤與計時基礎', () => {
   for (const activity of curriculum.countableActivities()) {
     const html = fs.readFileSync(path.join(root, activity.file), 'utf8');
     assert.match(html, /common\.css\?v=4/);
     assert.match(html, /common\.js\?v=4/);
-    assert.match(html, /CR\.draggable\(/);
-    assert.match(html, /CR\.bindActivityTabs\(/);
+    if (activity.module === 'fraction') {
+      assert.match(html, /fraction\.css\?v=6/);
+      assert.match(html, /fraction\.js\?v=13/);
+      assert.match(html, /FractionActivity\.init\(\d+\)/);
+    } else {
+      assert.match(html, /CR\.draggable\(/);
+      assert.match(html, /CR\.bindActivityTabs\(/);
+    }
     assert.doesNotMatch(html, /setTimeout\(|Math\.random|function endDrag|claude:search/);
   }
   const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(index, /curriculum\.js\?v=2/);
+  assert.match(index, /curriculum\.js\?v=7/);
   assert.match(index, /CURRICULUM\.activeModules\(\)/);
   assert.match(index, /CR\.progressSummary\(/);
   assert.doesNotMatch(index, /var LEVELS|var MUL_LEVELS|var DIV_LEVELS/);
@@ -185,6 +197,53 @@ test('除法第 3 關除以 3 且被除數不超過 50', () => {
   for (const n of [48, 35, 50]) assert.ok(n <= 50 && Math.floor(n / 3) <= 16);
   assert.equal(48 / 3, 16);
   assert.ok(curriculum.activityById('cuisenaire-division3'));
+});
+
+test('分數 F1～F10 依序認識、等值、加減、帶分數與乘除，且沒有自己塗色或分割', () => {
+  global.MathCore = math;
+  global.CR = CR;
+  delete require.cache[require.resolve(path.join(root, 'fraction.js'))];
+  const fractionActivity = require(path.join(root, 'fraction.js'));
+  for (let level = 1; level <= 10; level++) {
+    const demos = fractionActivity.demosFor(level);
+    assert.ok(demos.length >= 3);
+    for (let seed = 1; seed <= 20; seed++) {
+      CR.setSeed('fraction-basic-' + level + '-' + seed);
+      const questions = fractionActivity.generateQuestions(level);
+      assert.equal(questions.length, 12, `F${level} 題數 ${questions.length}`);
+      const interactions = questions.flatMap((q) => q.steps.filter((step) => step.interaction));
+      assert.ok(interactions.every((step) => !['paint','cutPaint','buildAmount','gridPaint'].includes(step.interaction.type)), `F${level} 不應有自己塗色或分割`);
+      if (level === 3) assert.ok(questions.every((q) => !/通分|同分母後|化成同分母/.test(q.prompt + q.visual + q.steps.map((step) => step.prompt + step.feedback).join(' '))), 'F3 比較不應要求通分');
+      const allText = questions.map((q) => q.prompt + q.visual + q.steps.map((s) => s.prompt + s.feedback + s.wrong).join(' ')).join(' ');
+      if (level <= 6) assert.doesNotMatch(allText, /÷|×|倒數|均分給|鋪滿|紙條/, `F${level} 不應出現分數乘除內容`);
+      for (const q of questions) {
+        assert.ok(q.prompt && q.visual && q.steps.length >= 1);
+        for (const current of q.steps) {
+          if (current.interaction) {
+            assert.ok(current.interaction.type && current.feedback && current.wrong, `F${level} 操作步驟不完整`);
+            continue;
+          }
+          const values = current.options.map((item) => item.value);
+          assert.equal(new Set(values).size, values.length, `F${level} 選項重複 ${values}`);
+          assert.equal(values.filter((value) => value === current.answer).length, 1, `F${level} 答案不唯一 ${q.prompt}`);
+          const fractionValues = values.filter((value) => /^\d+\/\d+$/.test(value));
+          const normalized = fractionValues.map((value) => {
+            const f = math.fraction(...value.split('/').map(Number));
+            return f.numerator + '/' + f.denominator;
+          });
+          assert.equal(new Set(normalized).size, normalized.length, `F${level} 出現等值選項 ${values}`);
+        }
+      }
+    }
+  }
+  const f11Prompts = fractionActivity.generateQuestions(10).map((q) => q.prompt.replace(/^計算：/, ''));
+  assert.equal(new Set(f11Prompts).size, f11Prompts.length, 'F10 不應有重複計算題');
+  const integerQuestion = fractionActivity.generateQuestions(8).find((q) => q.prompt.includes('的 3/4'));
+  assert.doesNotMatch(integerQuestion.visual, /帶分數/);
+  const formatted = fractionActivity._test.formatFractions('3/8、2又1/4、□/6、5/□');
+  assert.equal((formatted.match(/fraction-stack/g) || []).length, 4);
+  assert.doesNotMatch(formatted.replace(/<[^>]+>/g, ''), /\d+\/\d+/);
+  CR.setSeed(null);
 });
 
 test('自由排列區尺寸不隨積木數量跳動，拖曳圖案維持圖示尺寸', () => {

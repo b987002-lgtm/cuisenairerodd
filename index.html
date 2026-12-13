@@ -167,10 +167,10 @@ body{background:var(--bg);color:var(--fg);font-size:18px}
 header{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:clamp(20px,4vw,34px);box-shadow:0 6px 0 var(--soft),0 14px 28px rgba(0,0,0,.06)}
 h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{display:block!important}.sub{font-size:1.08rem;margin-top:14px;color:var(--muted)}
 .meta{border:0;padding:0;margin-top:8px}.hint{color:var(--muted)}
-.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.tabs button{min-height:76px;border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--fg);font-size:1.1rem;box-shadow:0 4px 0 var(--soft)}.tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}.tabs .ico{width:38px;height:38px;font-size:1.35rem;border-radius:12px;background:var(--soft)}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.tabs button{min-height:76px;border:2px solid var(--line);border-radius:18px;background:var(--card);color:var(--fg);font-size:1.1rem;box-shadow:0 4px 0 var(--soft)}.tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}.tabs .ico{width:38px;height:38px;font-size:1.35rem;border-radius:12px;background:var(--soft)}
 .panel{background:transparent;border:0;box-shadow:none;padding:0}.group{margin:18px 0 24px}.group-head{font-size:1.15rem;padding:4px 4px 12px;color:var(--fg)!important}.group-bar{background:var(--soft)}
 .grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}.item{min-height:112px;padding:18px;border:2px solid var(--line);border-radius:19px;justify-content:center;background:var(--card);color:var(--fg);box-shadow:0 4px 0 var(--soft)}.item::before{width:7px}.item .lvl{font-size:.85rem;color:var(--muted)}.item .title{font-size:1.15rem;line-height:1.4;color:var(--fg)}.item .en,.item .zy{display:block}.item:active{transform:scale(.985);background:var(--soft)}.item .saved{display:inline-flex;align-items:center;gap:5px;color:var(--ok);font-size:.85rem;font-weight:800;margin-top:7px}
-@media(max-width:600px){.tabs{grid-template-columns:1fr}.tabs button{min-height:64px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.item{min-height:108px;padding:14px}}
+@media(max-width:600px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{min-height:64px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.item{min-height:108px;padding:14px}}
 </style>
 </head>
 <body>
@@ -190,7 +190,7 @@ h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{dis
     <p class="zy" style="margin:3px 0 0;color:var(--zy);font-size:.86rem;font-weight:600">ㄒㄩㄢˇ ㄧˊ ㄍㄜˋ ㄉㄢ ㄩㄢˊ，ㄎㄞ ㄕˇ ㄨㄢˊ ㄕㄨˋ ㄅㄤˋ</p>
     <p class="en" style="margin:3px 0 0;color:var(--en);font-size:.86rem;font-weight:700">Choose a unit and start playing with number rods!</p>
     <div class="meta">
-      <span class="hint" id="totalLevels">共有 34 個活動，想玩哪一個都可以！</span>
+      <span class="hint" id="totalLevels">共有 52 個活動，想玩哪一個都可以！</span>
     </div>
   </header>
 
@@ -198,7 +198,7 @@ h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{dis
   <div id="modulePanels"></div>
 </main>
 
-<script src="curriculum.js?v=2"></script>
+<script src="curriculum.js?v=9"></script>
 <script src="common.js?v=4"></script>
 <script>
 (function(){
