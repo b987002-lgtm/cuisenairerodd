@@ -175,8 +175,6 @@ h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{dis
 :root{--ok:#26734d}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ok:#8bd5a8}}
 :root[data-theme="dark"]{--ok:#8bd5a8}
-.next-pick{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:10px 16px;border-radius:14px;background:var(--accent);color:var(--accent-fg);font-weight:800;text-decoration:none;font-size:1rem}
-.next-pick:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 .group-head .gcount{margin-left:auto}
 .group-bar>i{background:var(--gc,var(--accent))}
 </style>
@@ -200,7 +198,6 @@ h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{dis
     <div class="meta">
       <span class="hint" id="totalLevels">想玩哪一個都可以！</span>
     </div>
-    <a class="next-pick" id="nextPick" href="#" hidden></a>
   </header>
 
   <nav class="tabs" id="moduleTabs" aria-label="單元切換"></nav>
@@ -358,20 +355,6 @@ h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{dis
   document.getElementById('totalLevels').textContent =
     '已完成 ' + summary.done + ' / ' + summary.total + ' 個活動　★ ' + summary.stars + ' / ' + (summary.total * 3);
 
-  /* 建議下一個：依單元與課程順序，找第一個還沒完成的活動。 */
-  var pick = null;
-  modules.some(function(module) {
-    return CURRICULUM.activitiesFor(module.id).some(function(activity) {
-      if (activity.countsTowardProgress && earnedStars(completed[activity.id]) === 0) { pick = activity; return true; }
-      return false;
-    });
-  });
-  var pickEl = document.getElementById('nextPick');
-  if (pick && summary.done > 0) {
-    pickEl.href = pick.file;
-    pickEl.textContent = '繼續玩：' + pick.titleZh + ' →';
-    pickEl.hidden = false;
-  }
 })();
 </script>
 </body>
