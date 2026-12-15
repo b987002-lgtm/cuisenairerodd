@@ -56,6 +56,16 @@ var CURRICULUM = (function () {
       ]
     },
     {
+      id: 'geometry', status: 'active', icon: '△',
+      titleZh: '簡單幾何', subtitleZh: '認識圖形與分類',
+      panelLabel: '幾何關卡',
+      groups: [
+        { id: 'geometry-shapes', name: '形狀與性質', color: 'var(--c-geometry, #7a68b8)' },
+        { id: 'geometry-measure', name: '周長與面積', color: 'var(--c-geometry, #7a68b8)' },
+        { id: 'geometry-transform', name: '拼圖與對稱', color: 'var(--c-geometry, #7a68b8)' }
+      ]
+    },
+    {
       id: 'free', status: 'active', icon: '▦',
       titleZh: '自由排列', subtitleZh: '自己拿積木排排看',
       panelLabel: '自由排列區',
@@ -63,16 +73,6 @@ var CURRICULUM = (function () {
         { id: 'free-build', name: '自由玩', color: 'var(--accent)' }
       ]
     },
-    {
-      id: 'geometry', status: 'planned', icon: '△',
-      titleZh: '簡單幾何', subtitleZh: '形狀、周長與面積',
-      panelLabel: '幾何關卡',
-      groups: [
-        { id: 'geometry-shapes', name: '形狀與性質', color: 'var(--c-geometry, #7a68b8)' },
-        { id: 'geometry-measure', name: '周長與面積', color: 'var(--c-geometry, #7a68b8)' },
-        { id: 'geometry-transform', name: '拼圖與對稱', color: 'var(--c-geometry, #7a68b8)' }
-      ]
-    }
   ];
 
   function activity(module, group, number, file, titleZh, titleEn, skills) {
@@ -132,6 +132,14 @@ var CURRICULUM = (function () {
     activity('decimal', 'decimal-compare', 6, 'cuisenaire-decimal6.html', '比較與排序', 'Comparing and Ordering Decimals', ['decimal.compare']),
     activity('decimal', 'decimal-operations', 7, 'cuisenaire-decimal7.html', '小數加減', 'Adding and Subtracting Decimals', ['decimal.add-subtract']),
     activity('decimal', 'decimal-applications', 8, 'cuisenaire-decimal8.html', '生活中的小數與單位換算', 'Decimals in Daily Life', ['decimal.units']),
+    activity('geometry', 'geometry-shapes', 1, 'cuisenaire-geometry1.html', '何謂三角形', 'What Is a Triangle?', ['geometry.shapes']),
+    activity('geometry', 'geometry-shapes', 2, 'cuisenaire-geometry2.html', '三角形分類', 'Classifying Triangles', ['geometry.parts']),
+    activity('geometry', 'geometry-shapes', 3, 'cuisenaire-geometry3.html', '四邊形的邊與平行', 'Quadrilateral Sides and Parallel Lines', ['geometry.lines']),
+    activity('geometry', 'geometry-shapes', 4, 'cuisenaire-geometry4.html', '四邊形分類', 'Classifying Quadrilaterals', ['geometry.classify']),
+    activity('geometry', 'geometry-measure', 5, 'cuisenaire-geometry5.html', '周長', 'Perimeter', ['geometry.perimeter']),
+    activity('geometry', 'geometry-measure', 6, 'cuisenaire-geometry6.html', '面積', 'Area', ['geometry.area']),
+    activity('geometry', 'geometry-transform', 7, 'cuisenaire-geometry7.html', '組合與分解', 'Combining and Decomposing', ['geometry.combine']),
+    activity('geometry', 'geometry-transform', 8, 'cuisenaire-geometry8.html', '對稱', 'Symmetry', ['geometry.symmetry']),
     activity('mul', 'mul-base', 1, 'cuisenaire-mul1.html', '2 的乘法', 'Times 2', ['multiplication.times-2']),
     activity('mul', 'mul-base', 2, 'cuisenaire-mul2.html', '5 的乘法', 'Times 5', ['multiplication.times-5']),
     activity('mul', 'mul-base', 3, 'cuisenaire-mul3.html', '3 的乘法', 'Times 3', ['multiplication.times-3']),

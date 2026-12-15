@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>積木玩數學</title>
-<meta name="description" content="以古氏數棒學習加法、減法、乘法與除法的互動數學活動。">
+<meta name="description" content="以古氏數棒學習加減乘除、分數、小數與簡單幾何的互動數學活動。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{
@@ -171,6 +171,14 @@ h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{dis
 .panel{background:transparent;border:0;box-shadow:none;padding:0}.group{margin:18px 0 24px}.group-head{font-size:1.15rem;padding:4px 4px 12px;color:var(--fg)!important}.group-bar{background:var(--soft)}
 .grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}.item{min-height:112px;padding:18px;border:2px solid var(--line);border-radius:19px;justify-content:center;background:var(--card);color:var(--fg);box-shadow:0 4px 0 var(--soft)}.item::before{width:7px}.item .lvl{font-size:.85rem;color:var(--muted)}.item .title{font-size:1.15rem;line-height:1.4;color:var(--fg)}.item .en,.item .zy{display:block}.item:active{transform:scale(.985);background:var(--soft)}.item .saved{display:inline-flex;align-items:center;gap:5px;color:var(--ok);font-size:.85rem;font-weight:800;margin-top:7px}
 @media(max-width:600px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs button{min-height:64px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.item{min-height:108px;padding:14px}}
+/* 首頁補強：完成色、建議下一關、單元進度 */
+:root{--ok:#26734d}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--ok:#8bd5a8}}
+:root[data-theme="dark"]{--ok:#8bd5a8}
+.next-pick{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:10px 16px;border-radius:14px;background:var(--accent);color:var(--accent-fg);font-weight:800;text-decoration:none;font-size:1rem}
+.next-pick:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.group-head .gcount{margin-left:auto}
+.group-bar>i{background:var(--gc,var(--accent))}
 </style>
 </head>
 <body>
@@ -190,16 +198,17 @@ h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{dis
     <p class="zy" style="margin:3px 0 0;color:var(--zy);font-size:.86rem;font-weight:600">ㄒㄩㄢˇ ㄧˊ ㄍㄜˋ ㄉㄢ ㄩㄢˊ，ㄎㄞ ㄕˇ ㄨㄢˊ ㄕㄨˋ ㄅㄤˋ</p>
     <p class="en" style="margin:3px 0 0;color:var(--en);font-size:.86rem;font-weight:700">Choose a unit and start playing with number rods!</p>
     <div class="meta">
-      <span class="hint" id="totalLevels">共有 52 個活動，想玩哪一個都可以！</span>
+      <span class="hint" id="totalLevels">想玩哪一個都可以！</span>
     </div>
+    <a class="next-pick" id="nextPick" href="#" hidden></a>
   </header>
 
   <nav class="tabs" id="moduleTabs" aria-label="單元切換"></nav>
   <div id="modulePanels"></div>
 </main>
 
-<script src="curriculum.js?v=9"></script>
-<script src="common.js?v=4"></script>
+<script src="curriculum.js?v=13"></script>
+<script src="common.js?v=6"></script>
 <script>
 (function(){
   'use strict';
@@ -276,7 +285,20 @@ h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{dis
       name.appendChild(dot);
       name.appendChild(document.createTextNode(group.name));
       head.appendChild(name);
+      var counted = activities.filter(function(activity) { return activity.countsTowardProgress; });
+      var groupDone = counted.filter(function(activity) { return earnedStars(completed[activity.id]) > 0; }).length;
+      if (counted.length) {
+        head.appendChild(element('span', 'gcount', groupDone + ' / ' + counted.length));
+      }
       groupEl.appendChild(head);
+      if (counted.length) {
+        var bar = element('div', 'group-bar');
+        bar.style.setProperty('--gc', group.color);
+        var fill = element('i');
+        fill.style.width = Math.round(groupDone / counted.length * 100) + '%';
+        bar.appendChild(fill);
+        groupEl.appendChild(bar);
+      }
 
       var grid = element('div', 'grid');
       activities.forEach(function(activity) {
@@ -295,11 +317,17 @@ h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{dis
   var tabButtons = [];
   var panels = {};
 
+  var TAB_KEY = 'blocks-math-last-module';
+  var lastModule = null;
+  try { lastModule = localStorage.getItem(TAB_KEY); } catch (e) { /* 無法讀取時用第一個單元。 */ }
+  var startIndex = 0;
+  modules.forEach(function(module, index) { if (module.id === lastModule) startIndex = index; });
+
   modules.forEach(function(module, index) {
     var button = element('button');
     button.id = 'tab-' + module.id;
     button.dataset.tab = module.id;
-    button.setAttribute('aria-pressed', String(index === 0));
+    button.setAttribute('aria-pressed', String(index === startIndex));
     button.appendChild(element('span', 'ico', module.icon));
     var label = element('span', 'lbl');
     label.appendChild(element('span', '', module.titleZh));
@@ -309,7 +337,7 @@ h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{dis
     tabButtons.push(button);
 
     var panel = renderPanel(module, completed);
-    panel.hidden = index !== 0;
+    panel.hidden = index !== startIndex;
     panelsEl.appendChild(panel);
     panels[module.id] = panel;
 
@@ -320,6 +348,7 @@ h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{dis
       Object.keys(panels).forEach(function(id) {
         panels[id].hidden = id !== module.id;
       });
+      try { localStorage.setItem(TAB_KEY, module.id); } catch (e) { /* 不影響使用。 */ }
     });
   });
 
@@ -327,7 +356,22 @@ h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{dis
     return activity.id;
   }));
   document.getElementById('totalLevels').textContent =
-    '已完成 ' + summary.done + ' / ' + summary.total + ' 個活動';
+    '已完成 ' + summary.done + ' / ' + summary.total + ' 個活動　★ ' + summary.stars + ' / ' + (summary.total * 3);
+
+  /* 建議下一個：依單元與課程順序，找第一個還沒完成的活動。 */
+  var pick = null;
+  modules.some(function(module) {
+    return CURRICULUM.activitiesFor(module.id).some(function(activity) {
+      if (activity.countsTowardProgress && earnedStars(completed[activity.id]) === 0) { pick = activity; return true; }
+      return false;
+    });
+  });
+  var pickEl = document.getElementById('nextPick');
+  if (pick && summary.done > 0) {
+    pickEl.href = pick.file;
+    pickEl.textContent = '繼續玩：' + pick.titleZh + ' →';
+    pickEl.hidden = false;
+  }
 })();
 </script>
 </body>

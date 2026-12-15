@@ -55,7 +55,14 @@ var CR = (function () {
   function say(text, kind) {
     var message = document.getElementById('msg');
     if (message) {
-      message.textContent = text;
+      /* 分數關卡的回饋文字會先經 formatFractions 轉成上下分數 span 再傳入；
+         一般文字先跳脫（例如「0.28 < 0.84」的 < 不能被當成標籤），
+         只把分數 span 本身還原成 HTML，學生才看得到分子在上、分母在下，
+         而不是原樣的 <span ...> 程式碼。 */
+      message.innerHTML = String(text == null ? '' : text)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/&lt;span class="fraction-stack" aria-label="([^"]*)"&gt;&lt;span class="num"&gt;([^&]*)&lt;\/span&gt;&lt;span class="den"&gt;([^&]*)&lt;\/span&gt;&lt;\/span&gt;/g,
+          '<span class="fraction-stack" aria-label="$1"><span class="num">$2</span><span class="den">$3</span></span>');
       message.className = 'msg' + (kind ? ' ' + kind : '');
     }
   }
@@ -368,6 +375,72 @@ var CR = (function () {
     return { clearSelected: clearSelected, enhance: enhance };
   }
 
+
+  /* 完成畫面自動加上「下一關」：所有活動的結束畫面都使用 .res，
+     由這裡統一依課程註冊表順序補上連結，活動頁不必各自實作。 */
+  var curriculumLoading = false;
+
+  function currentActivityId() {
+    return (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
+  }
+
+  function nextActivityFor(curriculum, id) {
+    var current = curriculum.activityById(id);
+    if (!current) return null;
+    var list = curriculum.activitiesFor(current.module).filter(function (item) {
+      return item.countsTowardProgress;
+    });
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i + 1] || null;
+    }
+    return null;
+  }
+
+  function attachNext(result) {
+    if (!result || result.querySelector('.next-activity')) return;
+    var curriculum = typeof CURRICULUM !== 'undefined' ? CURRICULUM : null;
+    if (!curriculum) return;
+    var id = currentActivityId();
+    if (!curriculum.activityById(id)) return;
+    var next = nextActivityFor(curriculum, id);
+    var link = document.createElement('a');
+    link.className = 'btn main next-activity';
+    link.style.cssText = 'text-decoration:none;display:inline-flex;align-items:center;justify-content:center;margin-top:12px';
+    if (next) {
+      link.href = next.file;
+      link.textContent = '下一關：' + next.titleZh + ' →';
+    } else {
+      link.href = 'index.html';
+      link.textContent = '這個單元完成了！回首頁選下一個單元';
+    }
+    var wrap = document.createElement('div');
+    wrap.className = 'next-wrap';
+    wrap.style.textAlign = 'center';
+    wrap.appendChild(link);
+    result.appendChild(wrap);
+  }
+
+  function onResultShown(result) {
+    if (typeof CURRICULUM !== 'undefined') { attachNext(result); return; }
+    if (curriculumLoading) return;
+    curriculumLoading = true;
+    var script = document.createElement('script');
+    script.src = 'curriculum.js?v=13';
+    script.onload = function () { attachNext(document.querySelector('#play .res')); };
+    document.head.appendChild(script);
+  }
+
+  function watchCompletion() {
+    if (typeof MutationObserver === 'undefined' || !document.getElementById) return;
+    var play = document.getElementById('play');
+    if (!play) return;
+    new MutationObserver(function () {
+      var result = play.querySelector('.res');
+      if (result && !result.querySelector('.next-activity')) onResultShown(result);
+    }).observe(play, { childList: true, subtree: true });
+  }
+  watchCompletion();
+
   return {
     random: random,
     setSeed: setSeed,
@@ -386,7 +459,8 @@ var CR = (function () {
     recordCompletion: recordCompletion,
     progressSummary: progressSummary,
     bindActivityTabs: bindActivityTabs,
-    draggable: draggable
+    draggable: draggable,
+    nextActivityFor: nextActivityFor
   };
 })();
 

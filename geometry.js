@@ -1,0 +1,826 @@
+/* 簡單幾何 G1～G8：三角形與四邊形；先不講角度，五邊形以上不做。周長／面積的長寬標在圖上。 */
+var GeometryActivity=(function(){
+  'use strict';
+  var SHAPES={
+    triangle:{name:'三角形',points:'60,15 110,95 10,95',alt:'有 3 條直邊的閉合圖形'},
+    skinny:{name:'三角形',points:'60,10 78,105 42,105',alt:'有 3 條直邊的閉合圖形'},
+    quadrilateral:{name:'四邊形',points:'25,20 95,15 110,90 15,100',alt:'有 4 條直邊的閉合圖形'},
+    rectangle:{name:'長方形',points:'15,30 105,30 105,90 15,90',alt:'對邊一樣長的四邊形圖'},
+    square:{name:'正方形',points:'30,20 90,20 90,80 30,80',alt:'有 4 條一樣長的邊的四邊形圖'},
+    parallelogram:{name:'平行四邊形',points:'35,25 110,25 85,95 10,95',alt:'兩組對邊平行的四邊形圖'},
+    trapezoid:{name:'梯形',points:'35,25 85,25 110,95 10,95',alt:'只有一組對邊平行的四邊形圖'},
+    rhombus:{name:'菱形',points:'60,10 105,58 60,106 15,58',alt:'有 4 條一樣長的邊、斜斜的四邊形圖'},
+    isosceles:{name:'等腰三角形',points:'60,12 105,98 15,98',alt:'有兩條邊一樣長的三角形圖'},
+    equilateral:{name:'等邊三角形',points:'60,14 108,96 12,96',alt:'有三條邊一樣長的三角形圖'},
+    scalene:{name:'不等邊三角形',points:'35,15 110,90 12,98',alt:'三條邊都不一樣長的三角形圖'}
+  };
+  function shape(id,rotate,label){
+    var s=SHAPES[id],extra=label?'<text x="60" y="116" text-anchor="middle" class="geo-text">'+label+'</text>':'';
+    if(id==='square')extra+='<path d="M30 32 L42 32 L42 20 M78 20 L78 32 L90 32 M90 68 L78 68 L78 80 M42 80 L42 68 L30 68" class="geo-mark"/><text x="60" y="54" text-anchor="middle" class="geo-text">直角</text>';
+    if(id==='rectangle')extra+='<path d="M15 42 L27 42 L27 30 M93 30 L93 42 L105 42 M105 78 L93 78 L93 90 M27 90 L27 78 L15 78" class="geo-mark"/><text x="60" y="64" text-anchor="middle" class="geo-text">直角</text>';
+    return '<svg class="geo-svg" viewBox="0 0 120 120" role="img" aria-label="圖形"><g transform="rotate('+(rotate||0)+' 60 60)"><polygon points="'+s.points+'" class="geo-shape"/>'+extra+'</g></svg>';
+  }
+  function custom(kind){
+    var inner='';
+    if(kind==='open')inner='<path d="M60 15 L110 95 L18 95" class="geo-line"/>';
+    else if(kind==='curved')inner='<path d="M60 15 Q112 60 105 95 L15 95 Q8 55 60 15 Z" class="geo-shape"/>';
+    else if(kind==='curvedQuad')inner='<path d="M25 30 Q60 10 95 30 Q110 60 95 90 Q60 110 25 90 Q10 60 25 30 Z" class="geo-shape"/>';
+    else if(kind==='oneCurve')inner='<path d="M20 95 L100 95 L100 35 Q60 5 20 35 Z" class="geo-shape"/>';
+    else if(kind==='parallel')inner='<path d="M15 35 L105 35 M15 80 L105 80" class="geo-line"/>';
+    else if(kind==='cross')inner='<path d="M15 20 L105 100 M15 100 L105 20" class="geo-line"/>';
+    else inner='<path d="M15 95 L105 95 M20 35 L100 55" class="geo-line"/>';
+    return '<svg class="geo-svg" viewBox="0 0 120 120" role="img" aria-label="圖形">'+inner+'</svg>';
+  }
+  function stage(visual,caption,label){
+    return '<div class="decimal-stage"><div class="whole-label">'+(label||'簡單幾何')+'</div><div class="geo-stage">'+visual+'</div><div class="fraction-caption">'+caption+'</div></div>';
+  }
+  function promptStage(caption){return stage('<div style="font-size:3rem;font-weight:900;line-height:1">?</div>',caption);}
+  function options(correct,wrongs,wide){
+    return CR.shuffle([correct].concat(wrongs).map(function(v){return {value:String(v),label:String(v),wide:!!wide};}));
+  }
+  function pictureOptions(items){
+    return CR.shuffle(items.map(function(item){return {value:item[0],label:item[1],wide:true};}));
+  }
+  function q(prompt,visual,answer,opts,feedback,wrong){
+    return {prompt:prompt,visual:visual,miss:0,steps:[{prompt:'選出正確答案。',options:opts,answer:String(answer),feedback:feedback,wrong:wrong||'再看一次圖形的邊。'}]};
+  }
+
+  function gridShape(cols,rows,fill){
+    var cells='';
+    for(var y=0;y<rows;y++)for(var x=0;x<cols;x++){
+      var on=!fill||fill(x,y);
+      cells+='<rect x="'+(20+x*18)+'" y="'+(15+y*18)+'" width="18" height="18" class="'+(on?'geo-cell-on':'geo-cell')+'"/>';
+    }
+    return '<svg class="geo-svg" viewBox="0 0 140 120" role="img" aria-label="方格圖">'+cells+'<text x="'+(20+cols*9)+'" y="11" text-anchor="middle" class="geo-text">'+cols+'</text><text x="12" y="'+(20+rows*9)+'" text-anchor="middle" class="geo-text">'+rows+'</text></svg>';
+  }
+  function numQ(prompt,visual,answer,wrongs,feedback,unit){
+    return q(prompt,visual,answer+' '+unit,options(answer+' '+unit,wrongs.map(function(v){return v+' '+unit;})),feedback);
+  }
+
+  function svg(inner){return '<svg class="geo-svg" viewBox="0 0 140 120" role="img" aria-label="圖形">'+inner+'</svg>';}
+  function lShape(w,h,cutW,cutH){
+    var x=25,y=15,scale=11,W=w*scale,H=h*scale,CW=cutW*scale,CH=cutH*scale;
+    return svg('<polygon points="'+x+','+y+' '+(x+W)+','+y+' '+(x+W)+','+(y+H-CH)+' '+(x+W-CW)+','+(y+H-CH)+' '+(x+W-CW)+','+(y+H)+' '+x+','+(y+H)+'" class="geo-shape"/><path d="M'+x+' '+(y+H-CH)+' L'+(x+W-CW)+' '+(y+H-CH)+'" class="geo-dash"/>'
+      +'<text x="'+(x+W/2)+'" y="'+(y-3)+'" text-anchor="middle" class="geo-text">'+w+'</text>'
+      +'<text x="'+(x-8)+'" y="'+(y+H/2)+'" text-anchor="middle" class="geo-text">'+h+'</text>'
+      +'<text x="'+(x+(W-CW)/2)+'" y="'+(y+H+13)+'" text-anchor="middle" class="geo-text">'+(w-cutW)+'</text>'
+      +'<text x="'+(x+W+8)+'" y="'+(y+(H-CH)/2)+'" text-anchor="middle" class="geo-text">'+(h-cutH)+'</text>'
+      +'<text x="'+(x+W-CW/2)+'" y="'+(y+H-CH-3)+'" text-anchor="middle" class="geo-text">'+cutW+'</text>'
+      +'<text x="'+(x+W-CW+8)+'" y="'+(y+H-CH/2)+'" text-anchor="middle" class="geo-text">'+cutH+'</text>');
+  }
+  function axisShape(id,axes){
+    var lines='';
+    if(id==='square')lines='<path d="M70 8 L70 92 M28 50 L112 50 M38 18 L102 82 M102 18 L38 82" class="geo-axis"/>';
+    else if(id==='rectangle')lines='<path d="M70 18 L70 102 M13 60 L127 60" class="geo-axis"/>';
+    else if(id==='equilateral')lines='<path d="M70 4 L70 106 M126.6 100.9 L37.4 50.1 M13.4 100.9 L102.6 50.1" class="geo-axis"/>';
+    return svg('<g transform="translate(10 0)"><polygon points="'+SHAPES[id].points+'" class="geo-shape"/></g>'+lines);
+  }
+  function halfShape(kind){
+    if(kind==='leftTriangle')return svg('<polygon points="70,15 70,105 25,105" class="geo-shape"/><path d="M70 5 L70 115" class="geo-axis"/>');
+    if(kind==='rightTriangle')return svg('<polygon points="70,15 115,105 70,105" class="geo-shape"/>');
+    if(kind==='wrongTriangle')return svg('<polygon points="98,15 115,105 70,105" class="geo-shape"/>');
+    if(kind==='leftRect')return svg('<rect x="25" y="25" width="45" height="70" class="geo-shape"/><path d="M70 5 L70 115" class="geo-axis"/>');
+    if(kind==='rightRect')return svg('<rect x="70" y="25" width="45" height="70" class="geo-shape"/>');
+    if(kind==='wrongRect')return svg('<rect x="70" y="45" width="45" height="50" class="geo-shape"/>');
+    return svg('<text x="70" y="82" text-anchor="middle" style="font-size:64px;font-weight:900;fill:var(--ink)">'+kind+'</text>');
+  }
+  function symExample(kind){
+    var inner='';
+    if(kind==='house')inner='<polygon points="70,18 112,58 96,58 96,102 44,102 44,58 28,58" class="geo-shape"/><path d="M70 8 L70 112" class="geo-axis"/>';
+    else if(kind==='tree')inner='<polygon points="70,12 102,62 86,62 108,96 32,96 54,62 38,62" class="geo-shape"/><path d="M70 6 L70 112" class="geo-axis"/>';
+    else if(kind==='arrow')inner='<polygon points="70,14 108,58 86,58 86,104 54,104 54,58 32,58" class="geo-shape"/><path d="M70 6 L70 112" class="geo-axis"/>';
+    else inner='<path d="M70 104 C30 72 22 48 36 32 C48 19 66 26 70 40 C74 26 92 19 104 32 C118 48 110 72 70 104 Z" class="geo-shape"/><path d="M70 14 L70 112" class="geo-axis"/>';
+    return svg(inner);
+  }
+  /* ===== 隨機化工具：全部經 CR.rnd／CR.shuffle，seed 可重現 ===== */
+  function ri(a,b){return CR.rnd(a,b);}
+  function pick(list){return list[ri(0,list.length-1)];}
+  function pickN(list,n){return CR.shuffle(list.slice()).slice(0,n);}
+  function r1(v){return Math.round(v*10)/10;}
+  /* 干擾選項：先用常見錯誤算法的候選值，去重、排除答案與非正數，不足再補偏移值。 */
+  function wrongNums(answer,candidates){
+    var out=[],seen={};
+    CR.shuffle(candidates.slice()).forEach(function(v){
+      v=Math.round(v);
+      if(v>0&&v!==answer&&!seen[v]&&out.length<3){seen[v]=1;out.push(v);}
+    });
+    var offsets=[1,2,3,5,10,4,6,8,12,20,15,7,9];
+    for(var i=0;out.length<3&&i<offsets.length;i++){
+      var v=answer+offsets[i];
+      if(!seen[v]){seen[v]=1;out.push(v);}
+    }
+    return out;
+  }
+  function numQ2(prompt,visual,answer,unit,candidates,feedback){
+    return numQ(prompt,visual,answer,wrongNums(answer,candidates),feedback,unit);
+  }
+  /* 同一輪內不重複的參數組合（長寬、邊長、方格、L 形、三邊長）。 */
+  function freshPair(used,make){
+    for(var t=0;t<80;t++){
+      var v=make(),k=v.join(',');
+      if(!used[k]){used[k]=1;return v;}
+    }
+    return make();
+  }
+  function rectPair(used){return freshPair(used,function(){var l=ri(4,12),w=ri(2,9);if(l<=w){var tmp=l;l=w;w=tmp;}if(l===w)l+=1;return[l,w];});}
+  function squareSide(used){return freshPair(used,function(){return[ri(3,12)];})[0];}
+  function gridPair(used){return freshPair(used,function(){return[ri(3,6),ri(2,5)];});}
+  function lConfig(used){
+    return freshPair(used,function(){
+      var w=ri(5,8),h=ri(5,8),cw=ri(2,w-2),ch=ri(2,h-2);
+      return[w,h,cw,ch];
+    });
+  }
+  function eqTriple(){var a=ri(3,9);return[a,a,a];}
+  function isoTriple(){
+    var a=ri(4,9),b;
+    do{b=ri(3,Math.min(12,2*a-1));}while(b===a);
+    return CR.shuffle([a,a,b]);
+  }
+  function scaleneTriple(){
+    for(var t=0;t<80;t++){
+      var a=ri(3,8),b=ri(3,10),c=ri(3,12);
+      if(a!==b&&b!==c&&a!==c&&a+b>c&&a+c>b&&b+c>a)return CR.shuffle([a,b,c]);
+    }
+    return[4,6,7];
+  }
+  function freshTriple(used,make){return freshPair(used,make);}
+
+  /* 直角標記：正方形／長方形四個角都標，座標由圖形角落計算。 */
+  function rightMarks(x1,y1,x2,y2){
+    var m=Math.min(11,(x2-x1)/3,(y2-y1)/3);
+    return '<path d="M'+x1+' '+r1(y1+m)+' L'+r1(x1+m)+' '+r1(y1+m)+' L'+r1(x1+m)+' '+y1
+      +' M'+r1(x2-m)+' '+y1+' L'+r1(x2-m)+' '+r1(y1+m)+' L'+x2+' '+r1(y1+m)
+      +' M'+x2+' '+r1(y2-m)+' L'+r1(x2-m)+' '+r1(y2-m)+' L'+r1(x2-m)+' '+y2
+      +' M'+r1(x1+m)+' '+y2+' L'+r1(x1+m)+' '+r1(y2-m)+' L'+x1+' '+r1(y2-m)+'" class="geo-mark"/>';
+  }
+  /* 參數化圖形：同題型換大小／胖瘦／斜度；正方形永遠擺正，長方形不旋轉。 */
+  function varShape(id,rotate,label){
+    var p,marks='';
+    if(id==='square'){
+      var s=pick([52,60,68,76]),h=s/2;
+      p=[[60-h,60-h],[60+h,60-h],[60+h,60+h],[60-h,60+h]];
+      marks=rightMarks(60-h,60-h,60+h,60+h)+'<text x="60" y="64" text-anchor="middle" class="geo-text">直角</text>';
+      rotate=0;
+    }else if(id==='rectangle'){
+      var w=pick([78,86,94]),hh=pick([42,50,58]);
+      if(w-hh<26)hh=w-34;
+      p=[[60-w/2,60-hh/2],[60+w/2,60-hh/2],[60+w/2,60+hh/2],[60-w/2,60+hh/2]];
+      marks=rightMarks(60-w/2,60-hh/2,60+w/2,60+hh/2)+'<text x="60" y="64" text-anchor="middle" class="geo-text">直角</text>';
+      rotate=0;
+    }else if(id==='rhombus'){
+      var dx=pick([38,44,50]),dy=pick([40,46,52]);
+      if(dx===dy)dy+=6;
+      p=[[60,60-dy],[60+dx,60],[60,60+dy],[60-dx,60]];
+    }else if(id==='parallelogram'){
+      var slant=pick([16,22,28]),pw=pick([60,68,76]),ph=pick([52,60,68]);
+      var x0=60-(pw+slant)/2,y0=60-ph/2;
+      p=[[x0+slant,y0],[x0+slant+pw,y0],[x0+pw,y0+ph],[x0,y0+ph]];
+    }else if(id==='trapezoid'){
+      var tw=pick([40,50,60]),bw=pick([84,92,100]),th=pick([56,64,72]);
+      p=[[60-tw/2,60-th/2],[60+tw/2,60-th/2],[60+bw/2,60+th/2],[60-bw/2,60+th/2]];
+    }else if(id==='quadrilateral'){
+      p=pick([[[25,20],[95,15],[110,90],[15,100]],[[20,30],[90,18],[105,85],[30,102]],
+              [[30,15],[100,28],[92,100],[18,88]],[[18,25],[85,12],[108,78],[35,105]]]);
+    }else if(id==='equilateral'){
+      var es=pick([72,84,96]),eh=es*0.866;
+      p=[[60,r1(60-eh/2)],[60+es/2,r1(60+eh/2)],[60-es/2,r1(60+eh/2)]];
+    }else if(id==='isosceles'){
+      var iw=pick([76,88,100]),ih=pick([68,78,88]);
+      p=[[60,60-ih/2],[60+iw/2,60+ih/2],[60-iw/2,60+ih/2]];
+    }else if(id==='scalene'){
+      p=pick([[[35,15],[110,90],[12,98]],[[28,22],[105,98],[15,88]],
+              [[45,12],[112,84],[18,102]],[[22,30],[98,105],[12,80]]]);
+    }else if(id==='skinny'){
+      var sw=pick([30,38,46]),sh=pick([84,94]);
+      p=[[60,60-sh/2],[60+sw/2,60+sh/2],[60-sw/2,60+sh/2]];
+    }else{
+      var ax=pick([42,52,60,70,78]),bw2=pick([84,94,104]),th2=pick([72,82,92]);
+      p=[[ax,60-th2/2],[60+bw2/2,60+th2/2],[60-bw2/2,60+th2/2]];
+    }
+    var points=p.map(function(pt){return r1(pt[0])+','+r1(pt[1]);}).join(' ');
+    var extra=label?'<text x="60" y="116" text-anchor="middle" class="geo-text">'+label+'</text>':'';
+    return '<svg class="geo-svg" viewBox="0 0 120 120" role="img" aria-label="圖形"><g transform="rotate('+(rotate||0)+' 60 60)"><polygon points="'+points+'" class="geo-shape"/>'+marks+extra+'</g></svg>';
+  }
+  /* 非三角形干擾圖：未閉合／曲邊／平行／相交，參數變化但性質不變。 */
+  function customVar(kind){
+    var inner='';
+    if(kind==='open'){
+      var ax=pick([50,60,70]),end=pick([30,38,46]);
+      inner='<path d="M'+ax+' 15 L110 95 L'+end+' 95" class="geo-line"/>';
+    }else if(kind==='curved'){
+      inner=pick(['<path d="M60 15 Q112 60 105 95 L15 95 Q8 55 60 15 Z" class="geo-shape"/>',
+                  '<path d="M50 12 Q105 55 100 98 L20 98 Q12 50 50 12 Z" class="geo-shape"/>',
+                  '<path d="M70 18 Q115 65 108 92 L12 92 Q20 45 70 18 Z" class="geo-shape"/>']);
+    }else if(kind==='curvedQuad'){
+      inner=pick(['<path d="M25 30 Q60 10 95 30 Q110 60 95 90 Q60 110 25 90 Q10 60 25 30 Z" class="geo-shape"/>',
+                  '<path d="M30 22 Q62 6 92 24 Q108 58 90 94 Q58 108 28 92 Q12 56 30 22 Z" class="geo-shape"/>']);
+    }else if(kind==='oneCurve'){
+      inner=pick(['<path d="M20 95 L100 95 L100 35 Q60 5 20 35 Z" class="geo-shape"/>',
+                  '<path d="M15 92 L105 92 L105 42 Q60 10 15 42 Z" class="geo-shape"/>']);
+    }else if(kind==='parallel'){
+      var ori=pick(['h','h','v','d']);
+      if(ori==='h'){var y1=pick([30,38]),gap=pick([36,44]);inner='<path d="M15 '+y1+' L105 '+y1+' M15 '+(y1+gap)+' L105 '+(y1+gap)+'" class="geo-line"/>';}
+      else if(ori==='v'){var x1=pick([32,40]),gap2=pick([36,44]);inner='<path d="M'+x1+' 15 L'+x1+' 105 M'+(x1+gap2)+' 15 L'+(x1+gap2)+' 105" class="geo-line"/>';}
+      else inner=pick(['<path d="M15 85 L75 25 M45 95 L105 35" class="geo-line"/>',
+                       '<path d="M20 95 L85 30 M40 105 L105 40" class="geo-line"/>']);
+    }else if(kind==='cross'){
+      inner=pick(['<path d="M15 20 L105 100 M15 100 L105 20" class="geo-line"/>',
+                  '<path d="M25 15 L95 105 M15 85 L105 25" class="geo-line"/>']);
+    }else{
+      var uy=pick([28,36]),drop=pick([22,30]);
+      inner='<path d="M15 95 L105 95 M20 '+uy+' L100 '+(uy+drop)+'" class="geo-line"/>';
+    }
+    return '<svg class="geo-svg" viewBox="0 0 120 120" role="img" aria-label="圖形">'+inner+'</svg>';
+  }
+  /* 周長／面積圖：長寬只標在圖形邊上，圖形大小依數字比例縮放。 */
+  function labeledRect(l,w,opts){
+    opts=opts||{};
+    var scale=Math.min(86/l,56/w),W=r1(l*scale),H=r1(w*scale);
+    var x=r1(62-W/2),y=r1(60-H/2);
+    var inner='<rect x="'+x+'" y="'+y+'" width="'+W+'" height="'+H+'" class="geo-shape"/>'
+      +rightMarks(x,y,r1(x+W),r1(y+H));
+    if(opts.diagonal)inner+='<path d="M'+x+' '+y+' L'+r1(x+W)+' '+r1(y+H)+'" class="geo-dash"/>';
+    else inner+='<text x="62" y="64" text-anchor="middle" class="geo-text">直角</text>';
+    inner+='<text x="62" y="'+r1(y-5)+'" text-anchor="middle" class="geo-text">'+(opts.topLabel!==undefined?opts.topLabel:l)+'</text>'
+      +'<text x="'+r1(x+W+11)+'" y="64" text-anchor="middle" class="geo-text">'+(opts.sideLabel!==undefined?opts.sideLabel:w)+'</text>';
+    return svg(inner);
+  }
+  function labeledSquare(s,unknown){
+    var px=Math.min(78,42+s*3),x=r1(70-px/2),y=r1(62-px/2);
+    return svg('<rect x="'+x+'" y="'+y+'" width="'+px+'" height="'+px+'" class="geo-shape"/>'
+      +rightMarks(x,y,r1(x+px),r1(y+px))
+      +'<text x="70" y="66" text-anchor="middle" class="geo-text">直角</text>'
+      +'<text x="70" y="'+r1(y-5)+'" text-anchor="middle" class="geo-text">'+(unknown?'?':s)+'</text>');
+  }
+  /* 三角形依三邊標示長度等比例繪製：標示較長的邊，畫出來也較長。
+     sides = [左邊, 右邊, 底邊]，頂點座標由三邊長度算出。 */
+  function labeledTriangle(sides,baseOnly){
+    var left=sides[0],right=sides[1],base=sides[2];
+    var ax=(left*left-right*right+base*base)/(2*base);
+    var h=Math.sqrt(Math.max(0.01,left*left-ax*ax));
+    var minU=Math.min(0,ax),maxU=Math.max(base,ax);
+    var scale=Math.min(92/(maxU-minU),78/h);
+    function X(u){return r1(70+(u-(minU+maxU)/2)*scale);}
+    var apexX=X(ax),apexY=r1(94-h*scale),baseL=X(0),baseR=X(base);
+    var inner='<polygon points="'+apexX+','+apexY+' '+baseR+',94 '+baseL+',94" class="geo-shape"/>'
+      +'<text x="70" y="112" text-anchor="middle" class="geo-text">'+base+'</text>';
+    if(!baseOnly){
+      var labelY=r1((apexY+94)/2+4);
+      inner+='<text x="'+r1(Math.max(8,(apexX+baseL)/2-13))+'" y="'+labelY+'" text-anchor="middle" class="geo-text">'+left+'</text>'
+        +'<text x="'+r1(Math.min(132,(apexX+baseR)/2+13))+'" y="'+labelY+'" text-anchor="middle" class="geo-text">'+right+'</text>';
+    }
+    return svg(inner);
+  }
+  /* 長方形與正方形並排比較圖，尺寸標在各自圖上，兩圖共用同一比例尺，
+     圖形大小與標示長度一致，不會標示較小卻畫得較大。 */
+  function compareFigure(l,w,s){
+    var k=Math.min(56/l,52/w,50/s);
+    var rw=r1(l*k),rh=r1(w*k),rx=r1(37-rw/2),ry=r1(62-rh/2);
+    var ss=r1(s*k),sx=r1(110-ss/2),sy=r1(62-ss/2);
+    var rectFont=rh<18?' style="font-size:'+Math.max(7,Math.floor(rh-2))+'px"':'';
+    return svg('<rect x="'+rx+'" y="'+ry+'" width="'+rw+'" height="'+rh+'" class="geo-shape"/>'
+      +rightMarks(rx,ry,r1(rx+rw),r1(ry+rh))
+      +'<text x="37" y="66" text-anchor="middle" class="geo-text"'+rectFont+'>直角</text>'
+      +'<text x="37" y="'+r1(ry-5)+'" text-anchor="middle" class="geo-text">'+l+'</text>'
+      +'<text x="'+r1(rx+rw+8)+'" y="66" text-anchor="middle" class="geo-text">'+w+'</text>'
+      +'<rect x="'+sx+'" y="'+sy+'" width="'+ss+'" height="'+ss+'" class="geo-shape"/>'
+      +rightMarks(sx,sy,r1(sx+ss),r1(sy+ss))
+      +'<text x="110" y="66" text-anchor="middle" class="geo-text">直角</text>'
+      +'<text x="110" y="'+r1(sy-5)+'" text-anchor="middle" class="geo-text">'+s+'</text>');
+  }
+  /* 對稱一半圖：右邊選項與左邊同高同寬才是鏡像，錯誤選項尺寸或位置不同。 */
+  function halfVar(kind,W,H){
+    var top=r1(60-H/2),bottom=r1(60+H/2);
+    if(kind==='leftTriangle')return svg('<polygon points="70,'+top+' 70,'+bottom+' '+(70-W)+','+bottom+'" class="geo-shape"/><path d="M70 5 L70 115" class="geo-axis"/>');
+    if(kind==='rightTriangle')return svg('<polygon points="70,'+top+' '+(70+W)+','+bottom+' 70,'+bottom+'" class="geo-shape"/>');
+    if(kind==='wrongTriangle')return svg('<polygon points="'+(70+Math.round(W*0.6))+','+top+' '+(70+W)+','+bottom+' 70,'+bottom+'" class="geo-shape"/>');
+    if(kind==='leftRect')return svg('<rect x="'+(70-W)+'" y="'+top+'" width="'+W+'" height="'+H+'" class="geo-shape"/><path d="M70 5 L70 115" class="geo-axis"/>');
+    if(kind==='rightRect')return svg('<rect x="70" y="'+top+'" width="'+W+'" height="'+H+'" class="geo-shape"/>');
+    return svg('<rect x="70" y="'+r1(top+H*0.3)+'" width="'+W+'" height="'+r1(H*0.7)+'" class="geo-shape"/>');
+  }
+  function emojiFigure(e){
+    return svg('<text x="70" y="82" text-anchor="middle" style="font-size:64px;font-weight:900;fill:var(--ink)">'+e+'</text>');
+  }
+  function demosFor(level){
+    var data={
+      1:[['三條直線','triangle','三角形由三條直線組成。'],['三個頂點','skinny','三角形有三個頂點，胖瘦不同還是三角形。'],['閉合圖形','triangle','三角形是閉合圖形，邊要連起來。']],
+      2:[['等邊三角形','equilateral','三邊一樣長，是等邊三角形。'],['等腰三角形','isosceles','兩邊一樣長，是等腰三角形。'],['不等邊三角形','scalene','三邊都不一樣長，是不等邊三角形。']],
+      3:[['四條邊','quadrilateral','四邊形有四條邊、四個頂點。'],['對邊','parallelogram','面對面的邊叫做對邊。'],['平行','trapezoid','梯形只有一組對邊平行。']],
+      4:[['正方形','square','正方形四邊一樣長。'],['平行四邊形','parallelogram','平行四邊形兩組對邊都平行。'],['梯形','trapezoid','梯形只有一組對邊平行。']],
+      5:[['周長','rectangle','周長是繞圖形一圈的長度，把所有邊長加起來。'],['長方形','rectangle','長方形周長＝（長＋寬）×2。'],['正方形','square','正方形周長＝邊長×4。']],
+      6:[['面積','rectangle','面積是圖形占多大地方，用平方公分表示。'],['長方形','rectangle','長方形面積＝長×寬。'],['正方形','square','正方形面積＝邊長×邊長。']],
+      7:[['分解','rectangle','L 形可以切成兩個長方形，面積相加。'],['組合','parallelogram','兩個一樣大的三角形可以拼成四邊形。'],['周長','square','組合後周長只算外框，拼合的邊不算。']],
+      8:[['對稱','isosceles','沿對稱軸對摺，兩邊完全重合。'],['正方形','square','正方形有 4 條對稱軸。'],['長方形','rectangle','長方形有 2 條對稱軸。']]
+    };
+    var demoVisual={
+      '5-0':labeledRect(8,5),
+      '5-1':labeledRect(8,5),
+      '5-2':labeledSquare(7),
+      '6-0':gridShape(4,3),
+      '6-1':labeledRect(8,5),
+      '6-2':labeledSquare(6),
+      '7-0':lShape(6,6,3,3),
+      '7-1':svg('<polygon points="35,25 110,25 85,95 10,95" class="geo-shape"/><path d="M35 25 L85 95" class="geo-dash"/>'),
+      '7-2':svg('<rect x="25" y="35" width="90" height="45" class="geo-shape"/><path d="M70 35 L70 80" class="geo-dash"/><text x="70" y="28" text-anchor="middle" class="geo-text">8</text><text x="118" y="62" class="geo-text">4</text>'),
+      '8-0':symExample('heart'),
+      '8-1':axisShape('square','vhd'),
+      '8-2':axisShape('rectangle','vh')
+    };
+    return data[level].map(function(d,index){
+      var visual=demoVisual[level+'-'+index]||shape(d[1]);
+      return {label:d[0],visual:stage(visual,d[2],'先看看'),text:d[2]};
+    });
+  }
+  function generateLevel1(){
+    var triKinds=['triangle','skinny','isosceles','equilateral','scalene'];
+    var quadKinds=['quadrilateral','rectangle','trapezoid','parallelogram'];
+    return [
+      q('三角形由幾條直線組成？',stage(varShape(pick(triKinds),pick([0,0,30,150])),'數一數直直的邊。'),'3 條',
+        options('3 條',pickN(['2 條','4 條','5 條','6 條'],3)),'對了！三角形由三條直線組成。'),
+      q('這個圖形有幾條邊？',stage(varShape(pick(triKinds),pick([25,80,120,200])),'轉一個方向，還是同一個圖形。'),'3 條',
+        options('3 條',pickN(['2 條','4 條','5 條','6 條'],3)),'對了！它有三條邊。'),
+      q('哪一個圖形的邊全是直線？',promptStage('看邊是直的還是彎的。'),'triangle',
+        pictureOptions([['triangle',varShape(pick(triKinds),pick([0,40,180]))],['curved',customVar('curved')],['curvedQuad',customVar('curvedQuad')],['oneCurve',customVar('oneCurve')]]),
+        '對了！三角形的邊全是直線。'),
+      q('三角形有幾個頂點？',stage(varShape(pick(triKinds),pick([0,0,60])),'頂點是邊相遇的尖點。'),'3 個',
+        options('3 個',pickN(['2 個','4 個','5 個','6 個'],3)),'對了！三角形有三個頂點。'),
+      q('這個圖形有幾個頂點？',stage(varShape(pick(triKinds),pick([90,120,210,300])),'慢慢數尖點。'),'3 個',
+        options('3 個',pickN(['1 個','4 個','5 個','6 個'],3)),'對了！它有三個頂點。'),
+      q('哪一個是閉合圖形？',promptStage('邊要全部連起來。'),'triangle',
+        pictureOptions([['triangle',varShape(pick(triKinds),pick([0,70,180]))],['open',customVar('open')],['cross',customVar('cross')],['lines',customVar('parallel')]]),
+        '對了！三角形是閉合圖形。'),
+      q('這個圖形為什麼不是三角形？',stage(customVar('open'),'看邊有沒有連起來。'),'它沒有閉合',
+        options('它沒有閉合',pickN(['它太大了','它轉了方向','它有三條邊','它太小了'],3),true),'對了！沒有閉合就不是三角形。'),
+      q('哪一個是真正的三角形？',promptStage('要三條直線、邊連起來。'),'skinny',
+        pictureOptions([['skinny',varShape('skinny',pick([0,40,130]))],['open',customVar('open')],['curved',customVar('curved')],['quad',varShape(pick(quadKinds))]]),
+        '對了！這是真正的三角形。'),
+      q('哪一個是真正的三角形？',promptStage('要三條直線、邊連起來。'),'triangle',
+        pictureOptions([['triangle',varShape('triangle',pick([180,220,320]))],['quad',varShape(pick(quadKinds))],['open',customVar('open')],['curved',customVar('curved')]]),
+        '對了！轉一個方向還是三角形。'),
+      q('哪一個不是三角形？',promptStage('找違反條件的圖形。'),'quad',
+        pictureOptions([['quad',varShape(pick(quadKinds))]].concat(pickN(triKinds,3).map(function(id){return[id,varShape(id,pick([0,50,160]))];}))),
+        '對了！四邊形不是三角形。'),
+      q('三角形是什麼樣的圖形？',promptStage('想一想三個條件。'),'三條直線組成的閉合圖形',
+        options('三條直線組成的閉合圖形',pickN(['三條曲線組成的圖形','四條直線組成的圖形','沒有閉合的圖形','兩條直線組成的圖形'],3),true),
+        '對了！三角形由三條直線組成，是閉合圖形。'),
+      q('哪一句是對的？',promptStage('想一想三角形的特性。'),'三角形有三條邊和三個頂點',
+        options('三角形有三條邊和三個頂點',pickN(['三角形有四條邊','三角形可以不閉合','三角形的邊可以是曲線','三角形有兩個頂點'],3),true),
+        '對了！三角形有三條邊和三個頂點。')
+    ];
+  }
+  function classifyQ(id,label,wrongs){
+    return q('這個三角形是什麼三角形？',stage(varShape(id,0,label),'看邊長標示。'),SHAPES[id].name,
+      options(SHAPES[id].name,wrongs),'對了！這是'+SHAPES[id].name+'。');
+  }
+  function sideTextQ(triple,answer,wrongs,feedback){
+    return q('三邊長是 '+triple.join('、')+'，是什麼三角形？',promptStage('看三邊是否一樣長。'),answer,
+      options(answer,wrongs),feedback);
+  }
+  function generateLevel2(){
+    var used={};
+    var eqNum=freshTriple(used,eqTriple),isoNum=freshTriple(used,isoTriple),scaNum=freshTriple(used,scaleneTriple);
+    var eqText=freshTriple(used,eqTriple),isoText=freshTriple(used,isoTriple),scaText=freshTriple(used,scaleneTriple);
+    var types=[{name:'等邊',desc:'三邊一樣長'},{name:'等腰',desc:'兩邊一樣長'},{name:'不等邊',desc:'三邊都不同'}];
+    var order=CR.shuffle(types.slice());
+    function permText(list){return 'A '+list[0].desc+'，B '+list[1].desc+'，C '+list[2].desc;}
+    var allPerms=[];
+    [0,1,2].forEach(function(i){[0,1,2].forEach(function(j){[0,1,2].forEach(function(k){
+      if(i!==j&&j!==k&&i!==k)allPerms.push(permText([types[i],types[j],types[k]]));
+    });});});
+    var correctPerm=permText(order);
+    var target=pick(['equilateral','isosceles','scalene']);
+    var targetWrong=target==='isosceles'
+      ?[['scalene',varShape('scalene',0,'三邊都不同')],['quad',varShape('quadrilateral')],['trap',varShape('trapezoid')]]
+      :[['equilateral',varShape('equilateral',0,'三邊一樣長')],['isosceles',varShape('isosceles',0,'兩邊一樣長')],['scalene',varShape('scalene',0,'三邊都不同')]]
+        .filter(function(item){return item[0]!==target;})
+        .concat([['quad',varShape(pick(['quadrilateral','trapezoid']))]]);
+    var targetLabel=target==='equilateral'?'三邊一樣長':target==='isosceles'?'兩邊一樣長':'三邊都不同';
+    var statement=pick([
+      ['等邊三角形三邊一樣長',['不等邊三角形三邊一樣長','等腰三角形三邊都不同','三角形只有一種']],
+      ['等腰三角形有兩邊一樣長',['等邊三角形三邊都不同','不等邊三角形兩邊一樣長','三角形只有一種']],
+      ['不等邊三角形三邊都不同',['等邊三角形三邊都不同','等腰三角形三邊一樣長','三角形只有一種']]
+    ]);
+    return [
+      classifyQ('equilateral','三邊一樣長',['不等邊三角形','梯形','四邊形']),
+      classifyQ('equilateral',eqNum.join('、'),['不等邊三角形','菱形','梯形']),
+      classifyQ('isosceles','兩邊一樣長',['不等邊三角形','等邊三角形','梯形']),
+      classifyQ('isosceles',isoNum.join('、'),['不等邊三角形','等邊三角形','梯形']),
+      classifyQ('scalene','三邊都不一樣長',['等邊三角形','等腰三角形','梯形']),
+      classifyQ('scalene',scaNum.join('、'),['等邊三角形','等腰三角形','梯形']),
+      sideTextQ(eqText,'等邊三角形',['不等邊三角形','梯形','四邊形'],'對了！三邊一樣長是等邊三角形。'),
+      sideTextQ(isoText,'等腰三角形',['不等邊三角形','等邊三角形','梯形'],'對了！兩邊一樣長是等腰三角形。'),
+      sideTextQ(scaText,'不等邊三角形',['等邊三角形','等腰三角形','梯形'],'對了！三邊都不一樣長是不等邊三角形。'),
+      q('A 是'+order[0].name+'、B 是'+order[1].name+'、C 是'+order[2].name+'，哪一個順序對？',promptStage('依邊長分類。'),correctPerm,
+        options(correctPerm,pickN(allPerms.filter(function(t){return t!==correctPerm;}),3),true),
+        '對了！等邊三邊一樣長，等腰兩邊一樣長，不等邊三邊都不同。'),
+      q('哪一個是'+SHAPES[target].name+'？',promptStage('找邊長符合的三角形。'),target,
+        pictureOptions([[target,varShape(target,0,targetLabel)]].concat(targetWrong)),
+        '對了！這是'+SHAPES[target].name+'。'),
+      q('哪一句是對的？',promptStage('想一想分類方法。'),statement[0],
+        options(statement[0],statement[1],true),'對了！'+statement[0]+'。')
+    ];
+  }
+  function generateLevel3(){
+    var quadKinds=['quadrilateral','parallelogram','trapezoid','rectangle','rhombus','square'];
+    var twoGroups=pick(['parallelogram','rectangle','square','rhombus']);
+    var statement=pick([
+      ['平行線不會相交',['平行線一定相交','對邊就是鄰邊','四邊形有三條邊']],
+      ['四邊形有四條邊和四個頂點',['四邊形有三條邊','平行線一定相交','對邊就是鄰邊']],
+      ['梯形只有一組對邊平行',['梯形有兩組對邊平行','四邊形有三條邊','平行線一定相交']]
+    ]);
+    return [
+      q('四邊形有幾條邊？',stage(varShape(pick(quadKinds)),'數一數邊。'),'4 條',
+        options('4 條',pickN(['3 條','5 條','6 條','8 條'],3)),'對了！四邊形有四條邊。'),
+      q('四邊形有幾個頂點？',stage(varShape(pick(quadKinds)),'數尖點。'),'4 個',
+        options('4 個',pickN(['3 個','5 個','6 個','8 個'],3)),'對了！四邊形有四個頂點。'),
+      q('面對面的邊叫做什麼？',stage(varShape(pick(['parallelogram','rectangle','trapezoid'])),'上下兩邊面對面。'),'對邊',
+        options('對邊',pickN(['鄰邊','斜邊','底邊','直線'],3)),'對了！面對面的邊叫做對邊。'),
+      q('這兩條線是什麼關係？',stage(customVar('parallel'),'看兩條線的距離有沒有改變。'),'互相平行',
+        options('互相平行',pickN(['相交','重疊','彎曲','交叉'],3)),'對了！這兩條線互相平行。'),
+      q('哪一個是互相平行的線？',promptStage('找不會相交、距離不變的線。'),'parallel',
+        pictureOptions([['parallel',customVar('parallel')],['cross',customVar('cross')],['uneven',customVar('uneven')],['open',customVar('open')]]),
+        '對了！這兩條線互相平行。'),
+      q('平行四邊形有幾組對邊平行？',stage(varShape('parallelogram'),'上下一組、左右一組。'),'2 組',
+        options('2 組',pickN(['1 組','3 組','0 組','4 組'],3)),'對了！平行四邊形兩組對邊都平行。'),
+      q('梯形有幾組對邊平行？',stage(varShape('trapezoid'),'數平行的對邊。'),'1 組',
+        options('1 組',pickN(['2 組','3 組','0 組','4 組'],3)),'對了！梯形只有一組對邊平行。'),
+      q('長方形的對邊有什麼關係？',stage(varShape('rectangle'),'看上下、左右對邊。'),'互相平行而且一樣長',
+        options('互相平行而且一樣長',pickN(['相交','不一樣長','彎曲','只有一組平行'],3),true),
+        '對了！長方形對邊互相平行而且一樣長。'),
+      q('正方形四邊有什麼關係？',stage(varShape('square'),'看邊長和直角標示。'),'四邊一樣長',
+        options('四邊一樣長',pickN(['只有兩邊一樣長','四邊都不同','沒有邊','只有三邊一樣長'],3),true),
+        '對了！正方形四邊一樣長。'),
+      q('菱形四邊有什麼關係？',stage(varShape('rhombus'),'看邊長。'),'四邊一樣長',
+        options('四邊一樣長',pickN(['只有一邊最長','四邊都不同','只有三邊','只有兩邊一樣長'],3),true),
+        '對了！菱形四邊一樣長。'),
+      q('哪一個圖形有兩組對邊平行？',promptStage('數平行的對邊組數。'),twoGroups,
+        pictureOptions([[twoGroups,varShape(twoGroups)]].concat(
+          pickN(['trapezoid','triangle','quadrilateral','scalene'],3).map(function(id){return[id,varShape(id)];}))),
+        '對了！這個圖形有兩組對邊平行。'),
+      q('哪一句是對的？',promptStage('想一想平行。'),statement[0],
+        options(statement[0],statement[1],true),'對了！'+statement[0]+'。')
+    ];
+  }
+  function nameQuad(id,wrongs){
+    return q('這個四邊形是什麼？',stage(varShape(id),'看邊長和平行關係。'),SHAPES[id].name,
+      options(SHAPES[id].name,pickN(wrongs,3)),'對了！這是'+SHAPES[id].name+'。');
+  }
+  function generateLevel4(){
+    var types=[{name:'正方形',desc:'四邊一樣長'},{name:'梯形',desc:'一組對邊平行'},{name:'平行四邊形',desc:'兩組對邊平行'}];
+    var order=CR.shuffle(types.slice());
+    function permText(list){return 'A '+list[0].desc+'，B '+list[1].desc+'，C '+list[2].desc;}
+    var allPerms=[];
+    [0,1,2].forEach(function(i){[0,1,2].forEach(function(j){[0,1,2].forEach(function(k){
+      if(i!==j&&j!==k&&i!==k)allPerms.push(permText([types[i],types[j],types[k]]));
+    });});});
+    var correctPerm=permText(order);
+    var statement=pick([
+      ['長方形不一定是正方形',['長方形一定是正方形','正方形不是四邊形','梯形有三條邊']],
+      ['正方形也是長方形',['長方形一定是正方形','正方形不是四邊形','梯形有三條邊']],
+      ['梯形只有一組對邊平行',['梯形有兩組對邊平行','正方形不是四邊形','長方形一定是正方形']]
+    ]);
+    return [
+      nameQuad('square',['梯形','三角形','不等邊三角形','等腰三角形']),
+      nameQuad('rectangle',['梯形','正方形','菱形','三角形']),
+      nameQuad('rhombus',['梯形','正方形','長方形','三角形']),
+      nameQuad('parallelogram',['梯形','正方形','長方形','菱形']),
+      nameQuad('trapezoid',['平行四邊形','長方形','正方形','三角形']),
+      q('哪一個是梯形？',promptStage('只有一組對邊平行。'),'trapezoid',
+        pictureOptions([['trapezoid',varShape('trapezoid')]].concat(
+          pickN(['parallelogram','triangle','quadrilateral','scalene'],3).map(function(id){return[id,varShape(id)];}))),
+        '對了！這是梯形。'),
+      q('哪一個是平行四邊形？',promptStage('兩組對邊都平行。'),'parallelogram',
+        pictureOptions([['parallelogram',varShape('parallelogram')]].concat(
+          pickN(['trapezoid','triangle','skinny','quadrilateral'],3).map(function(id){return[id,varShape(id)];}))),
+        '對了！這是平行四邊形。'),
+      q('依條件選圖：四邊一樣長、斜斜的。',promptStage('同時符合兩個條件。'),'rhombus',
+        pictureOptions([['rhombus',varShape('rhombus')]].concat(
+          pickN(['rectangle','trapezoid','triangle','square'],3).map(function(id){return[id,varShape(id)];}))),
+        '對了！這是菱形。'),
+      q('A '+order[0].name+'、B '+order[1].name+'、C '+order[2].name+'，哪一個說法對？',promptStage('依邊和平行分類。'),correctPerm,
+        options(correctPerm,pickN(allPerms.filter(function(t){return t!==correctPerm;}),3),true),
+        '對了！正方形四邊一樣長，梯形一組對邊平行，平行四邊形兩組對邊平行。'),
+      q('正方形是不是長方形？',stage(varShape('square'),'正方形對邊平行而且一樣長。'),'是，正方形也是長方形',
+        options('是，正方形也是長方形',pickN(['不是，完全不同','只有轉正才是','只有放大才是','只有縮小才是'],3),true),
+        '對了！正方形符合長方形的條件，所以正方形也是長方形。'),
+      q('哪一句是對的？',promptStage('想一想包含關係。'),statement[0],
+        options(statement[0],statement[1],true),'對了！'+statement[0]+'。'),
+      q('哪一個是正方形？',promptStage('四邊一樣長、擺正。'),'square',
+        pictureOptions([['square',varShape('square')]].concat(
+          pickN(['trapezoid','triangle','quadrilateral','rectangle','rhombus'],3).map(function(id){return[id,varShape(id)];}))),
+        '對了！這是正方形。')
+    ];
+  }
+
+  function generateLevel5(){
+    var usedRect={},usedSquare={},usedGrid={};
+    var g1=gridPair(usedGrid),g2s=ri(2,5);
+    var tri=scaleneTriple(),eqSide=ri(3,10);
+    var r1=rectPair(usedRect),r2=rectPair(usedRect),r3=rectPair(usedRect),r4=rectPair(usedRect);
+    var s1=squareSide(usedSquare),s2=squareSide(usedSquare),s3=squareSide(usedSquare);
+    var outcome=pick(['equal','rect','square']),cs=ri(4,8),cl,cw;
+    if(outcome==='equal'){var d=ri(1,Math.min(3,cs-2));cl=cs+d;cw=cs-d;}
+    else if(outcome==='rect'){do{cl=cs+ri(1,4);cw=ri(2,cs);}while(cl+cw<=2*cs);}
+    else{do{cl=ri(3,cs);cw=ri(2,Math.max(2,cl-1));}while(cl+cw>=2*cs||cw>=cl);}
+    var rectPer=2*(cl+cw),squarePer=4*cs;
+    var compareAnswer=rectPer===squarePer?'一樣長':rectPer>squarePer?'長方形比較長':'正方形比較長';
+    var ctx=pick([['花圃','籬笆'],['菜園','圍欄'],['草地','繩子']]);
+    function rectPerQ(pair,prompt,caption){
+      var l=pair[0],w=pair[1],ans=2*(l+w);
+      return numQ2(prompt,stage(labeledRect(l,w),caption),ans,'公分',
+        [l+w,l*w,l+2*w,2*l+w,ans-2,ans+2],'對了！（'+l+'＋'+w+'）×2＝'+ans+' 公分。');
+    }
+    function squarePerQ(s){
+      var ans=4*s;
+      return numQ2('圖中正方形的周長是多少？',stage(labeledSquare(s),'四邊一樣長。'),ans,'公分',
+        [2*s,3*s,s*s,ans-4,ans+4],'對了！'+s+'×4＝'+ans+' 公分。');
+    }
+    return [
+      numQ2('方格紙上長方形的周長是幾格？',stage(gridShape(g1[0],g1[1]),'沿著外框數一圈。'),2*(g1[0]+g1[1]),'格',
+        [g1[0]*g1[1],g1[0]+g1[1],2*g1[0]+g1[1],g1[0]+2*g1[1]],
+        '對了！（'+g1[0]+'＋'+g1[1]+'）×2＝'+(2*(g1[0]+g1[1]))+' 格。'),
+      numQ2('方格紙上正方形的周長是幾格？',stage(gridShape(g2s,g2s),'四邊都要數。'),4*g2s,'格',
+        [g2s*g2s,2*g2s,3*g2s,5*g2s],'對了！'+g2s+'×4＝'+(4*g2s)+' 格。'),
+      numQ2('圖中三角形的周長是多少？',stage(labeledTriangle(tri),'三邊都加起來。'),tri[0]+tri[1]+tri[2],'公分',
+        [tri[0]+tri[1],tri[1]+tri[2],tri[0]+tri[2],tri[0]+tri[1]+tri[2]-2,tri[0]+tri[1]+tri[2]+2],
+        '對了！'+tri.join('＋')+'＝'+(tri[0]+tri[1]+tri[2])+' 公分。'),
+      numQ2('圖中等邊三角形的周長是多少？',stage(labeledTriangle([eqSide,eqSide,eqSide],true),'三邊一樣長。'),3*eqSide,'公分',
+        [2*eqSide,4*eqSide,eqSide*eqSide],'對了！'+eqSide+'×3＝'+(3*eqSide)+' 公分。'),
+      rectPerQ(r1,'圖中長方形的周長是多少？','對邊一樣長。'),
+      rectPerQ(r2,'圖中長方形的周長是多少？','長和寬各有兩條。'),
+      squarePerQ(s1),
+      squarePerQ(s2),
+      numQ2('圖中長方形周長 '+(2*(r3[0]+r3[1]))+' 公分，寬是多少？',
+        stage(labeledRect(r3[0],r3[1],{sideLabel:'?'}),'先算長加寬。'),r3[1],'公分',
+        [r3[0]+r3[1],2*r3[1],r3[0],r3[1]+2,r3[1]-1],
+        '對了！'+(2*(r3[0]+r3[1]))+'÷2－'+r3[0]+'＝'+r3[1]+' 公分。'),
+      numQ2('圖中正方形周長 '+(4*s3)+' 公分，邊長是多少？',
+        stage(labeledSquare(s3,true),'四邊一樣長。'),s3,'公分',
+        [2*s3,Math.max(1,s3-2),s3+2,4*s3-s3],
+        '對了！'+(4*s3)+'÷4＝'+s3+' 公分。'),
+      q('圖中長方形和正方形，哪一個周長比較長？',stage(compareFigure(cl,cw,cs),'分別算周長再比較。'),compareAnswer,
+        options(compareAnswer,['一樣長','長方形比較長','正方形比較長','無法比較'].filter(function(t){return t!==compareAnswer;}),true),
+        '對了！長方形周長 '+rectPer+' 公分，正方形周長 '+squarePer+' 公分。'),
+      numQ2('圖中長方形'+ctx[0]+'圍一圈'+ctx[1]+'，要幾公尺？',stage(labeledRect(r4[0],r4[1]),ctx[1]+'繞'+ctx[0]+'一圈。'),
+        2*(r4[0]+r4[1]),'公尺',[r4[0]+r4[1],r4[0]*r4[1],r4[0]+2*r4[1],2*r4[0]+r4[1]],
+        '對了！（'+r4[0]+'＋'+r4[1]+'）×2＝'+(2*(r4[0]+r4[1]))+' 公尺。')
+    ];
+  }
+  function generateLevel6(){
+    var usedRect={},usedSquare={},usedGrid={};
+    var g1=gridPair(usedGrid),g2=gridPair(usedGrid),g3=gridPair(usedGrid);
+    var r1=rectPair(usedRect),r2=rectPair(usedRect),r3=rectPair(usedRect),r4=rectPair(usedRect);
+    var s1=squareSide(usedSquare),s2=squareSide(usedSquare);
+    var halfCols,halfRows;
+    do{halfCols=ri(4,7);halfRows=ri(3,5);}while((halfCols*halfRows)%2!==0);
+    var halfRect;
+    do{halfRect=rectPair(usedRect);}while((halfRect[0]*halfRect[1])%2!==0);
+    var cs=ri(4,7),d=ri(1,cs-2),cl=cs+d,cw=cs-d;
+    var ctx=pick(['地磚區','菜園','教室地板','草地']);
+    function gridQ(g){
+      var ans=g[0]*g[1];
+      return numQ2('圖中有幾個 1 平方公分的方格？',stage(gridShape(g[0],g[1]),'一排一排數。'),ans,'平方公分',
+        [2*(g[0]+g[1]),g[0]+g[1],ans-g[0],ans+g[0],ans-1,ans+1],
+        '對了！'+g[0]+'×'+g[1]+'＝'+ans+' 平方公分。');
+    }
+    function rectAreaQ(pair,prompt,unit){
+      var l=pair[0],w=pair[1],ans=l*w;
+      return numQ2(prompt,stage(labeledRect(l,w),'長乘寬。'),ans,unit,
+        [2*(l+w),l+w,ans-l,ans-w,ans+l],'對了！'+l+'×'+w+'＝'+ans+' '+unit+'。');
+    }
+    function squareAreaQ(s){
+      var ans=s*s;
+      return numQ2('圖中正方形的面積是多少？',stage(labeledSquare(s),'邊長乘邊長。'),ans,'平方公分',
+        [4*s,2*s,ans-s,ans+s],'對了！'+s+'×'+s+'＝'+ans+' 平方公分。');
+    }
+    return [
+      gridQ(g1),gridQ(g2),gridQ(g3),
+      rectAreaQ(r1,'圖中長方形的面積是多少？','平方公分'),
+      rectAreaQ(r2,'圖中長方形的面積是多少？','平方公分'),
+      rectAreaQ(r3,'圖中長方形的面積是多少？','平方公分'),
+      squareAreaQ(s1),squareAreaQ(s2),
+      numQ2('圖中長方形被斜線分成兩個一樣大的三角形，一個三角形占幾格？',
+        stage('<svg class="geo-svg" viewBox="0 0 140 120" role="img" aria-label="方格圖">'
+          +gridShape(halfCols,halfRows).replace(/<\/?svg[^>]*>/g,'')
+          +'<polygon points="20,15 '+(20+halfCols*18)+',15 20,'+(15+halfRows*18)+'" class="geo-shape"/></svg>',
+          '斜線把長方形分成兩個一樣大的三角形。'),
+        halfCols*halfRows/2,'格',
+        [halfCols*halfRows,halfCols+halfRows,halfCols*halfRows/2+halfCols,halfCols*halfRows/2+2],
+        '對了！長方形 '+(halfCols*halfRows)+' 格，一半是 '+(halfCols*halfRows/2)+' 格。'),
+      numQ2('圖中長方形的一半是多少平方公分？',
+        stage(labeledRect(halfRect[0],halfRect[1],{diagonal:true}),'斜線把長方形分成一樣大的兩半，先算長方形面積。'),
+        halfRect[0]*halfRect[1]/2,'平方公分',
+        [halfRect[0]*halfRect[1],halfRect[0]+halfRect[1],2*(halfRect[0]+halfRect[1]),halfRect[0]*halfRect[1]/2+halfRect[0]],
+        '對了！'+halfRect[0]+'×'+halfRect[1]+'÷2＝'+(halfRect[0]*halfRect[1]/2)+' 平方公分。'),
+      q('圖中長方形和正方形周長一樣，哪一個面積比較大？',stage(compareFigure(cl,cw,cs),'分別算面積。'),'正方形比較大',
+        options('正方形比較大',['長方形比較大','一樣大','無法比較'],true),
+        '對了！長方形面積 '+(cl*cw)+' 平方公分，正方形面積 '+(cs*cs)+' 平方公分。'),
+      rectAreaQ(r4,'圖中長方形'+ctx+'的面積是多少？','平方公尺')
+    ];
+  }
+
+  function generateLevel7(){
+    var usedRect={},usedL={};
+    var rp1,rp2=rectPair(usedRect);
+    do{rp1=rectPair(usedRect);}while((rp1[0]*rp1[1])%2!==0);
+    var l1=lConfig(usedL),l2=lConfig(usedL),l3=lConfig(usedL),l4=lConfig(usedL);
+    var tw=pick([36,44,52]),th=pick([48,56,64]);
+    var slant=pick([16,22,28]),pw=pick([58,66,74]),ph=pick([52,60,68]);
+    var px0=70-(pw+slant)/2,py0=60-ph/2;
+    var joinSide=ri(3,7);
+    var combL=ri(9,15),combH=ri(3,6),combCut=pick([34,48,62]);
+    /* 組合圖依標示長寬等比例繪製，虛線位置維持原比例。 */
+    var combK=Math.min(104/combL,54/combH),combW=r1(combL*combK),combHH=r1(combH*combK);
+    var combX=r1(70-combW/2),combY=r1(60-combHH/2),combDashX=r1(combX+combW*combCut/104);
+    var a1w=pick([34,42,50]),a2w=pick([34,42,50]),ah=pick([40,48,56]);
+    var sqPx=pick([38,45,52]);
+    function lAreaQ(cfg){
+      var w=cfg[0],h=cfg[1],cw=cfg[2],ch=cfg[3],ans=w*h-cw*ch;
+      var top=w*(h-ch),bottom=(w-cw)*ch;
+      return numQ2('圖中 L 形的面積是多少？',stage(lShape(w,h,cw,ch),'兩塊面積相加。'),ans,'平方公分',
+        [w*h,(w-cw)*(h-ch),ans-cw,ans+ch,top,bottom],
+        '對了！'+top+'＋'+bottom+'＝'+ans+' 平方公分。');
+    }
+    return [
+      q('兩個一樣大的三角形沿斜邊拼起來，會拼成什麼？',
+        stage(svg('<polygon points="18,28 '+(18+tw)+',28 18,'+(28+th)+'" class="geo-shape"/>'
+          +'<polygon points="'+(122-tw)+',28 122,'+(28+th)+' '+(122-tw)+','+(28+th)+'" class="geo-shape"/>'
+          +'<text x="70" y="112" text-anchor="middle" class="geo-text">兩個一樣大的三角形</text>'),'沿斜邊拼起來。'),
+        '長方形',options('長方形',pickN(['梯形','等邊三角形','菱形','正方形'],3)),
+        '對了！兩個一樣大的三角形可以拼成長方形。'),
+      q('兩個一樣大的三角形拼成圖中的圖形，它是什麼？',
+        stage(svg('<polygon points="'+r1(px0+slant)+','+py0+' '+r1(px0+slant+pw)+','+py0+' '+r1(px0+pw)+','+(py0+ph)+' '+r1(px0)+','+(py0+ph)+'" class="geo-shape"/>'
+          +'<path d="M'+r1(px0+slant)+' '+py0+' L'+r1(px0+pw)+' '+(py0+ph)+'" class="geo-dash"/>'),'虛線是兩個三角形拼合的邊。'),
+        '平行四邊形',options('平行四邊形',pickN(['梯形','正方形','等腰三角形','長方形'],3)),
+        '對了！兩個一樣大的三角形可以拼成平行四邊形。'),
+      numQ2('圖中長方形沿斜線切成兩個一樣大的三角形，一個面積是多少？',
+        stage(labeledRect(rp1[0],rp1[1],{diagonal:true}),'三角形是長方形的一半。'),
+        rp1[0]*rp1[1]/2,'平方公分',
+        [rp1[0]*rp1[1],rp1[0]+rp1[1],2*(rp1[0]+rp1[1]),rp1[0]*rp1[1]/2+rp1[0]],
+        '對了！'+rp1[0]+'×'+rp1[1]+'÷2＝'+(rp1[0]*rp1[1]/2)+' 平方公分。'),
+      numQ2('圖中長方形切成兩個一樣大的三角形，兩個三角形面積合起來是多少？',
+        stage(labeledRect(rp2[0],rp2[1],{diagonal:true}),'合起來就是原來長方形。'),
+        rp2[0]*rp2[1],'平方公分',
+        [rp2[0]*rp2[1]/2,2*(rp2[0]+rp2[1]),rp2[0]+rp2[1],rp2[0]*rp2[1]-rp2[0]],
+        '對了！'+rp2[0]+'×'+rp2[1]+'＝'+(rp2[0]*rp2[1])+' 平方公分。'),
+      lAreaQ(l1),lAreaQ(l2),lAreaQ(l3),
+      numQ2('圖中兩個正方形拼成長方形，周長是多少？',
+        stage(svg('<rect x="25" y="35" width="90" height="45" class="geo-shape"/><path d="M70 35 L70 80" class="geo-dash"/>'
+          +'<text x="70" y="28" text-anchor="middle" class="geo-text">'+(2*joinSide)+'</text>'
+          +'<text x="124" y="62" text-anchor="middle" class="geo-text">'+joinSide+'</text>'),'只算外框。'),
+        6*joinSide,'公分',[8*joinSide,4*joinSide,5*joinSide,7*joinSide],
+        '對了！（'+(2*joinSide)+'＋'+joinSide+'）×2＝'+(6*joinSide)+' 公分。'),
+      numQ2('圖中 L 形的周長是多少？',stage(lShape(l4[0],l4[1],l4[2],l4[3]),'沿外框繞一圈。'),
+        2*(l4[0]+l4[1]),'公分',
+        [l4[0]*l4[1],l4[0]+l4[1],2*(l4[0]+l4[1])-l4[2],2*(l4[0]+l4[1])+l4[3]],
+        '對了！L 形周長和外框長方形一樣，是（'+l4[0]+'＋'+l4[1]+'）×2＝'+(2*(l4[0]+l4[1]))+' 公分。'),
+      numQ2('圖中組合圖形的周長是多少？',
+        stage(svg('<rect x="'+combX+'" y="'+combY+'" width="'+combW+'" height="'+combHH+'" class="geo-shape"/>'
+          +'<path d="M'+combDashX+' '+combY+' L'+combDashX+' '+r1(combY+combHH)+'" class="geo-dash"/>'
+          +'<text x="70" y="'+r1(combY-6)+'" text-anchor="middle" class="geo-text">'+combL+'</text>'
+          +'<text x="'+r1(Math.min(132,combX+combW+11))+'" y="64" text-anchor="middle" class="geo-text">'+combH+'</text>'),'拼合邊不算。'),
+        2*(combL+combH),'公分',
+        [2*(combL+combH)+2*combH,combL+combH,combL*combH,2*(combL+combH)-2],
+        '對了！（'+combL+'＋'+combH+'）×2＝'+(2*(combL+combH))+' 公分。'),
+      q('兩個圖形拼在一起，面積會怎樣？',
+        stage(svg('<rect x="'+(70-a1w)+'" y="'+r1(60-ah/2)+'" width="'+a1w+'" height="'+ah+'" class="geo-shape"/>'
+          +'<rect x="70" y="'+r1(60-ah/2)+'" width="'+a2w+'" height="'+ah+'" class="geo-shape"/>'
+          +'<path d="M70 '+r1(60-ah/2)+' L70 '+r1(60+ah/2)+'" class="geo-dash"/>'
+          +'<text x="70" y="104" text-anchor="middle" class="geo-text">兩塊拼在一起</text>'),'想一想占的地方。'),
+        '面積相加，不會消失',
+        options('面積相加，不會消失',pickN(['面積變成一半','面積變成兩倍多','面積不見了','面積變小'],3),true),
+        '對了！拼合後總面積是兩塊相加。'),
+      q('兩個正方形拼成長方形，周長和原來兩個正方形周長合起來比，怎樣？',
+        stage(svg('<rect x="'+(70-sqPx)+'" y="'+r1(58-sqPx/2)+'" width="'+sqPx+'" height="'+sqPx+'" class="geo-shape"/>'
+          +'<rect x="70" y="'+r1(58-sqPx/2)+'" width="'+sqPx+'" height="'+sqPx+'" class="geo-shape"/>'
+          +'<path d="M70 '+r1(58-sqPx/2)+' L70 '+r1(58+sqPx/2)+'" class="geo-dash"/>'
+          +'<text x="70" y="104" text-anchor="middle" class="geo-text">兩個正方形拼合</text>'),'拼合的邊在裡面。'),
+        '周長變短',options('周長變短',pickN(['周長變長','周長一樣','周長變成兩倍','周長不見了'],3),true),
+        '對了！拼合的邊不算外框，所以周長變短。')
+    ];
+  }
+  function generateLevel8(){
+    var examples=CR.shuffle(['heart','house','tree','arrow']);
+    var symKinds=['isosceles','trapezoid','square','rectangle','equilateral'];
+    var nonSymKinds=['parallelogram','scalene','quadrilateral'];
+    var sym1=pick(symKinds);
+    var sym3=pick(symKinds.filter(function(id){return id!==sym1;}));
+    var nonSym=pick(nonSymKinds);
+    var triW=pick([38,45,52]),triH=pick([76,86,96]);
+    var rectW=pick([38,45,52]),rectH=pick([62,70,78]);
+    var letters=pickN(['A','H','T','U','V','W','Y','M'],2);
+    var wrongLetters=['B','F','G','J','L','P','Q','R','S','Z'];
+    var statement=pick([
+      ['對摺後兩邊完全重合的線叫對稱軸',['所有圖形都有對稱軸','平行四邊形有 4 條對稱軸','對稱軸只能是直的橫線']],
+      ['線對稱圖形沿對稱軸對摺，兩邊會完全重合',['所有圖形都有對稱軸','對稱軸只能是直的橫線','平行四邊形有 4 條對稱軸']]
+    ]);
+    function symPictureQ(example,correct){
+      return q('哪一個是線對稱圖形？',stage(symExample(example),'上圖是對稱的例子，再從選項中選。'),correct,
+        pictureOptions([[correct,varShape(correct)]].concat(nonSymKinds.map(function(id){return[id,varShape(id)];}))),
+        '對了！'+SHAPES[correct].name+'是線對稱圖形。');
+    }
+    return [
+      symPictureQ(examples[0],sym1),
+      q('哪一個不是線對稱圖形？',stage(symExample(examples[1]),'上圖是對稱的例子，再從選項中找不能重合的。'),nonSym,
+        pictureOptions([[nonSym,varShape(nonSym)]].concat(
+          pickN(symKinds,3).map(function(id){return[id,varShape(id)];}))),
+        '對了！這個圖形沒有對稱軸。'),
+      symPictureQ(examples[2],sym3),
+      numQ2('正方形有幾條對稱軸？',stage(axisShape('square','vhd'),'上下、左右、斜線都可以對摺。'),4,'條',
+        [2,1,8],'對了！正方形有 4 條對稱軸。'),
+      numQ2('長方形有幾條對稱軸？',stage(axisShape('rectangle','vh'),'上下、左右對摺。'),2,'條',
+        [4,1,0,3],'對了！長方形有 2 條對稱軸。'),
+      numQ2('等邊三角形有幾條對稱軸？',stage(axisShape('equilateral','e'),'每個頂點到對邊中點都可以對摺。'),3,'條',
+        [1,2,6],'對了！等邊三角形有 3 條對稱軸。'),
+      q('左邊是等腰三角形的一半，右邊應該選哪一個？',stage(halfVar('leftTriangle',triW,triH),'沿虛線對摺要重合。'),'rightTriangle',
+        pictureOptions([['rightTriangle',halfVar('rightTriangle',triW,triH)],
+          ['wrongTriangle',halfVar('wrongTriangle',triW,triH)],
+          ['rightRect',halfVar('rightRect',triW,triH)],
+          ['wrongRect',halfVar('wrongRect',triW,triH)]]),
+        '對了！右邊要和左邊鏡像一樣。'),
+      q('左邊是長方形的一半，右邊應該選哪一個？',stage(halfVar('leftRect',rectW,rectH),'沿虛線對摺要重合。'),'rightRect',
+        pictureOptions([['rightRect',halfVar('rightRect',rectW,rectH)],
+          ['wrongRect',halfVar('wrongRect',rectW,rectH)],
+          ['rightTriangle',halfVar('rightTriangle',rectW,rectH)],
+          ['wrongTriangle',halfVar('wrongTriangle',rectW,rectH)]]),
+        '對了！右邊要和左邊一樣大。'),
+      q('哪一個圖案左右對稱？',stage(symExample(examples[3]),'上圖是對稱的例子，再從選項中選。'),'🦋',
+        pictureOptions([['🦋',emojiFigure('🦋')]].concat(
+          pickN(['🍃','👟','🔑','🎸','🚗','🐌'],3).map(function(e){return[e,emojiFigure(e)];}))),
+        '對了！蝴蝶左右對稱。'),
+      q('哪一個字母左右對稱？',stage(symExample(examples[0]),'上圖是對稱的例子，字母沿中間對摺。'),letters[0],
+        options(letters[0],pickN(wrongLetters,3)),'對了！字母 '+letters[0]+' 左右對稱。'),
+      q('哪一個字母左右對稱？',stage(symExample(examples[1]),'上圖是對稱的例子，字母沿中間對摺。'),letters[1],
+        options(letters[1],pickN(wrongLetters,3)),'對了！字母 '+letters[1]+' 左右對稱。'),
+      q('哪一句是對的？',stage(symExample(examples[2]),'上圖虛線是對稱軸。'),statement[0],
+        options(statement[0],statement[1],true),'對了！'+statement[0]+'。')
+    ];
+  }
+  var rawGenerators={1:generateLevel1,2:generateLevel2,3:generateLevel3,4:generateLevel4,5:generateLevel5,6:generateLevel6,7:generateLevel7,8:generateLevel8};
+  /* 同一輪不完全重複：題幹＋圖＋答案相同就整組重抽（seed 下仍可重現）。 */
+  function generate(level){
+    var last=null;
+    for(var attempt=0;attempt<40;attempt++){
+      last=rawGenerators[level]();
+      var seen={},ok=true;
+      last.forEach(function(item){
+        var sig=item.prompt+'|'+item.visual+'|'+item.steps[0].answer;
+        if(seen[sig])ok=false;
+        seen[sig]=1;
+      });
+      if(ok)return last;
+    }
+    return last;
+  }
+  function init(level){
+    var learn=document.getElementById('learn'),play=document.getElementById('play');
+    var demos=demosFor(level),demoIndex=0,Q=[],qi=0,busy=false;
+    function renderLearn(){
+      var demo=demos[demoIndex],html='<h2>先看看，點一點</h2><div class="demo-btns">';
+      demos.forEach(function(item,index){html+='<button type="button" data-demo="'+index+'" aria-pressed="'+(index===demoIndex)+'">'+item.label+'</button>';});
+      html+='</div>'+demo.visual+'<div class="info">'+demo.text+'</div>';
+      html+='<div class="fraction-line"><button type="button" class="btn main" id="go">我看懂了，開始練習</button></div>';
+      learn.innerHTML=html;
+    }
+    function newRound(){Q=CR.shuffle(generate(level));qi=0;busy=false;CR.reset(newRound);renderQ();}
+    function renderQ(){
+      if(qi>=Q.length)return renderEnd();
+      var item=Q[qi],current=item.steps[0],html=CR.dots(Q.length,qi);
+      html+='<h2>'+item.prompt+'</h2>'+item.visual+'<h3>'+current.prompt+'</h3>';
+      html+='<div class="fraction-line"><span style="font-weight:900">答案拖到這裡，或直接點選項：</span><div class="fraction-zone" data-drop="1">?</div></div>';
+      html+='<div class="fraction-options">'+current.options.map(function(opt){
+        return '<div class="fraction-card'+(opt.wide?' wide':'')+'" data-drag="'+opt.value+'">'+opt.label+'</div>';
+      }).join('')+'</div><p class="msg" id="msg" aria-live="polite"></p>';
+      play.innerHTML=html;
+    }
+    function renderEnd(){
+      var stars=CR.stars(),starText='';
+      for(var i=0;i<3;i++)starText+=i<stars?'★':'☆';
+      play.innerHTML='<div class="res"><h2>完成幾何關卡 G'+level+'！</h2><div class="stars" aria-label="'+stars+' 顆星">'+starText+'</div><p>你完成了這一關，真棒！</p><div class="fraction-line" style="justify-content:center"><button type="button" class="btn main" id="again">再玩一次</button><a class="btn" href="index.html" style="text-decoration:none;display:inline-flex;align-items:center">回首頁</a></div></div>';
+    }
+    function onDrop(value,zone,element){
+      if(busy||zone.dataset.done)return;
+      var item=Q[qi],current=item.steps[0];
+      if(String(value)===current.answer){
+        busy=true;zone.innerHTML=element.innerHTML;zone.dataset.done='1';element.remove();
+        say(current.feedback,'ok');
+        CR.delay(function(){busy=false;qi++;renderQ();},1700);
+      }else{
+        item.miss=1;
+        if(CR.miss(current.wrong,zone))busy=true;
+      }
+    }
+    CR.draggable({canStart:function(){return!busy;},zoneEnabled:function(zone){return!zone.dataset.done;},onDrop:onDrop});
+    var show=CR.bindActivityTabs(function(){return Q.length>0;},newRound);
+    learn.addEventListener('click',function(event){
+      if(event.target.closest('#go')){show(true);return;}
+      var button=event.target.closest('[data-demo]');if(!button)return;
+      demoIndex=+button.dataset.demo;renderLearn();
+    });
+    play.addEventListener('click',function(event){if(event.target.id==='again')newRound();});
+    renderLearn();
+  }
+  return{init:init,generateQuestions:function(level){return generate(level);},demosFor:demosFor};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=GeometryActivity;

@@ -1,0 +1,9 @@
+.geo-stage{display:flex;justify-content:center;padding:10px}
+.geo-svg{width:min(260px,72vw);height:auto}
+.fraction-card .geo-svg{width:110px}
+.geo-shape{fill:#c4b5fd;stroke:#5b21b6;stroke-width:4;stroke-linejoin:round}
+.geo-line{fill:none;stroke:#5b21b6;stroke-width:5;stroke-linecap:round}
+.geo-mark{fill:none;stroke:#dc2626;stroke-width:3}
+.geo-text{font-size:11px;font-weight:800;fill:currentColor;text-anchor:middle}
+.geo-cell{fill:#fff;stroke:#cbd5e1}.geo-cell-on{fill:#bfdbfe;stroke:#64748b}
+.geo-axis{stroke:#dc2626;stroke-width:2;stroke-dasharray:6 4}.geo-dash{stroke:#64748b;stroke-width:2;stroke-dasharray:6 4;fill:none}

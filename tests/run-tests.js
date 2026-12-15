@@ -30,13 +30,13 @@ function test(name, fn) {
   console.log('ok -', name);
 }
 
-test('課程註冊表保留 44 個計分活動與自由排列區', () => {
-  assert.equal(curriculum.countableActivities().length, 44);
-  assert.equal(curriculum.activities.length, 45);
-  assert.equal(curriculum.activeModules().map((m) => m.id).join(','), 'addsub,mul,div,fraction,free');
+test('課程註冊表保留 60 個計分活動與自由排列區', () => {
+  assert.equal(curriculum.countableActivities().length, 60);
+  assert.equal(curriculum.activities.length, 61);
+  assert.equal(curriculum.activeModules().map((m) => m.id).join(','), 'addsub,mul,div,fraction,decimal,geometry,free');
   assert.deepEqual(
     curriculum.modules.filter((m) => m.status === 'planned').map((m) => m.id),
-    ['decimal', 'geometry']
+    []
   );
 });
 
@@ -136,7 +136,7 @@ test('幾何核心計算面積與正交多邊形周長', () => {
 
 test('HTML 本機連結存在且內嵌 JavaScript 語法正確', () => {
   const htmlFiles = fs.readdirSync(root).filter((file) => file.endsWith('.html'));
-  assert.equal(htmlFiles.length, 46);
+  assert.equal(htmlFiles.length, 62);
   for (const file of htmlFiles) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
@@ -150,15 +150,23 @@ test('HTML 本機連結存在且內嵌 JavaScript 語法正確', () => {
   }
 });
 
-test('44 個活動都已使用共用拖曳、頁籤與計時基礎', () => {
+test('60 個活動都已使用共用拖曳、頁籤與計時基礎', () => {
   for (const activity of curriculum.countableActivities()) {
     const html = fs.readFileSync(path.join(root, activity.file), 'utf8');
     assert.match(html, /common\.css\?v=4/);
-    assert.match(html, /common\.js\?v=4/);
+    assert.match(html, /common\.js\?v=6/);
     if (activity.module === 'fraction') {
       assert.match(html, /fraction\.css\?v=6/);
-      assert.match(html, /fraction\.js\?v=13/);
+      assert.match(html, /fraction\.js\?v=14/);
       assert.match(html, /FractionActivity\.init\(\d+\)/);
+    } else if (activity.module === 'decimal') {
+      assert.match(html, /decimal\.css\?v=5/);
+      assert.match(html, /decimal\.js\?v=7/);
+      assert.match(html, /DecimalActivity\.init\(\d+\)/);
+    } else if (activity.module === 'geometry') {
+      assert.match(html, /geometry\.css\?v=3/);
+      assert.match(html, /geometry\.js\?v=16/);
+      assert.match(html, /GeometryActivity\.init\(\d+\)/);
     } else {
       assert.match(html, /CR\.draggable\(/);
       assert.match(html, /CR\.bindActivityTabs\(/);
@@ -166,7 +174,7 @@ test('44 個活動都已使用共用拖曳、頁籤與計時基礎', () => {
     assert.doesNotMatch(html, /setTimeout\(|Math\.random|function endDrag|claude:search/);
   }
   const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(index, /curriculum\.js\?v=7/);
+  assert.match(index, /curriculum\.js\?v=13/);
   assert.match(index, /CURRICULUM\.activeModules\(\)/);
   assert.match(index, /CR\.progressSummary\(/);
   assert.doesNotMatch(index, /var LEVELS|var MUL_LEVELS|var DIV_LEVELS/);
@@ -204,6 +212,7 @@ test('分數 F1～F10 依序認識、等值、加減、帶分數與乘除，且�
   global.CR = CR;
   delete require.cache[require.resolve(path.join(root, 'fraction.js'))];
   const fractionActivity = require(path.join(root, 'fraction.js'));
+const decimalActivity = require(path.join(root, 'decimal.js'));
   for (let level = 1; level <= 10; level++) {
     const demos = fractionActivity.demosFor(level);
     assert.ok(demos.length >= 3);
@@ -246,6 +255,171 @@ test('分數 F1～F10 依序認識、等值、加減、帶分數與乘除，且�
   CR.setSeed(null);
 });
 
+test('小數 D1～D8 只到百分位且每關 12 題', () => {
+  const decimalActivity = require(path.join(root, 'decimal.js'));
+  const d1Text = JSON.stringify(decimalActivity.generateQuestions(1)) + JSON.stringify(decimalActivity.demosFor(1));
+  assert.doesNotMatch(d1Text, /hundred-board|百格板/, 'D1 不應直接用百格板解釋 0.1');
+  assert.match(d1Text, /10 數棒是 1/);
+  assert.match(JSON.stringify(decimalActivity.demosFor(2)), /百格板/);
+  const d5 = decimalActivity.generateQuestions(5);
+  assert.ok(d5.every((q) => (q.visual.match(/tick-label/g) || []).length <= 3), 'D5 練習數線不應標出答案刻度');
+  assert.ok(d5.some((q) => q.prompt.includes('應該落在哪一個位置')), 'D5 應有反向找位置題');
+  for (let level = 1; level <= 8; level++) {
+    const questions = decimalActivity.generateQuestions(level);
+    assert.equal(questions.length, 12, `D${level} 應有 12 題`);
+    const text = JSON.stringify(questions);
+    if (level <= 6) assert.doesNotMatch(text, /千分|小數加法|小數減法|單位換算/, `D${level} 不應出現未定範圍`);
+    assert.doesNotMatch(text.replace(/<[^>]+>/g, ' '), /\d+\.\d{3,}/, `D${level} 不應出現千分位小數`);
+    for (const q of questions) {
+      assert.ok(q.steps[0].options.some((o) => o.value === q.steps[0].answer), `D${level} 答案不在選項中`);
+      assert.equal(new Set(q.steps[0].options.map((o) => o.value)).size, q.steps[0].options.length, `D${level} 出現重複選項`);
+    }
+  }
+  for (const q of decimalActivity.generateQuestions(5)) {
+    if (q.prompt.includes('記號是多少')) assert.match(q.visual, /class="marker"[^>]*>\?</, 'D5 練習數線記號不應直接顯示答案');
+  }
+  const d8Text = JSON.stringify(decimalActivity.generateQuestions(8)) + JSON.stringify(decimalActivity.demosFor(8));
+  assert.doesNotMatch(d8Text, /hundred-board|百格板|10 數棒|1 數棒/, 'D8 不應使用百格板或數棒圖');
+  assert.match(d8Text, /decimal-ruler/); assert.match(d8Text, /scale-visual/); assert.match(d8Text, /cup-visual/);
+  const d6Large = decimalActivity.generateQuestions(6).filter((q) => /4\.9|3\.6/.test(q.prompt));
+  for (const q of d6Large) assert.doesNotMatch(q.visual, /hundred-board/, 'D6 大數字比較不應堆滿百格板');
+});
+
+test('幾何 G1～G8 每關 12 題且範圍正確', () => {
+  const geometryActivity = require(path.join(root, 'geometry.js'));
+  for (let level = 1; level <= 8; level++) {
+    const questions = geometryActivity.generateQuestions(level);
+    assert.equal(questions.length, 12, `G${level} 應有 12 題`);
+    assert.doesNotMatch(JSON.stringify(questions), /五邊形|六邊形|量角器|角度|銳角|鈍角|內角/, `G${level} 不應出現未定範圍`);
+    if (level <= 4) assert.doesNotMatch(JSON.stringify(questions), /周長|面積|平方公分/, `G${level} 不應出現周長面積`);
+    for (const q of questions) {
+      assert.ok(q.steps[0].options.some((o) => o.value === q.steps[0].answer), `G${level} 答案不在選項中`);
+      assert.equal(new Set(q.steps[0].options.map((o) => o.value)).size, q.steps[0].options.length, `G${level} 出現重複選項`);
+      assert.equal(new Set(q.steps[0].options.map((o) => String(o.label))).size, q.steps[0].options.length, `G${level} 出現相同圖案選項（雙重正確）：${q.prompt}`);
+      // 圖片選項題：題幹上方不能再放答案圖，否則不用思考、直接配對
+      if (level <= 6 && !q.prompt.startsWith('左邊是') && q.steps[0].options.some((o) => String(o.label).includes('geo-svg'))) {
+        assert.doesNotMatch(q.visual, /geo-svg/, `G${level} 圖片選項題洩答：${q.prompt}`);
+      }
+      // 正方形也是長方形／菱形，文字選項不能同時出現造成雙重正確
+      if (q.steps[0].answer === '正方形') {
+        const values = q.steps[0].options.map((o) => o.value);
+        assert.ok(!values.includes('長方形') && !values.includes('菱形'), `G${level} 正方形題有雙重正確選項`);
+      }
+    }
+    if (level >= 7) for (const q of questions) assert.match(q.visual, /geo-svg/, `G${level} 每題都要有圖案：${q.prompt}`);
+    if (level === 8) assert.ok(questions.some(q => q.visual.includes('M28 50 L112 50')), '正方形水平對稱軸位置正確');
+    if (level === 7) assert.ok(questions.filter(q => q.prompt.includes('L 形')).every(q => (q.visual.match(/geo-text/g)||[]).length >= 6), 'L 形每條外邊都有長度標示');
+    if (level >= 5 && level <= 7) for (const q of questions) assert.doesNotMatch(q.prompt + q.visual, /\d×\d/, `G${level} 長寬應標在圖上，不用文字寫尺寸：${q.prompt}`);
+    if (level === 8) assert.ok(questions.some(q => q.visual.includes('M28 50 L112 50')), '正方形水平對稱軸位置正確');
+    if (level === 7) assert.ok(questions.filter(q => q.prompt.includes('L 形')).every(q => (q.visual.match(/geo-text/g)||[]).length >= 6), 'L 形每條外邊都有長度標示');
+    if (level >= 5 && level <= 7) for (const q of questions) assert.doesNotMatch(q.prompt, /(^|，)(長|寬|邊長|每邊) \d|三邊是 \d/, `G${level} 長寬只標在圖上，題幹不重寫尺寸：${q.prompt}`);
+    if (level === 8) for (const q of questions) for (const o of q.steps[0].options) {
+      if (String(o.label).includes('geo-svg')) assert.ok(!q.visual.includes(String(o.label)), `G8 題幹圖洩答或與選項重複：${q.prompt}`);
+    }
+    const text = JSON.stringify(questions);
+    assert.doesNotMatch(text, /幾個邊/, `G${level} 量詞應為幾條邊`);
+    assert.doesNotMatch(text, /aria-label="(三角形|四邊形|五邊形|六邊形|長方形|正方形|圓形)"/, `G${level} aria-label 直接寫出圖形名稱洩答`);
+  }
+  assert.match(JSON.stringify(geometryActivity.generateQuestions(1)), /幾條邊/);
+  // G1 圖片題不得有第二個正確圖形：全直線題的干擾圖都要有曲邊；閉合題的干擾圖都不能閉合
+  const g1 = geometryActivity.generateQuestions(1);
+  const straightQ = g1.find((q) => q.prompt.includes('全是直線'));
+  assert.deepEqual(straightQ.steps[0].options.map((o) => o.value).sort(), ['curved', 'curvedQuad', 'oneCurve', 'triangle']);
+  const closedQ = g1.find((q) => q.prompt.includes('閉合圖形'));
+  assert.deepEqual(closedQ.steps[0].options.map((o) => o.value).sort(), ['cross', 'lines', 'open', 'triangle']);
+  assert.doesNotMatch(JSON.stringify(g1), /aria-label="[^"]*(一樣長|平行|閉合)/, 'aria-label 不應寫出定義洩答');
+  const g8 = geometryActivity.generateQuestions(8);
+  const eqAxisQ = g8.find((q) => q.prompt.includes('等邊三角形有幾條對稱軸'));
+  assert.equal((eqAxisQ.visual.match(/M[\d.]+ [\d.]+ L[\d.]+ [\d.]+/g) || []).length, 3, 'G8 等邊三角形應畫出 3 條對稱軸');
+  assert.ok(eqAxisQ.visual.includes('M126.6 100.9 L37.4 50.1') && eqAxisQ.visual.includes('M13.4 100.9 L102.6 50.1'), 'G8 等邊三角形斜對稱軸應準確通過頂點與對邊中點');
+  const g6 = geometryActivity.generateQuestions(6);
+  const halfQ = g6.find((q) => q.prompt.includes('長方形的一半'));
+  assert.match(halfQ.visual, /geo-dash/, 'G6 長方形一半應畫出分割斜線');
+});
+
+test('完成畫面的下一關依單元註冊順序，單元最後一關沒有下一關', () => {
+  assert.equal(CR.nextActivityFor(curriculum, 'cuisenaire-level12').id, 'cuisenaire-level16');
+  assert.equal(CR.nextActivityFor(curriculum, 'cuisenaire-level21').id, 'cuisenaire-level13'); // 加法結束後接減法
+  assert.equal(CR.nextActivityFor(curriculum, 'cuisenaire-level20'), null);
+  assert.equal(CR.nextActivityFor(curriculum, 'cuisenaire-fraction1').id, 'cuisenaire-fraction2');
+  assert.equal(CR.nextActivityFor(curriculum, 'cuisenaire-geometry8'), null);
+  assert.equal(CR.nextActivityFor(curriculum, 'cuisenaire-free'), null);
+  assert.equal(CR.nextActivityFor(curriculum, 'not-exist'), null);
+  // 只要順著 next 走，每個單元都能走完所有計分活動且不重複。
+  for (const module of curriculum.activeModules()) {
+    const countable = curriculum.activitiesFor(module.id).filter((a) => a.countsTowardProgress);
+    if (!countable.length) continue;
+    let cursor = countable[0], seen = 0;
+    while (cursor && seen <= countable.length) { seen++; cursor = CR.nextActivityFor(curriculum, cursor.id); }
+    assert.equal(seen, countable.length, module.id);
+  }
+});
+
+test('小數與幾何題目：每關 12 題、選項不重複、答案唯一', () => {
+  global.MathCore = math;
+  global.CR = CR;
+  for (const [file, name] of [['decimal.js', 'decimal'], ['geometry.js', 'geometry']]) {
+    delete require.cache[require.resolve(path.join(root, file))];
+    const engine = require(path.join(root, file));
+    for (let level = 1; level <= 8; level++) {
+      for (let seed = 1; seed <= 30; seed++) {
+        CR.setSeed(name + '-' + level + '-' + seed);
+        const questions = engine.generateQuestions(level);
+        assert.equal(questions.length, 12, `${name} ${level} 題數`);
+        for (const q of questions) {
+          assert.ok(q.prompt && q.steps.length >= 1);
+          for (const step of q.steps) {
+            if (step.interaction) continue;
+            const values = step.options.map((o) => o.value);
+            assert.equal(new Set(values).size, values.length, `${name} ${level} 選項重複 ${values}`);
+            assert.equal(values.filter((v) => v === step.answer).length, 1, `${name} ${level} 答案不唯一`);
+          }
+        }
+      }
+    }
+  }
+  CR.setSeed(null);
+});
+
+
+
+test('分數小數幾何 26 關隨機出題：多 seed 檢查且題目有變化', () => {
+  global.MathCore = math;
+  global.CR = CR;
+  const engines = [
+    ['fraction.js', 10, 'F'],
+    ['decimal.js', 8, 'D'],
+    ['geometry.js', 8, 'G']
+  ];
+  for (const [file, levels, prefix] of engines) {
+    delete require.cache[require.resolve(path.join(root, file))];
+    const engine = require(path.join(root, file));
+    for (let level = 1; level <= levels; level++) {
+      const rounds = new Set();
+      for (let seed = 1; seed <= 50; seed++) {
+        CR.setSeed('random-' + prefix + level + '-' + seed);
+        const questions = engine.generateQuestions(level);
+        assert.equal(questions.length, 12, `${prefix}${level} 應有 12 題`);
+        const signatures = questions.map((q) => q.prompt + '|' + q.visual + '|' + q.steps.map((st) => st.answer || st.interaction?.type).join(','));
+        assert.equal(new Set(signatures).size, 12, `${prefix}${level} 同輪有完全重複題目`);
+        rounds.add(signatures.join('||'));
+        for (const q of questions) for (const step of q.steps) {
+          if (step.interaction) continue;
+          const values = step.options.map((o) => o.value);
+          assert.equal(new Set(values).size, values.length, `${prefix}${level} 選項重複`);
+          assert.equal(values.filter((v) => v === step.answer).length, 1, `${prefix}${level} 答案不唯一或不在選項`);
+        }
+      }
+      assert.ok(rounds.size >= 45, `${prefix}${level} 不同 seed 題目變化不足：${rounds.size}/50`);
+      CR.setSeed('random-' + prefix + level + '-1');
+      const again = engine.generateQuestions(level).map((q) => q.prompt + q.visual).join('|');
+      CR.setSeed('random-' + prefix + level + '-1');
+      assert.equal(engine.generateQuestions(level).map((q) => q.prompt + q.visual).join('|'), again, `${prefix}${level} 同 seed 應可重現`);
+    }
+  }
+  CR.setSeed(null);
+});
+
 test('自由排列區尺寸不隨積木數量跳動，拖曳圖案維持圖示尺寸', () => {
   const free = fs.readFileSync(path.join(root, 'cuisenaire-free.html'), 'utf8');
   assert.match(free, /999 完整排列/);
@@ -266,6 +440,71 @@ test('手機學習頁對照列使用可完整顯示的數棒尺寸', () => {
   for (const [file, pattern] of Object.entries(expected)) {
     assert.match(fs.readFileSync(path.join(root, file), 'utf8'), pattern, file);
   }
+});
+
+test('回饋訊息的分數以分子在上、分母在下顯示，不外露 HTML 程式碼', () => {
+  const msg = { innerHTML: '', className: '' };
+  const originalDocument = global.document;
+  global.document = { getElementById: (id) => (id === 'msg' ? msg : null), querySelector: () => null };
+  try {
+    // fraction.js / decimal.js 傳入 say 的是 formatFractions 轉好的上下分數 span。
+    CR.say('對了！全部 8 份，塗色 5 份，是 <span class="fraction-stack" aria-label="8 分之 5"><span class="num">5</span><span class="den">8</span></span>。', 'ok');
+    assert.match(msg.innerHTML, /<span class="fraction-stack" aria-label="8 分之 5"><span class="num">5<\/span><span class="den">8<\/span><\/span>/);
+    assert.doesNotMatch(msg.innerHTML, /&lt;span/);
+    assert.equal(msg.className, 'msg ok');
+    // 一般文字中的 <（比較大小）與其他標籤仍要跳脫，不能被當成 HTML。
+    CR.say('對了！0.28 < 0.84。<b>不是標籤</b>', 'ok');
+    assert.match(msg.innerHTML, /0\.28 &lt; 0\.84/);
+    assert.doesNotMatch(msg.innerHTML, /<b>/);
+  } finally {
+    global.document = originalDocument;
+  }
+});
+
+test('幾何標示圖形依標示長度等比例繪製（三角形、組合圖、比較圖）', () => {
+  global.MathCore = math;
+  global.CR = CR;
+  delete require.cache[require.resolve(path.join(root, 'geometry.js'))];
+  const geometryActivity = require(path.join(root, 'geometry.js'));
+  let triangles = 0, combs = 0, compares = 0;
+  const near = (a, b) => Math.abs(a - b) <= Math.max(0.04 * b, 0.15);
+  for (let seed = 1; seed <= 60; seed++) {
+    for (const level of [5, 6, 7]) {
+      CR.setSeed('scale-' + level + '-' + seed);
+      for (const q of geometryActivity.generateQuestions(level)) {
+        const nums = [...q.visual.matchAll(/class="geo-text"[^>]*>(\d+)</g)].map((m) => Number(m[1]));
+        if (q.prompt === '圖中三角形的周長是多少？' && nums.length === 3) {
+          triangles++;
+          const pts = q.visual.match(/<polygon points="([^"]+)"/)[1].split(' ').map((p) => p.split(',').map(Number));
+          // 點序：頂點、右下、左下；標示在 SVG 中的順序：底邊、左邊、右邊。
+          const labels = [nums[1], nums[2], nums[0]]; // 左邊、右邊、底邊
+          const drawn = [
+            Math.hypot(pts[0][0] - pts[2][0], pts[0][1] - pts[2][1]),
+            Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]),
+            Math.hypot(pts[1][0] - pts[2][0], pts[1][1] - pts[2][1])
+          ];
+          const scale = drawn[2] / labels[2];
+          drawn.forEach((edge, i) => assert.ok(near(edge, labels[i] * scale),
+            `三角形邊長比例不一致：標示 ${labels} 畫出 ${drawn.map((v) => v.toFixed(1))}`));
+        } else if (q.prompt === '圖中組合圖形的周長是多少？' && nums.length === 2) {
+          combs++;
+          const rect = q.visual.match(/<rect x="[\d.]+" y="[\d.]+" width="([\d.]+)" height="([\d.]+)"/);
+          assert.ok(near(Number(rect[1]) / Number(rect[2]), nums[0] / nums[1]),
+            `組合圖長寬比例不一致：標示 ${nums} 畫出 ${rect[1]}x${rect[2]}`);
+        } else if (/哪一個周長比較長|哪一個面積比較大/.test(q.prompt) && nums.length === 3) {
+          compares++;
+          const rects = [...q.visual.matchAll(/<rect x="[\d.]+" y="[\d.]+" width="([\d.]+)" height="([\d.]+)"/g)];
+          assert.equal(rects.length, 2);
+          const [l, w, s] = nums;
+          const rectW = Number(rects[0][1]), rectH = Number(rects[0][2]), squareSide = Number(rects[1][1]);
+          assert.ok(near(rectW / rectH, l / w), `比較圖長方形比例不一致：標示 ${nums}`);
+          assert.ok(near(squareSide / s, rectW / l), `比較圖兩圖比例尺不一致：標示 ${nums} 正方形邊 ${squareSide} 長方形寬 ${rectW}`);
+        }
+      }
+    }
+  }
+  assert.ok(triangles > 0 && combs > 0 && compares > 0, `抽查題數不足 ${triangles}/${combs}/${compares}`);
+  CR.setSeed(null);
 });
 
 // 計時器取消是非同步檢查，放在同步測試之後執行。
