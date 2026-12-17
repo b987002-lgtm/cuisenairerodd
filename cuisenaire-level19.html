@@ -37,8 +37,8 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 }
 .board100 .bcell:nth-child(10n){border-right:0}
 .board100 .bcell:nth-child(n+91){border-bottom:0}
-.board100.gone{background:var(--bg);box-shadow:0 0 0 1.5px dashed var(--line)}
-.board100.gone .bcell{background:var(--bg);border-color:transparent}
+.board100.gone{background:transparent;box-shadow:none;outline:2px dashed rgba(0,0,0,.55);outline-offset:-2px}
+.board100.gone .bcell{background:transparent;border-color:rgba(0,0,0,.18)}
 
 /* 十棒 */
 .rod10{
@@ -52,8 +52,8 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 }
 .rod10 .cell{width:var(--u);height:var(--u);border-top:1.1px solid rgba(0,0,0,.3);transition:background .12s}
 .rod10 .cell:first-child{border-top:0}
-.rod10.gone{background:var(--bg);box-shadow:0 0 0 1.5px dashed var(--line)}
-.rod10.gone .cell{background:var(--bg);border-top:1.1px dashed var(--line)}
+.rod10.gone{background:transparent;box-shadow:none;outline:2px dashed rgba(0,0,0,.55);outline-offset:-2px}
+.rod10.gone .cell{background:transparent;border-top:1.1px dashed rgba(0,0,0,.45)}
 
 /* 白棒（1） */
 .rod1{
@@ -66,8 +66,8 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
   flex-shrink:0;
 }
 .rod1 .cell{width:var(--u);height:var(--u);transition:background .12s}
-.rod1.gone{background:var(--bg);box-shadow:0 0 0 1.5px dashed var(--line)}
-.rod1.gone .cell{background:var(--bg)}
+.rod1.gone{background:transparent;box-shadow:none;outline:2px dashed rgba(0,0,0,.55);outline-offset:-2px}
+.rod1.gone .cell{background:transparent}
 
 .click-rod{cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .1s}
 .click-rod:hover{transform:translateY(-2px)}
@@ -95,6 +95,11 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 .story{background:var(--soft);padding:10px 12px;border-radius:10px;margin:8px 0;font-weight:600}
 .tens{color:#fb8c00;font-weight:800}
 .hundreds{color:#eab308;font-weight:800;text-shadow:0 1px 0 rgba(0,0,0,.18)}
+.demo-fig{--u:6px;margin:6px 0 10px}
+.fig-place{display:flex;align-items:flex-end;gap:8px;margin:6px 0}
+.fig-place .train{flex-wrap:wrap;overflow:visible;align-items:flex-end}
+.fig-place-label{min-width:3.2em;font-weight:800;align-self:center;flex-shrink:0}
+.fig-label{font-weight:800;margin:8px 0 4px}
 </style>
 </head>
 <body>
@@ -113,7 +118,7 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 (function(){
 var SEQ=['A','A','A','B','A','C','A','D','A','B','A','C'];
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,sel=-1;
+var Q=[],qi=0,busy=false,sel=0;
 var pieces=[];
 
 /* ---- 數棒元件 ---- */
@@ -167,13 +172,26 @@ function renderInteractiveBoard(){
   h+='</div>';
   return h;
 }
+function renderPlaceRow(label,solid,gone,make){
+  if(solid+gone===0)return '';
+  var items='';
+  for(var i=0;i<solid;i++) items+=make(0,false,false);
+  for(var j=0;j<gone;j++) items+=make(0,true,false);
+  return '<div class="fig-place"><span class="fig-place-label">'+label+'</span><span class="train">'+items+'</span></div>';
+}
+function renderGrouped(hSolid,hGone,tSolid,tGone,oSolid,oGone){
+  return renderPlaceRow('百位',hSolid,hGone,makeBoard100)
+       + renderPlaceRow('十位',tSolid,tGone,makeRod10)
+       + renderPlaceRow('個位',oSolid,oGone,makeRod1);
+}
 function renderStaticSample(n){
-  var h=Math.floor(n/100), t=Math.floor((n%100)/10), o=n%10;
-  var out='<span class="train">';
-  for(var i=0;i<h;i++) out+=makeBoard100(0, false, false);
-  for(var j=0;j<t;j++) out+=makeRod10(0, false, false);
-  for(var k=0;k<o;k++) out+=makeRod1(0, false, false);
-  return out+'</span>';
+  return renderGrouped(Math.floor(n/100),0,Math.floor((n%100)/10),0,n%10,0);
+}
+// 挖空後：實心＝剩下，虛線＝挖空去掉；每一位各自一列，不混排拆組
+function renderHollowedSample(a,b){
+  var ah=Math.floor(a/100),at=Math.floor((a%100)/10),ao=a%10;
+  var bh=Math.floor(b/100),bt=Math.floor((b%100)/10),bo=b%10;
+  return renderGrouped(ah-bh,bh,at-bt,bt,ao-bo,bo);
 }
 function formatNum(n){
   if(n<10)return ''+n;
@@ -203,9 +221,12 @@ function infoText(i){
   var d=DEMOS[i],a=d[0],b=d[1],s=a-b;
   var ah=Math.floor(a/100),at=Math.floor((a%100)/10),ao=a%10;
   var bh=Math.floor(b/100),bt=Math.floor((b%100)/10),bo=b%10;
-  return '<div style="margin-bottom:8px"><b>'+a+' 的數棒：</b>'+ah+' 個百格板、'+at+' 根橘棒、'+ao+' 根白棒。</div>'+
-    '<div style="margin-bottom:8px">'+renderStaticSample(a)+'</div>'+
-    '<div>挖空 <b>'+bh+' 個百格板</b>、<b>'+bt+' 根橘棒</b>和 <b>'+bo+' 根白棒</b>後，剩下 '+(ah-bh)+' 個百格板、'+(at-bt)+' 根橘棒、'+(ao-bo)+' 根白棒，就是 <b>'+s+'</b>。</div>';
+  return '<div style="margin-bottom:8px"><b>'+a+' 的數棒：</b>'+ah+' 個百格板、'+at+' 根橘棒、'+ao+' 根白棒。先判斷：個位 '+ao+' ≥ '+bo+'、十位 '+at+' ≥ '+bt+'，每一位都夠減，不用借位。</div>'+
+    '<div class="fig-label">挖空 '+b+' 後（虛線是挖空去掉的）：</div>'+
+    '<div class="demo-fig">'+renderHollowedSample(a,b)+'</div>'+
+    '<div>分位減：百位 '+ah+' − '+bh+' = '+(ah-bh)+'，十位 '+at+' − '+bt+' = '+(at-bt)+'，個位 '+ao+' − '+bo+' = '+(ao-bo)+'。挖空後剩下 '+(ah-bh)+' 個百格板、'+(at-bt)+' 根橘棒、'+(ao-bo)+' 根白棒，合起來 '+(ah-bh)*100+' + '+(at-bt)*10+' + '+(ao-bo)+' = <b>'+s+'</b>。</div>'+
+    '<div class="fig-label">剩下 '+s+'：</div>'+
+    '<div class="demo-fig">'+renderStaticSample(s)+'</div>';
 }
 
 /* ---- 出題（每位都夠減） ---- */
@@ -289,7 +310,7 @@ function onDrop(v,z,el){
   if(+v===q.ans){
     z.innerHTML=formatNum(q.ans);
     z.dataset.done=1;el.remove();
-    right('對了！'+q.a+' − '+q.b+' ＝ '+q.ans+'！');
+    right('對了！'+q.a+' − '+q.b+' ＝ '+q.ans+'！百位 '+q.ah+' − '+q.bh+' = '+(q.ah-q.bh)+'，十位 '+q.at+' − '+q.bt+' = '+(q.at-q.bt)+'，個位 '+q.ao+' − '+q.bo+' = '+(q.ao-q.bo)+'。');
   }else{
     wrong('再看看數棒去掉 '+q.b+' 之後還剩多少，重新選一個答案。',z);
   }

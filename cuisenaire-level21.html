@@ -74,6 +74,7 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 /* 橫式列表 */
 .pair-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:10px 12px;border-radius:10px;border:2px solid transparent;cursor:pointer;font-size:1.05rem;font-weight:700}
 .pair-row[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+.regroup{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.regroup .smallrod{--u:9px}
 .info{margin-top:12px;padding:12px;border-radius:10px;background:var(--soft);font-weight:600;min-height:3.2em;line-height:1.7}
 .line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
 .zone{min-width:2em;min-height:2.4em;border:3px dashed var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;padding:6px 10px;font-size:1.2rem;font-weight:800;opacity:.95}
@@ -111,7 +112,7 @@ var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a',
 var N=['','白','紅','淺綠','紫','黃','深綠','黑','棕','深藍','橙'];
 var SEQ=['A','A','A','B','A','C','A','D','A','B','A','C'];
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,sel=-1;
+var Q=[],qi=0,busy=false,sel=0;
 
 /* ---- 數棒顯示 ---- */
 function smallRod(n){
@@ -156,6 +157,10 @@ function formatNum(n){
   return '<span class="tens">'+t+'</span>'+o;
 }
 
+function regroupOnes(n){var w='';for(var i=0;i<n;i++)w+=smallRod(1);
+  return '<div class="regroup">'+w+'<span>→ 10 個一換</span><span class="tensrod"></span>'+(n>10?smallRod(n-10):'')+'</div>';}
+function regroupTens(n){var w='';for(var i=0;i<n;i++)w+='<span class="tensrod"></span>';
+  return '<div class="regroup">'+w+'<span>→ 10 根橘棒換</span><span class="board100"></span>'+(n>10?'<span class="tensrod"></span>'.repeat(n-10):'')+'</div>';}
 /* ---- 先看看 ---- */
 var DEMOS=[[268,175],[379,248],[456,187],[287,396],[168,275],[349,186]];
 function renderLearn(){
@@ -180,8 +185,8 @@ function infoText(i){
   var ones=ao+bo, tens=at+bt+1, hundreds=ah+bh+1;
   return vertCalc(a,b)+
     '<div style="margin-top:10px">'+
-    '個位：'+ao+' + '+bo+' = '+ones+'，寫 '+(ones-10)+'，進位 1 個十。<br>'+
-    '十位：'+at+' + '+bt+' + 進位 1 = '+tens+'，寫 '+(tens-10)+'，進位 1 個百。<br>'+
+    '個位：'+ao+' + '+bo+' = '+ones+'，把 10 個一換成 1 根橘棒，寫 '+(ones-10)+'，進位 1 個十。<br>'+regroupOnes(ones)+
+    '十位：'+at+' + '+bt+' + 進位 1 = '+tens+'，把 10 根橘棒換成 1 塊百格板，寫 '+(tens-10)+'，進位 1 個百。<br>'+regroupTens(tens)+
     '百位：'+ah+' + '+bh+' + 進位 1 = '+hundreds+'。<br>'+
     '合起來就是 '+s+'。'+
     '</div>';

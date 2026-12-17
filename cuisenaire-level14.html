@@ -28,8 +28,8 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 }
 .rod10 .cell{width:var(--u);height:var(--u);border-top:1.1px solid rgba(0,0,0,.3);transition:background .12s}
 .rod10 .cell:first-child{border-top:0}
-.rod10.gone{background:var(--bg);box-shadow:0 0 0 1.5px dashed var(--line)}
-.rod10.gone .cell{background:var(--bg);border-top:1.1px dashed var(--line)}
+.rod10.gone{background:transparent;box-shadow:none;outline:2px dashed rgba(0,0,0,.55);outline-offset:-2px}
+.rod10.gone .cell{background:transparent;border-top:1.1px dashed rgba(0,0,0,.45)}
 
 .rod1{
   display:inline-flex;
@@ -41,8 +41,8 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
   flex-shrink:0;
 }
 .rod1 .cell{width:var(--u);height:var(--u);transition:background .12s}
-.rod1.gone{background:var(--bg);box-shadow:0 0 0 1.5px dashed var(--line)}
-.rod1.gone .cell{background:var(--bg)}
+.rod1.gone{background:transparent;box-shadow:none;outline:2px dashed rgba(0,0,0,.55);outline-offset:-2px}
+.rod1.gone .cell{background:transparent}
 
 .click-rod{cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .1s}
 .click-rod:hover{transform:translateY(-2px)}
@@ -72,6 +72,7 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 }
 .empty-tip{font-size:.82rem;opacity:.7;align-self:center}
 
+.demo-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:10px 0;--u:7.5px}.demo-step{background:var(--soft);border-radius:12px;padding:10px;text-align:center;font-weight:700;line-height:1.6}.demo-step .train{justify-content:center;margin:8px 0;gap:4px;flex-wrap:nowrap}
 .pair-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:10px 12px;border-radius:10px;border:2px solid transparent;cursor:pointer;font-size:1rem;font-weight:700;--u:clamp(7px,2vw,10px)}
 .pair-row[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
 .info{margin-top:12px;padding:12px;border-radius:10px;background:var(--soft);font-weight:600;min-height:3.2em;line-height:1.7}
@@ -106,7 +107,7 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 (function(){
 var SEQ=['A','A','A','B','A','C','A','D','B','A','C','D'];
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,sel=-1;
+var Q=[],qi=0,busy=false,sel=0;
 var pieces=[];
 var changeCount=0;
 
@@ -169,10 +170,22 @@ function renderStaticOnes(n){
 }
 
 /* ---- 先看看 ---- */
+function demoStoryboard(d){
+  var a=d[0],b=d[1],o=a%10,change=10-b,ans=a-b;
+  function step(title,visual,text){return '<div class="demo-step"><div>'+title+'</div><div class="train">'+visual+'</div><div>'+text+'</div></div>';}
+  return '<div class="demo-steps">'
+    +step('① '+a+' 是多少？',makeRod10('',false,false)+renderStaticOnes(o),'1 根橘棒（10）＋'+o+' 根白棒')
+    +step('② 挖空橘棒',makeRod10('',true,false)+renderStaticOnes(o),'個位 '+o+' 不夠減 '+b+'，先挖空 10')
+    +step('③ 找回白棒',makeRod10('',true,false)+renderStaticOnes(o)+'<strong>＋</strong>'+renderStaticOnes(change),'多扣了 10−'+b+'＝'+change+'，拿回 '+change+' 根白棒')
+    +step('④ 合起來',renderStaticOnes(ans),o+'＋'+change+'＝'+ans+'，所以 '+a+'−'+b+'＝'+ans)
+    +'</div>';
+}
+
 var DEMOS=[[15,8],[13,6],[17,9],[12,5],[16,7],[14,9]];
 function renderLearn(){
   var h='<h2>點一組看看怎麼「挖空橘棒＋拿找回白棒」</h2>';
   h+='<p class="hint" style="margin:0 0 10px">個位不夠減時，在左邊點 10 橘棒挖空，算出 10 減幾多扣了多少，再到右邊拿白棒補回來。</p>';
+  h+=demoStoryboard(DEMOS[sel]);
   h+='<div id="pairs">';
   DEMOS.forEach(function(d,i){
     var a=d[0],b=d[1],s=a-b;

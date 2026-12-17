@@ -22,7 +22,13 @@ h2{font-size:1.1rem;margin:0 0 10px}
 /* 超過 5 根時，第 5 根後的空隙：讓 60 以上一眼看出 5 + 幾 */
 .gap5{display:inline-block;width:14px;flex-shrink:0;min-height:calc(var(--u)*10)}
 .op{font-size:1.4rem;font-weight:800;margin:0 6px;align-self:center;flex-shrink:0}
-.pair-row{display:flex;align-items:flex-end;gap:8px;flex-wrap:nowrap;overflow-x:auto;--u:clamp(8px,2.6vw,14px);margin:8px 0;padding:8px;border-radius:10px;border:2px solid transparent;cursor:pointer}
+.pair-row{display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap;overflow:visible;--u:clamp(8px,2.6vw,14px);margin:8px 0;padding:8px;border-radius:10px;border:2px solid transparent;cursor:pointer}
+.pair-row .train{--u:clamp(6.5px,1.85vw,9.5px);gap:2px}
+.pair-row .gap5{width:8px}
+.pair-row.wide .train{--u:clamp(7px,2.1vw,11px)}
+.pair-row .train,.line .train{flex-shrink:0}
+.line .train{--u:clamp(8px,2.6vw,14px);flex-wrap:wrap;overflow:visible}
+.line .train.wide{--u:clamp(7px,2.1vw,11px)}
 .pair-row[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
 /* 讓數字在數棒高度中間垂直居中 */
 .val{align-self:center}
@@ -67,7 +73,7 @@ h2{font-size:1.1rem;margin:0 0 10px}
 (function(){
 var SEQ=['A','A','A','A','B','A','B','C','A','D','A','B']; // 12 題
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,sel=-1;
+var Q=[],qi=0,busy=false,sel=0;
 
 /* ---- 數棒與數字顯示 ---- */
 function orange(){
@@ -115,10 +121,10 @@ function renderLearn(){
   var h='<h2>點一組看看</h2><div id="pairs">';
   DEMOS.forEach(function(d,i){
     var a=d[0],b=d[1],s=a+b;
-    h+='<div class="pair-row" data-pair="'+i+'" aria-pressed="'+(sel===i)+'">';
+    h+='<div class="pair-row'+(a>=100&&b>=100?' wide':'')+'" data-pair="'+i+'" aria-pressed="'+(sel===i)+'">';
     h+='<span class="train">'+pile(a)+'<span class="op">+</span>'+pile(b)+'</span>';
     h+='<span class="op">=</span>';
-    h+='<strong class="val" style="min-width:3.6em;font-size:1.3rem">'+formatTens(s)+'</strong>';
+    h+='<strong class="val" style="min-width:2.7em;font-size:1.3rem">'+formatTens(s)+'</strong>';
     h+='</div>';
   });
   h+='</div>';
@@ -128,7 +134,7 @@ function renderLearn(){
 }
 function infoText(i){
   var d=DEMOS[i],a=d[0],b=d[1],s=a+b;
-  var t=a+' + '+b+' = '+s+'。也就是 '+(a/10)+' 個十 + '+(b/10)+' 個十 = '+(s/10)+' 個十。';
+  var t=a+' + '+b+'：先數十，'+(a/10)+' 個十 + '+(b/10)+' 個十 = '+(s/10)+' 個十；'+(s/10)+' 個十就是 '+(s/10)+'×10 = '+s+'，所以 '+a+' + '+b+' = '+s+'。';
   if(s>=100)t+='滿 10 個十就換成 1 個黃色百格板，進位到百位，所以百位的數字是黃色的。';
   return t;
 }
@@ -196,7 +202,7 @@ function renderQ(){
   var q=Q[qi],h=CR.dots(Q.length,qi);
   if(q.t==='A'){
     h+='<h2>兩堆接起來是多少？把答案拖進框裡。</h2>';
-    h+='<div class="line"><span class="train">'+pile(q.a)+'<span class="op">+</span>'+pile(q.b)+'</span></div>';
+    h+='<div class="line"><span class="train'+(q.a>=100&&q.b>=100?' wide':'')+'">'+pile(q.a)+'<span class="op">+</span>'+pile(q.b)+'</span></div>';
     h+='<div class="line"><span class="eq">'+q.a+' + '+q.b+' = </span><div class="zone num" data-drop="1">?</div></div>';
     h+='<p class="arrow">選答案：</p>';
     h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+formatTens(v)+'</div>'}).join('')+'</div>';
@@ -207,14 +213,14 @@ function renderQ(){
     h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+formatTens(v)+'</div>'}).join('')+'</div>';
   }else if(q.t==='C'){
     h+='<h2>這兩堆合起來，對應哪一個算式？</h2>';
-    h+='<div class="line"><span class="train">'+pile(q.a)+'<span class="op">+</span>'+pile(q.b)+'</span></div>';
+    h+='<div class="line"><span class="train'+(q.a>=100&&q.b>=100?' wide':'')+'">'+pile(q.a)+'<span class="op">+</span>'+pile(q.b)+'</span></div>';
     h+='<div class="line"><div class="zone" data-drop="1" style="min-width:5em">?</div></div>';
     h+='<p class="arrow">選算式：</p>';
     h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'" style="width:auto;padding:0 12px;font-size:1.15rem">'+v+'</div>'}).join('')+'</div>';
   }else{
     h+='<h2>聽故事，算出一共多少。</h2>';
     h+='<div class="story">'+q.story+'</div>';
-    h+='<div class="line"><span class="train">'+pile(q.a)+'<span class="op">+</span>'+pile(q.b)+'</span></div>';
+    h+='<div class="line"><span class="train'+(q.a>=100&&q.b>=100?' wide':'')+'">'+pile(q.a)+'<span class="op">+</span>'+pile(q.b)+'</span></div>';
     h+='<div class="line"><span class="eq">一共是 </span><div class="zone num" data-drop="1">?</div></div>';
     h+='<p class="arrow">選答案：</p>';
     h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+formatTens(v)+'</div>'}).join('')+'</div>';

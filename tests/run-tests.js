@@ -30,9 +30,9 @@ function test(name, fn) {
   console.log('ok -', name);
 }
 
-test('課程註冊表保留 60 個計分活動與自由排列區', () => {
-  assert.equal(curriculum.countableActivities().length, 60);
-  assert.equal(curriculum.activities.length, 61);
+test('課程註冊表保留 61 個計分活動與自由排列區', () => {
+  assert.equal(curriculum.countableActivities().length, 61);
+  assert.equal(curriculum.activities.length, 62);
   assert.equal(curriculum.activeModules().map((m) => m.id).join(','), 'addsub,mul,div,fraction,decimal,geometry,free');
   assert.deepEqual(
     curriculum.modules.filter((m) => m.status === 'planned').map((m) => m.id),
@@ -136,7 +136,7 @@ test('幾何核心計算面積與正交多邊形周長', () => {
 
 test('HTML 本機連結存在且內嵌 JavaScript 語法正確', () => {
   const htmlFiles = fs.readdirSync(root).filter((file) => file.endsWith('.html'));
-  assert.equal(htmlFiles.length, 62);
+  assert.equal(htmlFiles.length, 63);
   for (const file of htmlFiles) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     for (const match of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
@@ -150,22 +150,22 @@ test('HTML 本機連結存在且內嵌 JavaScript 語法正確', () => {
   }
 });
 
-test('60 個活動都已使用共用拖曳、頁籤與計時基礎', () => {
+test('61 個活動都已使用共用拖曳、頁籤與計時基礎', () => {
   for (const activity of curriculum.countableActivities()) {
     const html = fs.readFileSync(path.join(root, activity.file), 'utf8');
     assert.match(html, /common\.css\?v=4/);
     assert.match(html, /common\.js\?v=6/);
     if (activity.module === 'fraction') {
-      assert.match(html, /fraction\.css\?v=6/);
-      assert.match(html, /fraction\.js\?v=14/);
+      assert.match(html, /fraction\.css\?v=7/);
+      assert.match(html, /fraction\.js\?v=18/);
       assert.match(html, /FractionActivity\.init\(\d+\)/);
     } else if (activity.module === 'decimal') {
-      assert.match(html, /decimal\.css\?v=5/);
-      assert.match(html, /decimal\.js\?v=7/);
+      assert.match(html, /decimal\.css\?v=7/);
+      assert.match(html, /decimal\.js\?v=11/);
       assert.match(html, /DecimalActivity\.init\(\d+\)/);
     } else if (activity.module === 'geometry') {
-      assert.match(html, /geometry\.css\?v=3/);
-      assert.match(html, /geometry\.js\?v=16/);
+      assert.match(html, /geometry\.css\?v=4/);
+      assert.match(html, /geometry\.js\?v=20/);
       assert.match(html, /GeometryActivity\.init\(\d+\)/);
     } else {
       assert.match(html, /CR\.draggable\(/);
@@ -174,7 +174,7 @@ test('60 個活動都已使用共用拖曳、頁籤與計時基礎', () => {
     assert.doesNotMatch(html, /setTimeout\(|Math\.random|function endDrag|claude:search/);
   }
   const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  assert.match(index, /curriculum\.js\?v=13/);
+  assert.match(index, /curriculum\.js\?v=14/);
   assert.match(index, /CURRICULUM\.activeModules\(\)/);
   assert.match(index, /CR\.progressSummary\(/);
   assert.doesNotMatch(index, /var LEVELS|var MUL_LEVELS|var DIV_LEVELS/);
@@ -335,6 +335,31 @@ test('幾何 G1～G8 每關 12 題且範圍正確', () => {
   const g6 = geometryActivity.generateQuestions(6);
   const halfQ = g6.find((q) => q.prompt.includes('長方形的一半'));
   assert.match(halfQ.visual, /geo-dash/, 'G6 長方形一半應畫出分割斜線');
+});
+
+test('幾何 G1 第 8、9 題題型不同且多 seed 不重複', () => {
+  global.CR = CR;
+  delete require.cache[require.resolve(path.join(root, 'geometry.js'))];
+  const geometryActivity = require(path.join(root, 'geometry.js'));
+  for (let seed = 1; seed <= 100; seed++) {
+    CR.setSeed('g1-q8q9-' + seed);
+    const questions = geometryActivity.generateQuestions(1);
+    assert.equal(questions.length, 12, 'G1 應有 12 題');
+    // 第 8 題綜合判斷真正的三角形；第 9 題診斷曲邊為何不是三角形。
+    assert.equal(questions[7].prompt, '哪一個是真正的三角形？');
+    assert.equal(questions[8].prompt, '這個圖形不能叫三角形，是因為什麼？');
+    assert.notEqual(questions[7].prompt, questions[8].prompt, 'G1 第 8、9 題題幹不可相同');
+    assert.notEqual(questions[7].visual, questions[8].visual, 'G1 第 8、9 題提示不可相同');
+    assert.match(questions[8].steps[0].answer, /彎的，不是直線/);
+    assert.match(questions[8].visual, /geo-svg/, 'G1 第 9 題要有圖');
+    assert.equal(new Set(questions.map((q) => q.prompt)).size, 12, 'G1 同輪題幹不可重複');
+    for (const q of [questions[7], questions[8]]) {
+      const values = q.steps[0].options.map((o) => o.value);
+      assert.equal(new Set(values).size, values.length, `G1 選項重複：${q.prompt}`);
+      assert.equal(values.filter((v) => v === q.steps[0].answer).length, 1, `G1 答案不唯一：${q.prompt}`);
+    }
+  }
+  CR.setSeed(null);
 });
 
 test('完成畫面的下一關依單元註冊順序，單元最後一關沒有下一關', () => {
@@ -505,6 +530,215 @@ test('幾何標示圖形依標示長度等比例繪製（三角形、組合圖�
   }
   assert.ok(triangles > 0 && combs > 0 && compares > 0, `抽查題數不足 ${triangles}/${combs}/${compares}`);
   CR.setSeed(null);
+});
+
+test('先看看示範：D7借位順序、F8重疊圖、除法分鏡、L8湊十、幾何判斷依據', () => {
+  const dec = require(path.join(root, 'decimal.js'));
+  const d7 = JSON.stringify(dec.demosFor(7));
+  assert.match(d7, /先拆.*百格板.*10 根 10 數棒|拆 1 塊百格板/);
+  assert.match(d7, /1\.74/);
+  const frac = require(path.join(root, 'fraction.js'));
+  const f8 = JSON.stringify(frac.demosFor(8));
+  assert.match(f8, /重疊/);
+  for (const f of ['cuisenaire-division.html','cuisenaire-division2.html','cuisenaire-division3.html']) {
+    const html = fs.readFileSync(path.join(root, f), 'utf8');
+    assert.match(html, /餘數/); assert.match(html, /拆/);
+  }
+  assert.match(fs.readFileSync(path.join(root,'cuisenaire-level8.html'),'utf8'), /湊十法/);
+  const geo = require(path.join(root, 'geometry.js'));
+  const g4 = JSON.stringify(geo.demosFor(4));
+  assert.match(g4, /正方形也是長方形/);
+  const g7 = JSON.stringify(geo.demosFor(7));
+  assert.match(g7, /27/);
+});
+
+test('先看看複查：面積模型雙色帶樣式有效、L8 答案不被裁切', () => {
+  const css = fs.readFileSync(path.join(root, 'fraction.css'), 'utf8');
+  assert.match(css, /^\.area-cell\.row-band\{/m);
+  assert.doesNotMatch(css, /^"\.area-cell/m);
+  const l8 = fs.readFileSync(path.join(root, 'cuisenaire-level8.html'), 'utf8');
+  assert.match(l8, /\.pair-row\{--u:/);
+  const l6 = fs.readFileSync(path.join(root, 'cuisenaire-level6.html'), 'utf8');
+  assert.match(l6, /左邊是「已放/);
+});
+
+test('關卡14示範每列有數棒圖案', () => {
+  const html = fs.readFileSync(path.join(root, 'cuisenaire-level14.html'), 'utf8');
+  assert.match(html, /demoStoryboard/); assert.match(html, /挖空橘棒/); assert.match(html, /找回白棒/); assert.match(html, /makeRod10\('',true,false\)/);
+});
+
+test('先看看A批：D5/D6/D8、F3/F9/F10、乘法6/7/8示範', () => {
+  const dec = fs.readFileSync(path.join(root, 'decimal.js'), 'utf8');
+  assert.match(dec, /compareStage\(60,6/); assert.match(dec, /對齊位值/);
+  assert.match(dec, /自己數格找 0\.7/); assert.match(dec, /numberLine\(0,100,70,false,\[0,50,100\]\)/);
+  assert.match(dec, /3\.4 公分 = 34 毫米/); assert.match(dec, /0\.36 公斤 = 0\.36 × 1000 = 360 公克/);
+  assert.match(dec, /0\.34 公升 = 0\.34 × 1000 = 340 毫升/);
+  const fra = fs.readFileSync(path.join(root, 'fraction.js'), 'utf8');
+  assert.match(fra, /用一半判斷/); assert.match(fra, /同分子比較/);
+  assert.match(fra, /每一個人分到的量/); assert.match(fra, /為什麼顛倒除數/);
+  assert.match(fra, /整數和分數分開乘是錯的/); assert.match(fra, /3\/2 × 5\/2 = 15\/4/);
+  for (const [file, base] of [['cuisenaire-mul5.html',6],['cuisenaire-mul6.html',7],['cuisenaire-mul7.html',8]]) {
+    const html = fs.readFileSync(path.join(root, file), 'utf8');
+    assert.match(html, new RegExp('每根 ' + base + ' 棒是黃色 5 加'));
+    assert.doesNotMatch(html, /連加：/);
+    // 拆解說明要展開在被點的那一列正下方，不能只放在整張表最下面（手機上看不到）
+    assert.match(html, /if\(sel===i\)h\+='<div class="info">'\+infoText\(i\)/);
+    assert.match(html, new RegExp('n>1&&n!==' + base));
+  }
+  // 「3/8 < 5/8」的 < 不能把後面的分數誤判成標籤而漏轉上下分數
+  const fracAct = require(path.join(root, 'fraction.js'));
+  const lt = fracAct._test.formatFractions('<div>3/8 < 5/8。</div>');
+  assert.equal((lt.match(/fraction-stack/g) || []).length, 2);
+  assert.doesNotMatch(lt.replace(/<\/?[a-zA-Z][^>]*>/g, ''), /\d+\/\d+/);
+  // D8 量杯刻度要有數字標籤，水位說明不能宣稱對齊不存在的 0.34 刻度
+  assert.match(dec, /cup-mark-label/);
+  assert.doesNotMatch(dec, /水位到 0\.34 公升的刻度/);
+});
+
+
+test('先看看B+C批：重組圖、操作示範、找法、位值中間步、不借位判斷、G8補完整', () => {
+  const read = f => fs.readFileSync(path.join(root, f), 'utf8');
+  assert.match(read('cuisenaire-level12.html'), /10 個一換成 1 根橘棒/);
+  assert.match(read('cuisenaire-level12.html'), /class="regroup"/);
+  assert.match(read('cuisenaire-level21.html'), /regroupOnes/);
+  assert.match(read('cuisenaire-level21.html'), /10 根橘棒換成 1 塊百格板/);
+  const l2 = read('cuisenaire-level2.html');
+  for (const t of ['拖曳排序','插入','補缺']) assert.match(l2, new RegExp(t));
+  const l5 = read('cuisenaire-level5.html');
+  assert.match(l5, /\[4,5,6,7,8,9,10\]/);
+  assert.match(l5, /找法：第一根從 1 開始/);
+  assert.doesNotMatch(l5, /pairs\.forEach\(function\(p\)\{\s*h\+='<span class="found-item">/);
+  assert.match(read('cuisenaire-level7.html'), /\[4,5\],\[4,6\]/);
+  for (const f of ['cuisenaire-level10.html','cuisenaire-level11.html','cuisenaire-level16.html'])
+    assert.match(read(f), /個十.*就是|個百.*也就是/);
+  for (const f of ['cuisenaire-level15.html','cuisenaire-level19.html']) {
+    assert.match(read(f), /不用借位/);
+    assert.match(read(f), /分位減/);
+  }
+  const geo = read('geometry.js');
+  assert.doesNotMatch(geo, /symExample\('heart'\)/);
+  assert.match(geo, /一般平行四邊形沒有對稱軸/);
+  assert.match(geo, /補另一半/);
+  assert.match(geo, /等邊三角形有 3 條對稱軸/);
+});
+
+test('全面檢查修正迴歸', () => {
+  const readF = f => fs.readFileSync(path.join(root, f), 'utf8');
+  // 分數：F7假分數選項、F5/F6未約分、F2/F4示範補齊
+  const fr = readF('fraction.js');
+  assert.match(fr, /rawFractionOptions/);
+  assert.match(fr, /單位分數個數/);
+  assert.match(fr, /同乘/);
+  // 除法：不洩商、不變形、不公布餘數
+  for (const f of ['cuisenaire-division2.html','cuisenaire-division3.html','cuisenaire-division.html']) {
+    const h = readF(f);
+    assert.doesNotMatch(h, /每人最多只能分/);
+    assert.doesNotMatch(h, /記得加.*餘數/);
+  }
+  // 乘法：列內展開、干擾項同倍數
+  for (let i=1;i<=10;i++) assert.match(readF('cuisenaire-mul'+i+'.html'), /sel===i/);
+  assert.match(readF('cuisenaire-mul9.html'), /eleven/);
+  // 加減：L9不洩答、L14分鏡隨組、L20保證借位
+  assert.doesNotMatch(readF('cuisenaire-level9.html'), /需要 \d+ 根橘棒/);
+  assert.match(readF('cuisenaire-level14.html'), /demoStoryboard\(DEMOS\[sel\]\)/);
+  assert.match(readF('cuisenaire-level20.html'), /to<bo \|\| tt<bt/);
+  // 小數幾何：G8一般平行四邊形、無斜斜的定義、D8細刻度
+  const geo = readF('geometry.js');
+  assert.match(geo, /一般平行四邊形沒有對稱軸/);
+  assert.doesNotMatch(geo, /斜斜的/);
+  assert.match(readF('decimal.js'), /cup-tick/);
+});
+
+test('關卡18：10根橘棒只挖橘棒、個位自己想', () => {
+  const html = fs.readFileSync(path.join(root, 'cuisenaire-level18.html'), 'utf8');
+  assert.match(html, /100 是 10 根橘/);
+  assert.match(html, /個位自己想/);
+  assert.match(html, /40 − 7 ＝ 33/);
+  assert.match(html, /data-hollow-tens/);
+  assert.doesNotMatch(html, /data-hollow-ones|hollowOnes|白 1|白色 1|9 根橘/);
+  assert.match(html, /q\.phase='hollow';q\.hollowTens=Array\(10\)\.fill\(false\)/);
+  assert.match(html, /hollowCount\(q\.hollowTens\)===q\.bt/);
+  assert.match(html, /for\(var i=0;i<10;i\+\+\)h\+=tenRod\(i>=10-takenTens\)/);
+  assert.match(html, /storyboard/);
+  assert.doesNotMatch(html, /多扣|找零|補到整十|加回來/);
+  // 答案正確性：挖 bt 根剩 t=10-bt 根是 t*10，再減個位 bo = 100-b
+  for (let b = 11; b <= 99; b++) {
+    if (b % 10 === 0) continue;
+    const t = 10 - Math.floor(b / 10);
+    assert.equal(t * 10 - (b % 10), 100 - b);
+  }
+});
+
+test('關卡22用加法算減法：兩段跳躍和等於差', () => {
+  const html = fs.readFileSync(path.join(root, 'cuisenaire-level22.html'), 'utf8');
+  assert.match(html, /36\+4=40/);
+  assert.match(html, /40\+34=74/);
+  assert.match(html, /4\+34=38/);
+  assert.match(html, /numberLine/);
+  // 註冊在減法組、關卡18之後，首頁計分總數 61
+  const sub = curriculum.activitiesFor('addsub').filter((a) => a.group === 'sub');
+  const ids = sub.map((a) => a.id);
+  assert.equal(ids[ids.indexOf('cuisenaire-level18') + 1], 'cuisenaire-level22');
+  assert.equal(curriculum.countableActivities().length, 61);
+  const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.match(index, /curriculum\.js\?v=14/);
+  // 每題兩段和 = 差：減數個位非 0、需借位時第一段到整十
+  for (let b = 12; b <= 88; b++) {
+    if (b % 10 === 0) continue;
+    for (let a = b + 1; a <= 99; a++) {
+      const mid = Math.ceil(b / 10) * 10;
+      const j1 = mid - b, j2 = a - mid;
+      assert.equal(j1 + j2, a - b, `${a}-${b}`);
+      assert.ok(j1 >= 1 && j1 <= 9, `${a}-${b} 第一段`);
+    }
+  }
+});
+
+test('關卡17錢幣找零：橘色10元白色1元、付整十拿找零', () => {
+  const html = fs.readFileSync(path.join(root, 'cuisenaire-level17.html'), 'utf8');
+  // 10 元橘色、1 元白色，圓幣標數字，不用 50 元幣
+  assert.match(html, /\.coin10\{[^}]*background:#fb8c00/);
+  assert.match(html, /\.coin1\{[^}]*background:#f5f5f5/);
+  assert.match(html, /border-radius:50%/);
+  assert.match(html, /aria-label="橘色 10 元">10/);
+  assert.match(html, /aria-label="白色 1 元">1/);
+  assert.doesNotMatch(html, /coin50|50 元硬幣|50元幣/);
+  // 示範分鏡 73−48
+  assert.match(html, /7 個橘色 10 元＋3 個白色 1 元/);
+  assert.match(html, /付 5 個橘色 10 元/); assert.doesNotMatch(html, /DEMOS|pair-row/); assert.match(html, /關卡幫你算/);
+  assert.match(html, /老闆找 2 個白色 1 元/);
+  assert.match(html, /先算 73 − 50 ＝ 23/);
+  assert.match(html, /再算 23 ＋ 2 ＝ 25。所以 73 − 48 ＝ 25/);
+  // 三步分開：先多減選剩額 → 領找零 → 加法選答案，不出現合併算式
+  assert.doesNotMatch(html, /73\s*−\s*50\s*[+＋]\s*2/);
+  assert.doesNotMatch(html, /−'\+q\.ru\+' \+/);
+  assert.doesNotMatch(html, /ansStr|buildC/);
+  assert.ok(html.indexOf('④ 先算多減完剩多少') < html.indexOf('⑤ 再領老闆的找零'), '示範先多減再領找零');
+  assert.ok(html.indexOf('⑤ 再領老闆的找零') < html.indexOf('⑥ 最後做加法'), '示範領找零再加法');
+  assert.match(html, /q\.phase='subtract'/); assert.match(html, /q\.phase='change'/); assert.match(html, /q\.phase='add'/);
+  assert.match(html, /q\.mid=q\.a-q\.ru/);
+  assert.match(html, /第一步：先多減完/); assert.match(html, /第二步：領找零/); assert.match(html, /第三步：做加法/);
+  // 練習自己點付錢、點找零，點錯可恢復；只有最後選答案錯才扣愛心
+  assert.match(html, /data-pay=/);
+  assert.match(html, /data-change=/);
+  assert.match(html, /q\.paid\[i\]=!q\.paid\[i\]/);
+  assert.match(html, /Array\(q\.d\)/); assert.doesNotMatch(html, /changeDone|拿好了/);
+  assert.match(html, /paidCount\(q\)===q\.payT/);
+  assert.match(html, /changeCount\(q\)===q\.d/);
+  // 金額正確性：付整十 ru、找零 d=ru-b、剩 a-ru+d=a-b，錢包夠付
+  for (let a = 21; a <= 99; a++) {
+    for (let b = 11; b <= 89; b++) {
+      if (a <= b || (a % 10) >= (b % 10)) continue;
+      const d = 10 - (b % 10), ru = b + d;
+      if (a - ru < 0) continue;
+      assert.equal(ru % 10, 0, `${a}-${b} 付整十`);
+      assert.equal(ru - b, d, `${a}-${b} 找零`);
+      assert.ok(Math.floor(a / 10) >= ru / 10, `${a}-${b} 10元夠付`);
+      assert.equal((a - ru) + d, a - b, `${a}-${b} 答案`);
+      const walletLeft = (Math.floor(a / 10) - ru / 10) * 10 + (a % 10) + d;
+      assert.equal(walletLeft, a - b, `${a}-${b} 錢包剩餘`);
+    }
+  }
 });
 
 // 計時器取消是非同步檢查，放在同步測試之後執行。

@@ -12,7 +12,7 @@ var FractionActivity = (function () {
   }
 
   function formatFractions(html) {
-    return String(html).split(/(<[^>]+>)/g).map(function(part){
+    return String(html).split(/(<\/?[a-zA-Z][^>]*>)/g).map(function(part){
       if(part.charAt(0)==='<')return part;
       return part
         .replace(/(\d+)又(\d+)\/(\d+)/g,function(_,whole,n,d){return whole+' '+fracHTML(n,d);})
@@ -197,7 +197,7 @@ var FractionActivity = (function () {
       F(Math.max(1,result.numerator-1),result.denominator)
     ]),result.numerator+'/'+result.denominator,
       '對了！'+mixedPlain(a)+' '+op+' '+mixedPlain(b)+' = '+mixedPlain(result)+(unit?'（'+unit+'）':'')+'。',
-      '檢查有沒有先化成假分數、除法有沒有只顛倒除數、最後有沒有約分。');
+      '檢查有沒有先化成假分數、除法有沒有只把除數翻成倒數、最後有沒有約分。');
   }
   function transformDivisionStep(a,b){
     return step('除法要轉成乘以除數的倒數，選出正確算式。',
@@ -205,7 +205,7 @@ var FractionActivity = (function () {
         mixedPlain(a)+' × '+mixedPlain(b),
         mixedPlain(reciprocal(a))+' × '+mixedPlain(b),
         mixedPlain(a)+' ÷ '+mixedPlain(reciprocal(b))
-      ]),'correct','對了！被除數不變，只顛倒除數。','只有除數要顛倒。');
+      ]),'correct','對了！被除數不變，只把除數翻成它的倒數。','只有除數要翻成倒數，被除數不要動。');
   }
 
   function interactionStep(prompt,interaction,feedback,wrong){
@@ -239,11 +239,42 @@ var FractionActivity = (function () {
       '把紙條一張一張鋪上去，看總長度是不是剛好。');
   }
   function flipStep(a,b){
-    return interactionStep('動手把除法改成乘法：點一下需要顛倒的那個分數。',
-      {type:'flip',a:a,b:b},'對了！被除數不變，只顛倒除數，÷ 變成 ×。',
-      '不要顛倒被除數；只有除數要上下交換。');
+    return interactionStep('動手把除法改成乘法：點一下除數，把它翻成倒數。',
+      {type:'flip',a:a,b:b},'對了！被除數不變，只把除數翻成它的倒數（分子、分母上下交換），÷ 變成 ×。',
+      '不要翻被除數；只有除數要換成它的倒數。');
   }
 
+  /* F8 示範用面積模型：預先畫好、不讓學生塗色或分割。
+     直帶（黃）塗 colNum/colDen，橫帶（粉）塗 rowNum/rowDen，
+     兩帶重疊的格子以雙色斜紋表示，格數就是答案的分子，
+     全部格數（colDen×rowDen）就是答案的分母。 */
+  function areaModelDemo(colNum,colDen,rowNum,rowDen,practice){
+    var cells='';
+    for(var r=0;r<rowDen;r++)for(var c=0;c<colDen;c++){
+      var band=(r<rowNum?' row-band':'')+(c<colNum?' col-band':'');
+      cells+='<div class="area-cell'+band+'" style="cursor:default" aria-hidden="true"></div>';
+    }
+    function swatch(style,label){
+      return '<span style="display:inline-flex;align-items:center;gap:6px"><i style="width:18px;height:18px;border:2px solid var(--fg);border-radius:4px;display:inline-block;'+style+'"></i>'+label+'</span>';
+    }
+    var legend='<div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-weight:850;margin-bottom:12px">'+
+      swatch('background:#fff3c4','黃色直帶：'+colDen+' 直排塗 '+colNum+' 直排，是 '+colNum+'/'+colDen)+
+      swatch('background:var(--fraction-soft)','粉色橫帶：'+rowDen+' 橫排塗 '+rowNum+' 橫排，是 '+rowNum+'/'+rowDen)+
+      swatch('background:repeating-linear-gradient(45deg,var(--fraction-soft) 0 8px,#fff3c4 8px 16px)',practice?'斜紋：兩色重疊的地方':'斜紋：兩色重疊 '+(colNum*rowNum)+' 格')+
+      '</div>';
+    var grid='<div class="area-grid" role="img" aria-label="一個整體分成 '+colDen+' 直排、'+rowDen+' 橫排'+(practice?'':'，共 '+(colDen*rowDen)+' 格')+'；黃色直帶是 '+colDen+' 分之 '+colNum+'，粉色橫帶是 '+rowDen+' 分之 '+rowNum+(practice?'，斜紋是兩色重疊的地方':'，兩色重疊 '+(colNum*rowNum)+' 格')+'" style="grid-template-columns:repeat('+colDen+',1fr);max-width:'+(practice?Math.max(90,Math.round(300*Math.min(1,colDen/rowDen))):300)+'px">'+cells+'</div>';
+    if(practice){
+      /* 練習圖預先畫好、不讓學生塗色或分割；圖說只提示數格方法，不先公布格數與答案。 */
+      return stage(legend+grid+'<div class="fraction-eq">'+fracHTML(rowNum,rowDen)+' × '+fracHTML(colNum,colDen)+' = ?</div>',
+        '數一數：全部有幾格？斜紋重疊有幾格？重疊格數是答案的分子，全部格數是答案的分母，最後再約分。',
+        '面積模型：雙色重疊');
+    }
+    var equation='<div class="fraction-eq">'+fracHTML(rowNum,rowDen)+' × '+fracHTML(colNum,colDen)+' = '+
+      fracHTML(colNum*rowNum,colDen*rowDen)+' = '+displayF(F(colNum*rowNum,colDen*rowDen))+'</div>';
+    return stage(legend+grid+equation,
+      '全部有 '+colDen+' × '+rowDen+' = '+(colDen*rowDen)+' 格，兩色重疊有 '+colNum+' × '+rowNum+' = '+(colNum*rowNum)+' 格。',
+      '面積模型：雙色重疊');
+  }
   function demosForOld(level){
     if(level===1)return[
       {label:'圓形平均分',visual:shapeStage('circle',4,1,'圓形平均分成 4 份，每份一樣大。'),text:'一個整體平均分成 4 份，塗色 1 份，就是 1/4。'},
@@ -257,18 +288,22 @@ var FractionActivity = (function () {
     ];
     if(level===3)return[
       {label:'分母',visual:shapeStage('circle',8,3,'整體平均分成 8 份。'),text:'分母在下面，表示整體平均分成幾份。這裡分母是 8。'},
-      {label:'分子',visual:shapeStage('square',8,3,'塗色 3 份。'),text:'分子在上面，表示取了幾份。這裡分子是 3，所以是 3/8。'},
-      {label:'單位分數個數',visual:shapeStage('circle',4,3,'3/4 是 3 個 1/4。'),text:'每一小份是 1/4，塗了 3 小份，就是 3 個 1/4，寫成 3/4。'}
+      {label:'分子',visual:shapeStage('square',8,3,'塗色 3 份。'),text:'分子在上面，表示取了幾份。這裡分子是 3，所以是 3/8；分子也表示有 3 個 1/8。'},
+      {label:'單位分數個數',visual:shapeStage('circle',4,3,'3/4 是 3 個 1/4。'),text:'每一小份是單位分數 1/4，塗了 3 小份，就是 3 個 1/4，寫成 3/4。分子是幾，就有幾個單位分數。'},
+      {label:'還差多少',visual:shapeStage('square',8,5,'已塗 5/8，沒塗的還有 3 小份。'),text:'一個整體是 8/8。已塗 5 小份是 5/8，沒塗的 3 小份是 3/8，所以還差 3/8 才是一個整體。先數沒塗的份數，再寫成完整分數。'}
     ];
     if(level===4)return[
       {label:'同分母比較',visual:twoShapes(shapeHTML('square',8,3,{small:true}),shapeHTML('square',8,5,{small:true}),'?','每份一樣大，塗色份數越多，分數越大。'),text:'3/8 和 5/8 每份一樣大，5 份比 3 份多，所以 5/8 比較大。'},
       {label:'單位分數比較',visual:twoShapes(shapeHTML('circle',3,1,{small:true}),shapeHTML('circle',6,1,{small:true}),'?','同一個整體，切得越細，每份越小。'),text:'1/3 比 1/6 大。分母越大，代表切得越細，每一份越小。'},
+      {label:'用一半判斷',visual:twoShapes(shapeHTML('square',8,3,{small:true}),shapeHTML('square',8,5,{small:true}),'<','一半是 4 份：3 份還沒到一半，5 份超過一半。'),text:'先找一半當基準：8 份的一半是 4 份。3/8 塗 3 份，還沒到一半；5/8 塗 5 份，超過一半。所以不用通分就知道 3/8 < 5/8。'},
+      {label:'同分子比較',visual:twoShapes(shapeHTML('circle',3,2,{small:true}),shapeHTML('circle',5,2,{small:true}),'>','都是塗 2 份，切成 3 份的每一份比較大。'),text:'分子相同時看每一份大小：2/3 是 2 個大份，2/5 是 2 個小份，所以 2/3 > 2/5。分母越小，每一份越大。'},
       {label:'接近一個整體',visual:shapeStage('square',8,7,'只差 1 份就塗滿。'),text:'7/8 只差 1/8 就到 1，所以很接近一個整體。'}
     ];
     if(level===5)return[
       {label:'1/2 的不同切法',visual:twoShapes(shapeHTML('circle',2,1,{small:true}),shapeHTML('circle',4,2,{small:true}),'=','塗色面積一樣大。'),text:'1/2 和 2/4 塗色面積一樣，所以是等值分數。'},
       {label:'再切細一點',visual:twoShapes(shapeHTML('square',3,2,{small:true}),shapeHTML('square',6,4,{small:true}),'=','每一份再切成 2 小份。'),text:'2/3 的每一份再切成 2 小份，變成 4/6，塗色面積不變。'},
-      {label:'不是等值',visual:twoShapes(shapeHTML('circle',2,1,{small:true}),shapeHTML('circle',3,2,{small:true}),'≠','塗色面積不一樣。'),text:'1/2 和 2/3 不一樣大。等值不是分子、分母各加 1。'}
+      {label:'不是等值',visual:twoShapes(shapeHTML('circle',2,1,{small:true}),shapeHTML('circle',3,2,{small:true}),'≠','塗色面積不一樣。'),text:'1/2 和 2/3 不一樣大。等值不是分子、分母各加 1。'},
+      {label:'填空：同乘',visual:equationStage(fracHTML(2,3)+' = '+fracHTML('□',6),'先看分母變成幾倍，分子也要變成幾倍。','等值分數'),text:'2/3 = □/6。先看分母：3 × 2 = 6，每一份切成 2 小份；分子也要同乘 2：2 × 2 = 4，所以 □ = 4，2/3 = 4/6。分子、分母同乘同一個數，分數大小不變。'}
     ];
     if(level===6)return[
       {label:'2/6 + 3/6',visual:operationShapes('square',6,2,3,'+','2 小份加 3 小份。'),text:'每一小份都是 1/6，2 份加 3 份是 5 份，所以 2/6+3/6=5/6。分母不變。'},
@@ -282,18 +317,19 @@ var FractionActivity = (function () {
     ];
     if(level===9)return[
       {label:'整數乘分數',visual:stage('<div class="shape-row">'+shapeHTML('square',4,3,{small:true})+shapeHTML('square',4,3,{small:true})+shapeHTML('square',4,3,{small:true})+'</div>','3 個 3/4 合起來。','分數乘法'),text:'3 × 3/4 是 3 個 3/4，共有 9 個 1/4，所以是 9/4 = 2又1/4。'},
-      {label:'分數乘分數',visual:shapeStage('square',12,2,'把 2/3 再取 1/4，塗色是全部的 2/12。'),text:'1/4 × 2/3 = 2/12 = 1/6。分子乘分子，分母乘分母，最後約分。'},
+      {label:'分數乘分數',visual:areaModelDemo(2,3,1,4),text:'先把整體平均分成 3 直排，塗 2 直排是 2/3；再平均分成 4 橫排，塗 1 橫排是 1/4。兩色重疊有 2 格，全部有 12 格，所以 1/4 × 2/3 = 2/12 = 1/6。分子乘分子（1 × 2 = 2）就是重疊的格數，分母乘分母（4 × 3 = 12）就是全部的格數，最後約分。'},
       {label:'先約分',visual:equationStage(fracHTML(3,4)+' × '+fracHTML(2,3)+' = '+fracHTML(1,2),'分子和分母有共同因數時可以先約分。'),text:'3/4 × 2/3，3 和 3 約掉、2 和 4 約成 1 和 2，答案是 1/2。'}
     ];
     if(level===10)return[
-      {label:'均分',visual:amountShapes('circle',3,7,'7 個薄餅平均分給 3 人。','均分'),text:'7 ÷ 3 = 7/3 = 2又1/3。均分給 3 人，就是乘以 1/3。'},
+      {label:'均分',visual:amountShapes('circle',3,7,'圖中是每一個人分到的量：2 個完整的薄餅，再加 1/3 個。','均分'),text:'7 個薄餅平均分給 3 人，每人分到圖中的量：7 ÷ 3 = 7/3 = 2又1/3。均分給 3 人，就是把 7 平均分成 3 份，每份是 7 的 1/3，所以除以 3 等於乘以 1/3。'},
       {label:'包含',visual:stage('<div class="shape-row">'+shapeHTML('square',5,1,{small:true})+'</div>','1 個方格裡有 5 個 1/5。','包含'),text:'1 ÷ 1/5 = 5。1 裡面包含 5 個 1/5。'},
-      {label:'除以分數',visual:equationStage(fracHTML(3,5)+' ÷ '+fracHTML(5,6)+' = '+fracHTML(3,5)+' × '+fracHTML(6,5),'只顛倒除數。'),text:'被除數不變，除數顛倒後改乘法，再約分。'}
+      {label:'除以分數',visual:equationStage(fracHTML(3,5)+' ÷ '+fracHTML(5,6)+' = '+fracHTML(3,5)+' × '+fracHTML(6,5),'只把除數翻成倒數。'),text:'為什麼顛倒除數（翻成倒數）？除以 5/6 是問「3/5 裡面有幾個 5/6」。1 裡面有 6/5 個 5/6（因為 5/6 × 6/5 = 1），所以 3/5 裡面有 3/5 × 6/5 個。被除數不變，只把除數翻成它的倒數（分子、分母上下交換），÷ 改成 ×，再約分：3/5 ÷ 5/6 = 3/5 × 6/5 = 18/25。'}
     ];
     if(level===11)return[
       {label:'帶分數乘法',visual:equationStage(mixedDisplay(F(9,4))+' × '+mixedDisplay(F(4,3))+' = '+fracHTML(9,4)+' × '+fracHTML(4,3),'先化成假分數。'),text:'2又1/4 × 1又1/3 = 9/4 × 4/3 = 3。'},
-      {label:'帶分數除法',visual:equationStage(mixedDisplay(F(7,4))+' ÷ '+mixedDisplay(F(14,5))+' = '+fracHTML(7,4)+' × '+fracHTML(5,14),'先化成假分數，只顛倒除數。'),text:'1又3/4 ÷ 2又4/5 = 5/8。'},
-      {label:'先估算',visual:equationStage(mixedDisplay(F(9,2))+' ÷ '+mixedDisplay(F(5,4))+' 大約在 3 和 4 之間','用乘法檢查商的範圍。'),text:'1又1/4×3=3又3/4，×4=5，所以商在 3 和 4 之間。'}
+      {label:'帶分數除法',visual:equationStage(mixedDisplay(F(7,4))+' ÷ '+mixedDisplay(F(14,5))+' = '+fracHTML(7,4)+' × '+fracHTML(5,14),'先化成假分數，只把除數翻成倒數。'),text:'1又3/4 ÷ 2又4/5 = 5/8。'},
+      {label:'常見錯誤',visual:equationStage(mixedDisplay(F(3,2))+' × '+mixedDisplay(F(5,2))+' ≠ 1 × 2 + '+fracHTML(1,2)+' × '+fracHTML(1,2),'整數和分數分開乘是錯的：漏乘了交叉的部分。'),text:'錯誤算法：1又1/2 × 2又1/2 把整數、分數分開乘，得到 2 + 1/4 = 2又1/4，這是錯的。正確做法先化成假分數：3/2 × 5/2 = 15/4 = 3又3/4。帶分數乘法一定要先化成假分數。'},
+      {label:'先估算',visual:equationStage(mixedDisplay(F(9,2))+' ÷ '+mixedDisplay(F(5,4))+' 大約在 3 和 4 之間','用乘法檢查商的範圍。'),text:'1又1/4 × 3 = 3又3/4，1又1/4 × 4 = 5，所以商在 3 和 4 之間。'}
     ];
     return[
       {label:'5/8 - 2/8',visual:shapeStage('square',8,5,'原來塗 5 小份，拿走 2 小份。'),text:'5 個 1/8 拿走 2 個，剩 3 個，所以 5/8-2/8=3/8。分母不變。'},
@@ -303,7 +339,8 @@ var FractionActivity = (function () {
   }
 
   function demosFor(level){
-    if(level===2)return demosForOld(2).concat(demosForOld(3).slice(0,1));
+    /* F2 練習含分子／單位分數個數／還差多少，示範要整組給齊，不能只給分母。 */
+    if(level===2)return demosForOld(2).concat(demosForOld(3));
     return demosForOld(level>=3?level+1:level);
   }
   /* ===== F1～F10 題目產生器 =====
@@ -437,13 +474,18 @@ var FractionActivity = (function () {
   }
 
   function compareQuestion(shape,d,a,b){
-    var filler=pick([1,2,3,4,5,6,7].filter(function(v){return v<d&&v!==a&&v!==b;}));
+    var bigger=Math.max(a,b),smaller=Math.min(a,b);
+    /* 干擾項只能是圖中的較小分數，或明顯更小者（同分母分子更小／單位分數切得更細）；
+       不可放比答案大的分數（例如 d/d 或分子比 bigger 大者），否則雙重正確。 */
+    var distractors=[{numerator:smaller,denominator:d}];
+    if(smaller>=3)distractors.push({numerator:smaller-1,denominator:d},{numerator:smaller-2,denominator:d});
+    else if(smaller===2)distractors.push({numerator:1,denominator:d},{numerator:1,denominator:d+1});
+    else distractors.push({numerator:1,denominator:d+1},{numerator:1,denominator:d+2});
     return question('哪一個分數比較大？',
       twoShapes(shapeHTML(shape,d,a,{small:true}),shapeHTML(shape,d,b,{small:true}),'?','每份一樣大，比較塗色份數。'),[
-      step('選出比較大的分數。',rawFractionOptions({numerator:Math.max(a,b),denominator:d},
-        [{numerator:Math.min(a,b),denominator:d},{numerator:filler,denominator:d},{numerator:d,denominator:d}]),
-        Math.max(a,b)+'/'+d,
-        '對了！同分母時，每份一樣大，分子越大，分數越大。','先看每一份是不是一樣大。')
+      step('選出比較大的分數。',rawFractionOptions({numerator:bigger,denominator:d},distractors),
+        bigger+'/'+d,
+        '對了！'+a+'/'+d+' 和 '+b+'/'+d+' 每份一樣大，塗 '+bigger+' 份比塗 '+smaller+' 份多，所以 '+bigger+'/'+d+' 比較大。','先看每一份是不是一樣大，再數塗色份數。')
     ]);
   }
   /* F3 比較：一律一眼可判斷（同分母／同分子／單位分數／和一半或一個整體比），不通分 */
@@ -473,16 +515,18 @@ var FractionActivity = (function () {
       })();
     }
     var unitDs=shuffle([2,3,4,5,6,8,10]).slice(0,4).sort(function(x,y){return x-y;});
+    var unitSwap=pick([0,1]);
     qs.push(question('哪一個單位分數比較大？',
-      twoShapes(circleSVG(unitDs[0],1,{small:true}),circleSVG(unitDs[1],1,{small:true}),'?','同一個整體，切得越細，每份越小。'),[
+      twoShapes(circleSVG(unitDs[unitSwap],1,{small:true}),circleSVG(unitDs[1-unitSwap],1,{small:true}),'?','同一個整體，切得越細，每份越小。'),[
       step('選出比較大的單位分數。',fractionOptions(F(1,unitDs[0]),[F(1,unitDs[1]),F(1,unitDs[2]),F(1,unitDs[3])]),
         '1/'+unitDs[0],'對了！1/'+unitDs[0]+' 的每一份比 1/'+unitDs[1]+' 大。','分母越大，每一份越小。')
     ]));
     var near=drawObvious(function(){
       var d=pick([4,5,6,8,10]),e=pick([3,4,5,6]);
-      return [[d-1,d],[1,e]];
+      return pick([0,1])?[[d-1,d],[1,e]]:[[1,e],[d-1,d]];
     });
-    qs.push(obvious(near[0],near[1],'左邊接近一個整體，右邊只有一小份。'));
+    var nearLeftBig=near[0][0]*near[1][1]>near[1][0]*near[0][1];
+    qs.push(obvious(near[0],near[1],nearLeftBig?'左邊接近一個整體，右邊只有一小份。':'右邊接近一個整體，左邊只有一小份。'));
     function halfPair(){
       var below=properPair(3,10),above=properPair(3,10);
       if(2*below[0]>=below[1]||2*above[0]<=above[1])return halfPair();
@@ -532,8 +576,11 @@ var FractionActivity = (function () {
     ]));
     var orderD=pick([6,8,10,12]),nums=shuffle([1,2,3,4,5,6,7,8,9,10,11].filter(function(v){return v<orderD;})).slice(0,3).sort(function(x,y){return x-y;});
     var orderText=nums.map(function(n){return n+'/'+orderD;});
+    /* 圖的左右順序不可就是答案（也不可剛好反序）：打亂到既非由小到大、也非由大到小。 */
+    var displayNums=shuffle(nums);
+    while(displayNums.join(',')===nums.join(',')||displayNums.join(',')===nums.slice().reverse().join(','))displayNums=shuffle(nums);
     qs.push(question('由小到大排，哪一個順序正確？',
-      stage('<div class="shape-row">'+nums.map(function(n){return shapeHTML('square',orderD,n,{small:true});}).join('')+'</div>','看圖形塗色面積。','排序'),[
+      stage('<div class="shape-row">'+displayNums.map(function(n){return shapeHTML('square',orderD,n,{small:true});}).join('')+'</div>','三個圖沒有照大小排好，自己比較塗色面積。','排序'),[
       step('選出正確順序。',textOptions(orderText.join(' < '),[
         [orderText[2],orderText[1],orderText[0]].join(' < '),
         [orderText[1],orderText[0],orderText[2]].join(' < '),
@@ -600,7 +647,7 @@ var FractionActivity = (function () {
         qs.push(question(a+'/'+b+' = □/'+(b*k)+'，空格是多少？',
           stage('<div class="equation-card">'+a+'/'+b+' = □/'+(b*k)+'</div>','每一份切成 '+k+' 小份，塗色面積要和左邊一樣大。','等值分數'),[
           step('空格是多少？',numberOptions(answer,[answer+1,answer-1,answer+2]),answer,
-            '對了！空格是 '+answer+'。','看分母變成幾倍，分子也要變成幾倍。')
+            '對了！分母乘以 '+k+'，分子也乘以 '+k+'，空格是 '+answer+'：'+a+'/'+b+' = '+answer+'/'+(b*k)+'。','看分母變成幾倍，分子也要變成幾倍。')
         ]));
       })();
     }
@@ -613,25 +660,28 @@ var FractionActivity = (function () {
       var item=drawBase('eqpair');
       eqPairs.push(item[0]+'/'+item[1]+' 和 '+(item[0]*item[2])+'/'+(item[1]*item[2]));
     }
+    /* 圖與圖說不可只秀正確那一組或先說面積不一樣，否則洩答；只給等值的判準提醒。 */
     qs.push(question('哪一組不是等值分數？',
-      stage('<div class="shape-row">'+shapeHTML('circle',nonEq[1],nonEq[0],{small:true})+shapeHTML('circle',nonEq[3],nonEq[2],{small:true})+'</div>',
-        '左邊 '+nonEq[0]+'/'+nonEq[1]+'，右邊 '+nonEq[2]+'/'+nonEq[3]+'，塗色面積不一樣。','等值分數'),[
+      twoShapes(shapeHTML('circle',2,1,{small:true}),shapeHTML('circle',4,2,{small:true}),'=','等值分數的塗色面積一樣大，分子、分母同乘同一個數。逐組檢查下面的選項。'),[
       step('選出不是等值的一組。',textOptions(nonEq[0]+'/'+nonEq[1]+' 和 '+nonEq[2]+'/'+nonEq[3],eqPairs),
         'correct','對了！分子、分母各加 1 不會等值。','等值是每一份再平均切細。')
     ]));
     return qs;
   }
 
+  /* F5/F6 尚未教約分（約分在 F8 乘法才教）：計算題答案與選項一律用未約分形式，
+     分母不變，和示範「分母不變，只把分子相加／相減」一致，避免回饋矛盾。 */
   function additionQuestion(shape,d,a,b,scaffold,word){
-    var result=F(a+b,d),steps=[];
+    var steps=[];
     if(scaffold){
       steps.push(step('每一小份是幾分之幾？',fractionOptions(F(1,d),[F(1,a+b),F(d,1),F(1,d+1)]),'1/'+d,
         '對了！整體平均分成 '+d+' 份，每小份是 1/'+d+'。','先看分母。'));
     }
     steps.push(step('一共塗了幾小份？答案是多少？',
-      fractionOptions(result,[F(a+b,d+d),F(a+b+1,d),F(Math.max(0,a+b-1),d)]),
-      result.numerator+'/'+result.denominator,
-      '對了！'+a+'/'+d+' + '+b+'/'+d+' = '+plainF(result)+'。分母不變，只把分子相加。',
+      rawFractionOptions({numerator:a+b,denominator:d},
+        [{numerator:a+b,denominator:d+d},{numerator:a+b+1,denominator:d},{numerator:Math.max(0,a+b-1),denominator:d}]),
+      (a+b)+'/'+d,
+      '對了！'+a+'/'+d+' + '+b+'/'+d+' = '+(a+b)+'/'+d+(a+b===d?'，也就是 1 個整體':'')+'。分母不變，只把分子相加。',
       '每一小份大小不變，分母不能相加。'));
     return question(word||('計算：'+a+'/'+d+' + '+b+'/'+d),
       operationShapes(shape,d,a,b,'+','把塗色小份合起來數。'),steps);
@@ -673,15 +723,16 @@ var FractionActivity = (function () {
   }
 
   function subtractionQuestion(shape,d,a,b,scaffold,word){
-    var result=F(a-b,d),steps=[];
+    var steps=[];
     if(scaffold){
       steps.push(step('每一小份是幾分之幾？',fractionOptions(F(1,d),[F(1,a),F(d,1),F(1,d+1)]),'1/'+d,
         '對了！每一小份是 1/'+d+'。','先看分母。'));
     }
     steps.push(step('拿走後還剩幾小份？答案是多少？',
-      fractionOptions(result,[F(a-b,Math.max(1,d-b)),F(a-b+1,d),F(Math.max(0,a-b-1),d)]),
-      result.numerator+'/'+result.denominator,
-      '對了！'+a+'/'+d+' - '+b+'/'+d+' = '+plainF(result)+'。分母不變，只把分子相減。',
+      rawFractionOptions({numerator:a-b,denominator:d},
+        [{numerator:a-b,denominator:Math.max(1,d-b)},{numerator:a-b+1,denominator:d},{numerator:Math.max(0,a-b-1),denominator:d}]),
+      (a-b)+'/'+d,
+      '對了！'+a+'/'+d+' - '+b+'/'+d+' = '+(a-b)+'/'+d+'。分母不變，只把分子相減。',
       '每一小份大小不變，分母不能相減。'));
     return question(word||('計算：'+a+'/'+d+' - '+b+'/'+d),
       shapeStage(shape,d,a,'原來塗 '+a+' 小份，要拿走 '+b+' 小份。'),steps);
@@ -772,10 +823,17 @@ var FractionActivity = (function () {
     for(var t=0;t<4;t++){
       (function(){
         var p=drawMixed(),f=F(p[0],p[1]);
+        /* 化假分數的選項一律假分數形式（同分母、分子不小於分母），不可用 mixedDisplay
+           把答案顯示回帶分數，否則選項裡根本沒有要選的假分數（例如 21/8）。 */
+        var numerators=[p[0]+p[1],p[0]+1,p[0]-1].filter(function(n,i,list){
+          return n>=p[1]&&n!==p[0]&&list.indexOf(n)===i;
+        });
+        while(numerators.length<3)numerators.push(p[0]+numerators.length+2);
         qs.push(question('把 '+mixedPlain(f)+' 化成假分數。',
           amountShapes('circle',p[1],p[0],'完整整體也要換成相同大小的小份。'),[
-          step('選出假分數。',rationalOptions(f,[F(p[0]-p[1],p[1]),F(p[0]+1,p[1]),F(p[1],p[0])]),
-            f.numerator+'/'+f.denominator,'對了！'+mixedPlain(f)+' = '+plainF(f)+'。','先把整體換成相同分母的小份，再加分數部分。')
+          step('選出假分數。',rawFractionOptions({numerator:p[0],denominator:p[1]},
+            numerators.map(function(n){return {numerator:n,denominator:p[1]};})),
+            p[0]+'/'+p[1],'對了！'+mixedPlain(f)+' = '+p[0]+'/'+p[1]+'。','先把整體換成相同分母的小份，再加分數部分。')
         ]));
       })();
     }
@@ -793,8 +851,9 @@ var FractionActivity = (function () {
         a.numerator+' 的 '+plainF(b)+'：把 '+a.numerator+' 平均分成 '+b.denominator+' 份，取 '+b.numerator+' 份；也可以算 '+a.numerator+'×'+b.numerator+'÷'+b.denominator+'。','整數乘分數');
     }
     if(a.numerator<=a.denominator&&b.numerator<=b.denominator){
-      return stage('<div class="equation-card">'+mixedDisplay(a)+' × '+mixedDisplay(b)+'</div>',
-        '把一個整體切成 '+a.denominator+' 列、'+b.denominator+' 行，共 '+(a.denominator*b.denominator)+' 格；重疊塗色有 '+(a.numerator*b.numerator)+' 格。','面積模型');
+      /* 分數乘分數練習要真的畫面積模型（預先畫好），不能只有圖說宣稱有格子；
+         格寬依直排／橫排比例縮放，分母到 10 也不會過高或過密。 */
+      return areaModelDemo(b.numerator,b.denominator,a.numerator,a.denominator,true);
     }
     return stage('<div class="equation-card">'+mixedDisplay(a)+' × '+mixedDisplay(b)+' = '+fracHTML(a.numerator,a.denominator)+' × '+fracHTML(b.numerator,b.denominator)+'</div>',
       '先把帶分數化成假分數，再分子乘分子、分母乘分母，最後約分。','帶分數乘法');
@@ -858,7 +917,7 @@ var FractionActivity = (function () {
     steps.push(operationAnswerStep(a,b,'÷',''));
     return question(word||('計算：'+mixedPlain(a)+' ÷ '+mixedPlain(b)),
       visual||equationStage(mixedDisplay(a)+' ÷ '+mixedDisplay(b)+' = ?',
-        '被除數是 '+mixedPlain(a)+'，除數是 '+mixedPlain(b)+'。先想均分或包含，再把除數顛倒改成乘法。','分數除法'),steps);
+        '被除數是 '+mixedPlain(a)+'，除數是 '+mixedPlain(b)+'。先想均分或包含，再把除數翻成倒數，改成乘法。','分數除法'),steps);
   }
   function generateLevel10(){
     var qs=[],used={};
@@ -866,12 +925,12 @@ var FractionActivity = (function () {
       return drawUnique(used,make,function(v){return 'div'+pairKey(v[0])+'/'+pairKey(v[1]);});
     }
     function shareQuestion(cakes,people){
-      var total=cakes*people,result=F(cakes,people);
+      var total=cakes*people;
       return divisionQuestion(F(cakes),F(people),true,
         cakes+' 個薄餅均分給 '+people+' 人，每人多少個？',
         amountShapes('circle',people,total,'圖中有 '+cakes+' 個完整薄餅；每個切成 '+people+' 小份，共有 '+total+' 個 1/'+people+'。','均分'),
         shareStep('自己動手：把 '+total+' 個 1/'+people+' 薄餅平均分給 '+people+' 人。',total,people,'個 1/'+people,
-          '分好了！每人 '+cakes+' 個 1/'+people+'，也就是 '+mixedPlain(result)+' 個。'));
+          '分好了！每一人一樣多，而且全部分完了。接著把除法改成乘法，算出每人多少。'));
     }
     var share1=drawOperands(function(){
       var people=CR.rnd(2,5),cakes=CR.rnd(people+1,people+5);
@@ -894,7 +953,7 @@ var FractionActivity = (function () {
         n+'/'+d+' 個薄餅均分給 '+d+' 人，每人多少個？',
         shapeStage('square',d,n,'把每一小份再切成 '+d+' 份，'+n+'/'+d+' 共有 '+total+' 個 1/'+(d*d)+'。','均分'),
         shareStep('自己動手：把 '+total+' 個 1/'+(d*d)+' 平均分給 '+d+' 人。',total,d,'個 1/'+(d*d),
-          '分好了！每人 '+n+' 個 1/'+(d*d)+'，也就是 '+n+'/'+(d*d)+' 個。')));
+          '分好了！每一人一樣多，而且全部分完了。接著把除法改成乘法，算出每人多少。')));
     })();
     var cover1=drawOperands(function(){return [[1,1],[1,CR.rnd(3,8)]];});
     (function(){
@@ -902,7 +961,7 @@ var FractionActivity = (function () {
       qs.push(divisionQuestion(F(1),F(1,d),true,
         '1 個方格需要幾張 1/'+d+' 格長的紙條？',
         shapeStage('square',d,1,'目標長度是 '+d+' 個 1/'+d+'，每張紙條長 1 個 1/'+d+'。','包含'),
-        coverStep('自己動手：鋪紙條到目標長度 '+d+'。',d,1,'鋪好了！需要 '+d+' 張 1/'+d+' 格長的紙條。')));
+        coverStep('自己動手：鋪紙條到目標長度 '+d+'。',d,1,'鋪好了！紙條剛好到目標長度。接著把除法改成乘法，算出需要幾張。')));
     })();
     /* 紙條以半張為單位鋪，商必須是半整數 */
     var cover2=drawOperands(function(){
@@ -910,12 +969,12 @@ var FractionActivity = (function () {
       return [[1,1],[pair[0],pair[1]]];
     });
     (function(){
-      var a=cover2[1][0],d=cover2[1][1],result=F(d,a);
+      var a=cover2[1][0],d=cover2[1][1];
       qs.push(divisionQuestion(F(1),F(a,d),true,
         '1 個方格需要幾張 '+a+'/'+d+' 格長的紙條？',
         shapeStage('square',d,a,'目標長度是 '+d+' 個 1/'+d+'，每張紙條長 '+a+' 個 1/'+d+'。','包含'),
         coverStep('自己動手：鋪紙條到目標長度 '+d+'。',d,a,
-          '鋪好了！一共需要 '+mixedPlain(result)+' 張。')));
+          '鋪好了！紙條剛好到目標長度。接著把除法改成乘法，算出需要幾張。')));
     })();
     var cover3=drawOperands(function(){return [[CR.rnd(2,3),1],[1,CR.rnd(3,6)]];});
     (function(){
@@ -923,7 +982,7 @@ var FractionActivity = (function () {
       qs.push(divisionQuestion(F(cakes),F(1,d),false,
         cakes+' 個方格需要幾張 1/'+d+' 格長的紙條？',
         shapeStage('square',d,d,'目標長度是 '+target+' 個 1/'+d+'，每張紙條長 1 個 1/'+d+'。','包含'),
-        coverStep('自己動手：鋪紙條到目標長度 '+target+'。',target,1,'鋪好了！需要 '+target+' 張。')));
+        coverStep('自己動手：鋪紙條到目標長度 '+target+'。',target,1,'鋪好了！紙條剛好到目標長度。接著把除法改成乘法，算出需要幾張。')));
     })();
     function intDivFrac(scaffold){
       var p=drawOperands(function(){return [[CR.rnd(2,12),1],properPair(2,10)];});
@@ -1082,8 +1141,8 @@ var FractionActivity = (function () {
         html+='</div></div><div class="interaction-status">已鋪 <strong>'+state.strips+'</strong> 張，總長度 '+length+'／目標 '+it.target+'。</div>';
         html+='<div class="interaction-controls"><button type="button" data-action="cover-minus">拿走半張</button><button type="button" data-action="cover-plus">鋪半張紙條</button></div>';
       }else if(it.type==='flip'){
-        html+='<div class="flip-equation"><span>'+mixedDisplay(it.a)+'</span><span data-flip-sign>'+(state.flipped?'×':'÷')+'</span><button type="button" class="flip-fraction" data-action="flip" aria-label="點我顛倒除數">'+mixedDisplay(state.flipped?reciprocal(it.b):it.b)+'</button><span>= ?</span></div>';
-        html+='<div class="interaction-status">點右邊的除數，把它上下顛倒；左邊被除數不要動。</div>';
+        html+='<div class="flip-equation"><span>'+mixedDisplay(it.a)+'</span><span data-flip-sign>'+(state.flipped?'×':'÷')+'</span><button type="button" class="flip-fraction" data-action="flip" aria-label="點我把除數翻成倒數">'+mixedDisplay(state.flipped?reciprocal(it.b):it.b)+'</button><span>= ?</span></div>';
+        html+='<div class="interaction-status">點右邊的除數，把它翻成倒數（上下交換）；左邊被除數不要動。</div>';
       }
       html+='<div class="interaction-controls"><button type="button" data-action="clear">重新操作</button><button type="button" class="btn main" data-action="check">我做好了，檢查</button></div></div>';
       return html;

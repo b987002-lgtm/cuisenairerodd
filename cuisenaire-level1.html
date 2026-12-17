@@ -60,7 +60,7 @@ var T=['','#1a1a1a','#fff','#1a1a1a','#fff','#1a1a1a','#fff','#fff','#fff','#fff
 var N=['','白','紅','淺綠','紫','黃','深綠','黑','棕','深藍','橙'];
 var SEQ=[1,1,2,1,2,1,2,1,2,2];
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,sel=0;
+var Q=[],qi=0,busy=false,sel=1;
 function rod(n,m){
   var h='<span class="rod" style="--c:'+C[n]+';--t:'+T[n]+'" aria-label="'+N[n]+'棒">';
   for(var i=0;i<n;i++)h+='<span class="cell">'+(m==='idx'?i+1:(m==='val'&&i===0?n:''))+'</span>';

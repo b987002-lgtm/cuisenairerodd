@@ -108,7 +108,7 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
 var SEQ=['A','A','B','A','C','A','B','D','A','C','B','C'];
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,sel=-1;
+var Q=[],qi=0,busy=false,sel=0;
 
 /* ---- 數棒顯示 ---- */
 function rod(h,color){
@@ -144,9 +144,10 @@ function renderLearn(){
     h+=nineRods(n);
     h+='<span class="expr">9 × '+n+' = '+n+'×10 − '+n+' = <b>'+(9*n)+'</b></span>';
     h+='</div>';
+    if(sel===i)h+='<div class="info">'+infoText(i)+'</div>';
   });
   h+='</div>';
-  h+='<div class="info">'+(sel<0?'點上面任一組，看看「10 根拿走 1 根」怎麼變成 9 的倍數。':infoText(sel))+'</div>';
+  if(sel<0)h+='<div class="info">點上面任一組，看看「10 根拿走 1 根」怎麼變成 9 的倍數。</div>';
 
   // 交換律：可翻轉卡片 9×2 = 2×9
   var front='<span class="ten-grid">';
@@ -190,33 +191,30 @@ function infoText(i){
 
 /* ---- 出題 ---- */
 function buildNumOptions(ans,n){
-  var opts=[ans];
-  var pool=[];
-  // 必放：10 根 n 格棒的總數（忘記拿走 1 根）
-  var trap=n*10;
-  if(trap!==ans) pool.push(trap);
-  var cands=[ans-1,ans+1,ans-2,ans+2,ans+9,ans-9,ans+10,ans-10];
-  cands.forEach(function(v){
-    if(v>0&&v!==ans&&opts.indexOf(v)<0&&pool.indexOf(v)<0)pool.push(v);
-  });
-  var rest=pool.slice(1);
-  shuffle(rest);
-  var finalPool=[pool[0]].concat(rest);
-  while(opts.length<4&&finalPool.length)opts.push(finalPool.shift());
-  return shuffle(opts);
+  // 干擾項只用 9 的倍數（少一組、多一組、再多/少一組），
+  // 不能靠「不是 9 的倍數」先排除，必須真的算出 9×n。
+  var extra=shuffle([ans-2*9,ans+2*9]).filter(function(v){return v>0});
+  return shuffle([ans,ans-9,ans+9,extra[0]]);
 }
 function buildC(n){
   var correct=n+'×10−'+n;
+  // 干擾項彼此不能等值：(n+1)×10−(n+1) 與 9×(n+1) 同值、(n-1) 版與 9×(n-1) 同值，
+  // 各只能留一個；n=9 時 n×10 也與 (n+1) 版同值（90），同樣去重。
   var cands=[
-    n+'×10',
-    n+'×10+'+n,
-    (n+1)+'×10−'+(n+1),
-    '9×'+(n+1)
+    [n+'×10',n*10],
+    [n+'×10+'+n,n*10+n],
+    [(n+1)+'×10−'+(n+1),9*(n+1)],
+    ['9×'+(n+1),9*(n+1)],
+    [(n-1)+'×10−'+(n-1),9*(n-1)],
+    ['9×'+(n-1),9*(n-1)]
   ];
-  var pool=[];
-  cands.forEach(function(s){ if(s!==correct&&pool.indexOf(s)<0)pool.push(s); });
-  shuffle(pool);
-  var opts=[correct].concat(pool.slice(0,3));
+  shuffle(cands);
+  var opts=[correct],seen=[9*n];
+  for(var i=0;i<cands.length&&opts.length<4;i++){
+    if(opts.indexOf(cands[i][0])<0&&seen.indexOf(cands[i][1])<0){
+      opts.push(cands[i][0]);seen.push(cands[i][1]);
+    }
+  }
   return shuffle(opts);
 }
 function makeQ(code,prev){

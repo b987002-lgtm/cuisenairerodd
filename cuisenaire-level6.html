@@ -74,7 +74,7 @@ var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a',
 var N=['','白','紅','淺綠','紫','黃','深綠','黑','棕','深藍','橙'];
 var SEQ=['A','A','A','A','B','A','B','A','C','A','B','A']; // 12 題
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,sel=-1;
+var Q=[],qi=0,busy=false,sel=0;
 function rod(n){
   var h='<span class="rod" style="--c:'+C[n]+'" aria-label="'+N[n]+'棒 '+n+'">';
   for(var i=0;i<n;i++)h+='<span class="cell"></span>';
@@ -88,7 +88,7 @@ function near(n,k,lo,hi){
 /* ---- 先看看 ---- */
 function renderLearn(){
   var h='<h2>點一組看看怎麼用加法找缺少的數棒</h2>';
-  h+='<div class="ref-bar"><span class="hint">上面是「目標」，下面是「已放 ＋ 缺少的問號框」（大小已對齊）</span></div>';
+  h+='<div class="ref-bar"><span class="hint">左邊是「已放 ＋ 缺少的問號框」，右邊是「目標」（大小已對齊）</span></div>';
   h+='<div id="pairs">';
   var demos=[[7,3,4],[8,5,3],[6,2,4],[9,6,3],[10,4,6]];
   demos.forEach(function(d,i){

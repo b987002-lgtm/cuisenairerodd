@@ -31,6 +31,9 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 .vstack{display:inline-flex;flex-direction:column-reverse;gap:2px;flex-shrink:0}
 /* 棒群：一排，允許折行 */
 .train{display:inline-flex;align-items:flex-end;gap:4px;flex-wrap:wrap}
+/* 十位+個位左右並排不折行：乘數 8/9 時縮小數棒，版面才和「左邊/右邊」說明一致 */
+.teen{display:inline-flex;align-items:flex-end;gap:8px;flex-wrap:nowrap;--u:clamp(8px,2.5vw,14px)}
+.teen .train{flex-wrap:nowrap;gap:3px}
 /* 先看看列 */
 .pair-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;padding:10px 12px;border-radius:10px;border:2px solid transparent;cursor:pointer;font-size:1rem;font-weight:700}
 .pair-row[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
@@ -72,7 +75,7 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
 var SEQ=['A','A','B','A','C','A','B','D','A','C','B','C'];
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,sel=-1;
+var Q=[],qi=0,busy=false,sel=0;
 
 /* ---- 數棒顯示 ---- */
 function rod(h,color){
@@ -80,7 +83,7 @@ function rod(h,color){
 }
 // b 根橘色 10 棒 + b 根 d 格棒
 function teenRods(d, b){
-  var h='<span class="train" style="gap:10px;align-items:flex-end">';
+  var h='<span class="teen">';
   // 十位：b 根橘色 10 棒
   h+='<span class="train">';
   for(var i=0;i<b;i++) h+=rod(10,C[10]);
@@ -106,9 +109,10 @@ function renderLearn(){
     h+=teenRods(dd,bb);
     h+='<span class="expr">'+aa+' × '+bb+' = 10×'+bb+' + '+dd+'×'+bb+' = <b>'+ans+'</b></span>';
     h+='</div>';
+    if(sel===i)h+='<div class="info">'+infoText(i)+'</div>';
   });
   h+='</div>';
-  h+='<div class="info">'+(sel<0?'點上面任一組，看看「10 的部分加個位的部分」怎麼算。':infoText(sel))+'</div>';
+  if(sel<0)h+='<div class="info">點上面任一組，看看「10 的部分加個位的部分」怎麼算。</div>';
 
   h+='<div class="line" style="margin-top:14px"><button class="btn main" id="go">我看懂了，開始練習<br><span class="zy" style="font-size:.75rem">ㄨㄛˇ ㄎㄢˋ ㄉㄨㄥˇ ㄌㄜ˙，ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem">I got it — start</span></button></div>';
   $('learn').innerHTML=h;
@@ -124,34 +128,29 @@ function infoText(i){
 
 /* ---- 出題 ---- */
 function buildNumOptions(ans,d,b){
-  var opts=[ans];
-  var pool=[];
-  // 必放：10×b（忘記加 d×b）
-  var trap=10*b;
-  if(trap!==ans) pool.push(trap);
-  // 其他干擾
-  var cands=[ans-1,ans+1,ans-b,ans+b,ans-10,ans+10,(10+d)*(b+1),10*b+d];
-  cands.forEach(function(v){
-    if(v>0&&v!==ans&&opts.indexOf(v)<0&&pool.indexOf(v)<0)pool.push(v);
-  });
-  var rest=pool.slice(1);
-  shuffle(rest);
-  var finalPool=[pool[0]].concat(rest);
-  while(opts.length<4&&finalPool.length)opts.push(finalPool.shift());
-  return shuffle(opts);
+  // 干擾項只用十幾這個數的倍數（少一組、多一組、再多/少一組），
+  // 不能靠「不是它的倍數」先排除，必須真的算出 (10+d)×b。
+  var a=10+d;
+  var extra=shuffle([ans-2*a,ans+2*a]).filter(function(v){return v>0});
+  return shuffle([ans,ans-a,ans+a,extra[0]]);
 }
 function buildC(d,b){
   var correct='10×'+b+'+'+d+'×'+b;
+  // 干擾項的值不能等於正確值，彼此也不能等值。
   var cands=[
-    '10×'+b,                              // 忘記加
-    '10×'+b+'−'+d+'×'+b,                  // 減法混淆
-    '10×'+(b+1)+'+'+d+'×'+(b+1),          // 乘數錯
-    '10×'+b+'+'+d                       // 把 d×b 寫成 d
+    ['10×'+b,10*b],                              // 忘記加
+    ['10×'+b+'−'+d+'×'+b,10*b-d*b],              // 減法混淆
+    ['10×'+(b+1)+'+'+d+'×'+(b+1),(10+d)*(b+1)],  // 乘數錯
+    ['10×'+b+'+'+d,10*b+d],                      // 把 d×b 寫成 d
+    ['10×'+(b-1)+'+'+d+'×'+(b-1),(10+d)*(b-1)]   // 少一組
   ];
-  var pool=[];
-  cands.forEach(function(s){ if(s!==correct&&pool.indexOf(s)<0)pool.push(s); });
-  shuffle(pool);
-  var opts=[correct].concat(pool.slice(0,3));
+  shuffle(cands);
+  var opts=[correct],seen=[(10+d)*b];
+  for(var i=0;i<cands.length&&opts.length<4;i++){
+    if(opts.indexOf(cands[i][0])<0&&seen.indexOf(cands[i][1])<0){
+      opts.push(cands[i][0]);seen.push(cands[i][1]);
+    }
+  }
   return shuffle(opts);
 }
 function makeQ(code,prev){

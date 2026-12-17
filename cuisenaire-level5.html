@@ -63,7 +63,7 @@ var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a',
 var N=['','白','紅','淺綠','紫','黃','深綠','黑','棕','深藍','橙'];
 var TARGETS=[4,5,6,7,8,9,10];
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,sel=-1;
+var Q=[],qi=0,busy=false,sel=0;
 var found=[], need=0, placed=[];
 function rod(n){
   var h='<span class="rod" style="--c:'+C[n]+'" aria-label="'+N[n]+'棒 '+n+'">';
@@ -78,15 +78,13 @@ function allPairs(n){
 function keyOf(a,b){return Math.min(a,b)+'-'+Math.max(a,b)}
 
 function renderLearn(){
-  var h='<h2>點一個數字看看有幾種組法</h2>';
+  var h='<h2>點一個數字學找法（只先給第一組）</h2>';
   h+='<div id="pairs">';
-  [4,5,6,7,8].forEach(function(n,i){
+  [4,5,6,7,8,9,10].forEach(function(n,i){
     var pairs=allPairs(n);
     h+='<div class="pair-row" data-pair="'+i+'" data-n="'+n+'" aria-pressed="'+(sel===i)+'">';
     h+='<strong style="min-width:2.2em">'+n+'</strong>';
-    pairs.forEach(function(p){
-      h+='<span class="found-item"><span class="train">'+rod(p[0])+rod(p[1])+'</span></span>';
-    });
+    h+='<span class="found-item"><span class="train">'+rod(pairs[0][0])+rod(pairs[0][1])+'</span></span><strong>…還有嗎？</strong>';
     h+='</div>';
   });
   h+='</div>';
@@ -95,9 +93,9 @@ function renderLearn(){
   $('learn').innerHTML=h;
 }
 function infoText(i){
-  var n=[4,5,6,7,8][i];
+  var n=[4,5,6,7,8,9,10][i];
   var pairs=allPairs(n);
-  return n+' 有 '+pairs.length+' 種組法。數字越大，方法通常越多。';
+  return '找法：第一根從 1 開始，一根比一根長 1 格，第二根就短 1 格，配到兩根一樣長或交叉就停。每一組都先放第一根，再找剛好補滿目標長度的第二根，這樣就不會漏。'+n+' 一共有 '+pairs.length+' 種組法，練習時自己全部找出來。';
 }
 
 function newRound(){

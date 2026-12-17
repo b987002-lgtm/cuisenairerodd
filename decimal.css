@@ -9,9 +9,9 @@
 .decimal-legend{display:flex;gap:10px;flex-wrap:wrap;font-weight:850;margin-bottom:14px}
 .decimal-legend span{display:inline-flex;align-items:center;gap:6px}
 .swatch{width:18px;height:18px;border:2px solid var(--fg);border-radius:4px;display:inline-block}
-.board-swatch{background:var(--decimal)}
-.ten-swatch{background:var(--decimal)}
-.one-swatch{background:var(--decimal-one)}
+.board-swatch{background:repeating-linear-gradient(to right,var(--decimal) 0,var(--decimal) 2px,transparent 2px,transparent 5px),repeating-linear-gradient(to bottom,var(--decimal) 0,var(--decimal) 2px,transparent 2px,transparent 5px),var(--decimal-soft)}
+.ten-swatch{width:8px;height:22px;border-radius:3px;background:var(--decimal)}
+.one-swatch{width:12px;height:12px;background:var(--decimal-one)}
 .decimal-boards{display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap}
 .hundred-board{width:min(230px,64vw);aspect-ratio:1;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);border:3px solid var(--fg);border-radius:8px;overflow:hidden;background:var(--card)}
 .hundred-board span{border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--card)}
@@ -72,6 +72,7 @@
 .cup{position:relative;width:130px;height:180px;border:4px solid currentColor;border-top:0;border-radius:0 0 24px 24px;overflow:hidden;background:transparent}
 .cup-water{position:absolute;left:0;right:0;bottom:0;background:#38bdf8;opacity:.75}
 .cup-mark{position:absolute;right:0;width:34px;height:3px;background:currentColor}
+.cup-mark-label{position:absolute;right:38px;transform:translateY(50%);font-size:.8rem;font-weight:800}
 .unit-caption{font-size:1.25rem;font-weight:900}
 .road-sign{padding:14px 22px;border:4px solid currentColor;border-radius:14px;font-size:1.4rem;font-weight:900;background:#14532d;color:#fff}
 .road{width:min(420px,90%);height:34px;background:#334155;position:relative}
@@ -79,3 +80,6 @@
 .height-ruler{display:flex;gap:12px;align-items:flex-end}
 .height-ruler span{display:flex;align-items:flex-start;justify-content:center;width:82px;padding-top:8px;border:3px solid currentColor;border-bottom:0;font-weight:800;text-align:center}
 .height-ruler span:nth-child(1){height:128px}.height-ruler span:nth-child(2){height:142px}.height-ruler span:nth-child(3){height:156px}
+
+.cup-tick{position:absolute;left:0;width:12px;height:1px;background:currentColor;opacity:.5}
+.cup-tick.mid{width:22px;height:2px;opacity:.85}

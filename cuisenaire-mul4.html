@@ -81,7 +81,7 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 var PURPLE='#8e24aa', GREEN='#7ed957';
 var SEQ=['A','A','B','A','C','A','B','D','A','C','B','C'];
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,sel=-1;
+var Q=[],qi=0,busy=false,sel=0;
 
 /* ---- 數棒顯示 ---- */
 function rod(h,color){
@@ -104,9 +104,10 @@ function renderLearn(){
     h+=groups(n,4,PURPLE);
     h+='<span class="expr">4 × '+n+' = <b>'+(4*n)+'</b></span>';
     h+='</div>';
+    if(sel===i)h+='<div class="info">'+infoText(i)+'</div>';
   });
   h+='</div>';
-  h+='<div class="info">'+(sel<0?'點上面任一組，看看乘法怎麼變成連續加法。':infoText(sel))+'</div>';
+  if(sel<0)h+='<div class="info">點上面任一組，看看乘法怎麼變成連續加法。</div>';
 
   // 交換律：可翻轉卡片
   var front='', back='';
@@ -143,30 +144,37 @@ function infoText(i){
   var chain=add.join(' + ');
   var extra=(n===1)?'4 × 1 就是 1 個 4，也就是 4 本身。':'';
   return '4 × '+n+' 就是 '+n+' 個 4 連加：'+chain+' = '+(4*n)+'。'+extra+
-    (n>1?'<br>換過來寫 '+n+' × 4 也一樣是 '+(4*n)+'（交換律）。':'');
+    (n>1&&n!==4?'<br>換過來寫 '+n+' × 4 也一樣是 '+(4*n)+'（交換律）。':'');
 }
 
 /* ---- 出題 ---- */
 function buildNumOptions(ans,n){
-  var opts=[ans],pool=[];
-  // 干擾項：相鄰 4 的倍數、非 4 倍數
-  var cands=[ans-4,ans+4,ans-1,ans+1,ans-2,ans+2,ans+8,ans-8,n+4,n];
-  cands.forEach(function(v){
-    if(v>0&&v!==ans&&opts.indexOf(v)<0&&pool.indexOf(v)<0)pool.push(v);
-  });
-  shuffle(pool);
-  while(opts.length<4&&pool.length)opts.push(pool.shift());
-  return shuffle(opts);
+  // 干擾項只用 4 的倍數（少一組、多一組、再多/少一組），
+  // 不能靠「不是 4 的倍數」先排除，必須真的算出 4×n。
+  var extra=shuffle([ans-2*4,ans+2*4]).filter(function(v){return v>0});
+  return shuffle([ans,ans-4,ans+4,extra[0]]);
 }
 function buildC(n){
   var correct='4×'+n;
   var alt=(n===4)?null:(n+'×4');
   var opts=[correct];
   if(alt)opts.push(alt);
-  var cands=['4+'+n,'4×'+(n+1),(n+1)+'×4','4×'+(n>2?n-1:n+1)];
+  // 干擾項的值不能等於正確值（例如 2×2 時的 2+2 也等於 4），彼此也不能等值
+  // （4×(n+1) 與 (n+1)×4 同值，只能留一個）。
+  var cands=[
+    ['4+'+n,4+n],
+    ['4×'+(n+1),4*(n+1)],
+    [(n+1)+'×4',(n+1)*4],
+    ['4×'+(n>2?n-1:n+1),4*(n>2?n-1:n+1)],
+    ['4×'+(n+2),4*(n+2)],
+    ['4+'+(n+1),4+n+1]
+  ];
   shuffle(cands);
+  var seen=[4*n];
   for(var i=0;i<cands.length&&opts.length<4;i++){
-    if(opts.indexOf(cands[i])<0)opts.push(cands[i]);
+    if(opts.indexOf(cands[i][0])<0&&seen.indexOf(cands[i][1])<0){
+      opts.push(cands[i][0]);seen.push(cands[i][1]);
+    }
   }
   return {opts:shuffle(opts),correct:correct,alt:alt};
 }
@@ -243,7 +251,7 @@ function addChain(n){
 }
 function feedback(q){
   if(q.t==='C'){
-    return '對了！4×'+q.n+' 就是 '+q.n+' 個 4。寫成 '+q.n+'×4 也一樣多（交換律）。';
+    return '對了！4×'+q.n+' 就是 '+q.n+' 個 4。'+(q.n!==4?'寫成 '+q.n+'×4 也一樣多（交換律）。':'');
   }
   return '對了！4×'+q.n+' = '+addChain(q.n)+' = '+q.ans+'。';
 }

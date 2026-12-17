@@ -90,8 +90,8 @@
 .cut-controls button[aria-pressed="true"]{background:var(--fraction);border-color:var(--fraction);color:#fff}
 .area-grid{display:grid;gap:4px;max-width:420px;margin:0 auto}
 .area-cell{aspect-ratio:1;border:3px solid var(--fg);border-radius:6px;background:var(--soft);cursor:pointer;padding:0}
-".area-cell.row-band{background:var(--fraction-soft)}
-.area-cell.col-band{background:#fff3c4}
+.area-cell.row-band{background:var(--fraction-soft)}
+.area-cell.col-band{background:#ffe08a}
 .area-cell.row-band.col-band{background:repeating-linear-gradient(45deg,var(--fraction-soft) 0 8px,#fff3c4 8px 16px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .area-cell.col-band{background:#54451f}:root:not([data-theme="light"]) .area-cell.row-band.col-band{background:repeating-linear-gradient(45deg,var(--fraction-soft) 0 8px,#54451f 8px 16px)}}
 :root[data-theme="dark"] .area-cell.col-band{background:#54451f}

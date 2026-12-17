@@ -66,7 +66,7 @@ var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a',
 var N=['','白','紅','淺綠','紫','黃','深綠','黑','棕','深藍','橙'];
 var SEQ=['A','A','A','B','A','C','A','D','A','B','A','C']; // 12 題
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,sel=-1;
+var Q=[],qi=0,busy=false,sel=0;
 
 /* ---- 數棒顯示 ---- */
 function orange(){
@@ -135,7 +135,7 @@ function renderLearn(){
 function infoText(i){
   var d=DEMOS[i],a=d[0],b=d[1],s=a+b;
   var at=Math.floor(a/10),ao=a%10,bt=Math.floor(b/10),bo=b%10;
-  return a+' + '+b+' = '+s+'。十位：'+at+' 個十 + '+bt+' 個十 = '+(at+bt)+' 個十；個位：'+ao+' + '+bo+' = '+(ao+bo)+'。合起來就是 '+s+'。';
+  return '分位加：十位 '+at+' 個十 + '+bt+' 個十 = '+(at+bt)+' 個十，也就是 '+(at+bt)*10+'；個位 '+ao+' + '+bo+' = '+(ao+bo)+'。合起來 '+(at+bt)*10+' + '+(ao+bo)+' = '+s+'，所以 '+a+' + '+b+' = '+s+'。';
 }
 
 /* ---- 出題（個位和、十位和都不超過 9） ---- */

@@ -23,10 +23,19 @@ h2{font-size:1.1rem;margin:0 0 10px}
 .gap5{display:inline-block;width:14px;flex-shrink:0;min-height:calc(var(--u)*10)}
 .numval{display:inline-flex;align-items:flex-end;gap:6px;flex-shrink:0}
 .op{font-size:1.4rem;font-weight:800;margin:0 4px;align-self:center;flex-shrink:0}
-.calc-row{display:flex;align-items:flex-end;gap:6px;overflow-x:auto;padding:6px 2px 10px;margin:4px 0 10px}
-.pair-row{display:flex;align-items:flex-end;gap:8px;flex-wrap:nowrap;overflow-x:auto;margin:8px 0;padding:8px;border-radius:10px;border:2px solid transparent;cursor:pointer}
+.calc-row{display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap;overflow:visible;--u:clamp(8px,2.4vw,12px);padding:6px 2px 10px;margin:4px 0 10px}
+.pair-row{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;overflow:visible;--u:clamp(8px,2.2vw,11px);margin:8px 0;padding:8px;border-radius:10px;border:2px solid transparent;cursor:pointer}
 .pair-row[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
 .val{align-self:center}
+.regroup{display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap;margin:8px 0;--u:6.5px}
+.regroup .train{flex-wrap:nowrap;overflow:visible;align-items:flex-end}
+.regroup-part{display:inline-flex;flex-direction:column;align-items:center;gap:4px}
+.regroup-cap{font-size:.82rem;font-weight:700;opacity:.85;white-space:nowrap}
+.regroup-arrow{align-self:center;font-weight:700;white-space:nowrap}
+.board100{display:inline-grid;grid-template-columns:repeat(10,var(--u));grid-template-rows:repeat(10,var(--u));background:#fdd835;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(0,0,0,.55);vertical-align:bottom;flex-shrink:0}
+.board100 i{display:block;width:var(--u);height:var(--u);border-right:1px solid rgba(0,0,0,.22);border-bottom:1px solid rgba(0,0,0,.22)}
+.board100 i:nth-child(10n){border-right:0}
+.board100 i:nth-last-child(-n+10){border-bottom:0}
 .info{margin-top:12px;padding:12px;border-radius:10px;background:var(--soft);font-weight:600;min-height:3.2em;line-height:1.6}
 .line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
 .zone{min-width:calc(var(--u)*2);min-height:calc(var(--u) + 20px);border:3px dashed var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;padding:6px;font-size:1.2rem;font-weight:800;opacity:.95;flex-wrap:nowrap;gap:3px;overflow-x:auto}
@@ -64,12 +73,17 @@ var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a',
 var N=['','白','紅','淺綠','紫','黃','深綠','黑','棕','深藍','橙'];
 var SEQ=['A','A','A','B','A','C','A','D','A','B','A','C']; // 12 題
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,sel=-1;
+var Q=[],qi=0,busy=false,sel=0;
 
 /* ---- 數棒顯示 ---- */
 function orange(){
   var h='<span class="rod" style="--c:#fb8c00" aria-label="橘棒 10">';
   for(var i=0;i<10;i++)h+='<span class="cell"></span>';
+  return h+'</span>';
+}
+function board100(){
+  var h='<span class="board100" role="img" aria-label="黃色百格板 100">';
+  for(var i=0;i<100;i++)h+='<i></i>';
   return h+'</span>';
 }
 // 1~5 單根；6~9 垂直堆疊：黃色 5 棒在下，上面疊 (n-5) 小棒
@@ -129,7 +143,7 @@ function renderLearn(){
     h+='<div class="pair-row" data-pair="'+i+'" aria-pressed="'+(sel===i)+'">';
     h+='<span class="train">'+tensOnes(a)+'<span class="op">+</span>'+tensOnes(b)+'</span>';
     h+='<span class="op">=</span>';
-    h+='<strong class="val" style="min-width:3.6em;font-size:1.3rem">'+formatNum(s)+'</strong>';
+    h+='<strong class="val" style="min-width:2.7em;font-size:1.3rem">'+formatNum(s)+'</strong>';
     h+='</div>';
   });
   h+='</div>';
@@ -144,10 +158,14 @@ function infoText(i){
   var ts=at+bt+carryO, carryT=(ts>=10)?1:0;
   var t=a+' + '+b+' = '+s+'。<br>';
   t+='① 個位：'+ao+' + '+bo+' = '+os;
-  if(carryO)t+=' → 滿十，進 1 個十，個位留 '+(os-10)+'。<br>';
+  if(carryO){var whites='';for(var w=0;w<os;w++)whites+=smallRod(1);
+    t+=' → 滿十，把 10 個一換成 1 根橘棒（1 個十），個位留 '+(os-10)+'。';
+    t+='<div class="regroup"><span class="regroup-part"><span class="train">'+whites+'</span><span class="regroup-cap">'+os+' 個一</span></span><span class="regroup-arrow">→ 10 個一換</span><span class="regroup-part"><span class="train">'+orange()+(os>10?smallRod(os-10):'')+'</span><span class="regroup-cap">1 十'+(os>10?'＋'+(os-10)+' 一':'')+'</span></span></div>';}
   else t+='，不進位。<br>';
   t+='② 十位：'+at+' + '+bt+(carryO?' + 1（進位）':'')+' = '+ts;
-  if(carryT)t+=' → 滿十，進 1 個百，十位留 '+(ts-10)+'。<br>';
+  if(carryT){var oranges='',extra='';for(var w2=0;w2<ts;w2++)oranges+=orange();for(var w3=10;w3<ts;w3++)extra+=orange();
+    t+=' → 滿十，把 10 根橘棒換成 1 塊黃色百格板（1 個百），十位留 '+(ts-10)+'。';
+    t+='<div class="regroup"><span class="regroup-part"><span class="train">'+oranges+'</span><span class="regroup-cap">'+ts+' 根橘棒</span></span><span class="regroup-arrow">→ 10 根換</span><span class="regroup-part"><span class="train">'+board100()+extra+'</span><span class="regroup-cap">1 百'+(ts>10?'＋'+(ts-10)+' 十':'')+'</span></span></div>';}
   else t+='，不進百位。<br>';
   if(carryT)t+='③ 百位：1（黃色）。<br>';
   t+='所以 '+a+' + '+b+' = '+s+'。';

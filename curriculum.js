@@ -111,6 +111,7 @@ var CURRICULUM = (function () {
     activity('addsub', 'sub', 15, 'cuisenaire-level15.html', '兩位數減法', 'Two-digit Subtraction', ['subtraction.two-digit']),
     activity('addsub', 'sub', 17, 'cuisenaire-level17.html', '兩位數減法（找零法）', 'Two-digit Subtraction (Change)', ['subtraction.change-method']),
     activity('addsub', 'sub', 18, 'cuisenaire-level18.html', '100 減兩位數', '100 Minus Two-digit', ['subtraction.from-100']),
+    activity('addsub', 'sub', 22, 'cuisenaire-level22.html', '兩位數減法（用加法算）', 'Two-digit Subtraction by Adding', ['subtraction.two-digit', 'subtraction.count-up']),
     activity('addsub', 'sub', 19, 'cuisenaire-level19.html', '三位數減法', 'Three-digit Subtraction', ['subtraction.three-digit']),
     activity('addsub', 'sub', 20, 'cuisenaire-level20.html', '三位數減法（借位）', 'Three-digit Subtraction (Borrow)', ['subtraction.borrow']),
 

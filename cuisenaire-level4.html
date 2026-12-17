@@ -62,7 +62,7 @@ var T=['','#1a1a1a','#fff','#1a1a1a','#fff','#1a1a1a','#fff','#fff','#fff','#fff
 var N=['','白','紅','淺綠','紫','黃','深綠','黑','棕','深藍','橙'];
 var SEQ=['A','A','A','A','B','A','B','A','C','A','B','A'];
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,sel=-1;
+var Q=[],qi=0,busy=false,sel=0;
 function rod(n){
   var h='<span class="rod" style="--c:'+C[n]+';--t:'+T[n]+'" aria-label="'+N[n]+'棒 '+n+'">';
   for(var i=0;i<n;i++)h+='<span class="cell"></span>';

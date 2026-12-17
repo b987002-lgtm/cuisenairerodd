@@ -44,6 +44,9 @@ h2{font-size:1.1rem;margin:0 0 10px}
 .arrow{text-align:center;font-weight:700;margin:4px 0 10px;opacity:.85}
 .eq{font-size:1.5rem;font-weight:800;letter-spacing:.04em}
 .story{background:var(--soft);padding:10px 12px;border-radius:10px;margin:8px 0;font-weight:600}
+.demo-steps{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:start;gap:6px;margin:10px 0 4px;--u:12px}
+.demo-step{display:inline-flex;flex-direction:column;align-items:center;gap:5px;text-align:center;font-weight:700;line-height:1.45;font-size:.92rem}
+.demo-arrow{align-self:start;padding-top:52px;font-weight:800;opacity:.75}
 </style>
 </head>
 <body>
@@ -64,7 +67,7 @@ var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a',
 var N=['','白','紅','淺綠','紫','黃','深綠','黑','棕','深藍','橙'];
 var SEQ=['A','A','B','A','C','A','B','D','A','C','B','D'];
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,sel=-1;
+var Q=[],qi=0,busy=false,sel=0;
 var cellsGone=[false,false,false,false,false,false,false,false,false,false];
 
 /* ---- 數棒顯示 ---- */
@@ -94,6 +97,24 @@ function interactiveTenRod(){
 }
 
 /* ---- 先看看：加法好朋友 ---- */
+// 示範用橘棒：goneCount 格挖空（虛線），其餘保持橘色；挖空的格子在上方
+function demoTenRod(goneCount){
+  var h='<span class="rod" style="--c:#fb8c00" aria-label="10 格橘棒，挖空 '+goneCount+' 格，剩下 '+(10-goneCount)+' 格">';
+  for(var i=0;i<10;i++){
+    h+='<span class="cell'+(i>=10-goneCount?' gone':'')+'"></span>';
+  }
+  return h+'</span>';
+}
+function demoStoryboard(a,b){
+  function step(visual,text){return '<span class="demo-step">'+visual+'<span>'+text+'</span></span>';}
+  return '<div class="demo-steps">'
+    +step(demoTenRod(0),'① 一根橘棒有 10 格')
+    +'<span class="demo-arrow">→</span>'
+    +step(demoTenRod(a),'② 點格子挖空 '+a+' 格（再點一下可取消）')
+    +'<span class="demo-arrow">→</span>'
+    +step(demoTenRod(a),'③ 剩下 '+b+' 格，所以 10 − '+a+' = '+b)
+    +'</div>';
+}
 var FRIENDS=[[1,9],[2,8],[3,7],[4,6],[5,5]];
 function renderLearn(){
   var h='<h2>加法好朋友，合起來是 10</h2>';
@@ -114,7 +135,12 @@ function renderLearn(){
 }
 function infoText(i){
   var a=FRIENDS[i][0],b=FRIENDS[i][1];
-  return a+' 和 '+b+' 是好朋友，'+a+' + '+b+' = 10。所以 10 − '+a+' = '+b+'，10 − '+b+' = '+a+'。';
+  var t=(a===b)
+    ? a+' 和 '+b+' 是好朋友，'+a+' + '+b+' = 10。所以 10 − '+a+' = '+b+'。'
+    : a+' 和 '+b+' 是好朋友，'+a+' + '+b+' = 10。所以 10 − '+a+' = '+b+'，10 − '+b+' = '+a+'。';
+  t+='<div style="margin-top:6px">練習時這樣做：點橘棒的格子，把要拿走的 '+a+' 格挖空，再數一數剩下幾格。</div>';
+  t+=demoStoryboard(a,b);
+  return t;
 }
 
 /* ---- 出題 ---- */

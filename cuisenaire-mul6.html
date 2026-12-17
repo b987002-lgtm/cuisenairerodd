@@ -83,7 +83,7 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 var YELLOW='#fdd835', RED='#e53935', GREEN='#7ed957';
 var SEQ=['A','A','B','A','C','A','B','D','A','C','B','C'];
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,sel=-1;
+var Q=[],qi=0,busy=false,sel=0;
 
 /* ---- 數棒顯示 ---- */
 function rod(h,color){
@@ -117,9 +117,10 @@ function renderLearn(){
     h+=groups(n,7,YELLOW);
     h+='<span class="expr">7 × '+n+' = <b>'+(7*n)+'</b></span>';
     h+='</div>';
+    if(sel===i)h+='<div class="info">'+infoText(i)+'</div>';
   });
   h+='</div>';
-  h+='<div class="info">'+(sel<0?'點上面任一組，看看乘法怎麼變成連續加法。':infoText(sel))+'</div>';
+  if(sel<0)h+='<div class="info">點上面任一組，看看乘法怎麼變成連續加法。</div>';
 
   // 交換律：可翻轉卡片 7×2 = 2×7
   var front='', back='';
@@ -151,35 +152,41 @@ function renderLearn(){
 }
 function infoText(i){
   var n=DEMOS[i];
-  var add=[];
-  for(var k=0;k<n;k++)add.push('7');
-  var chain=add.join(' + ');
-  var extra=(n===1)?'7 × 1 就是 1 個 7，也就是 7 本身。':'';
-  return '7 × '+n+' 就是 '+n+' 個 7 連加：'+chain+' = '+(7*n)+'。'+extra+
-    (n>1?'<br>換過來寫 '+n+' × 7 也一樣是 '+(7*n)+'（交換律）。':'');
+  var extra=(n===1)?'也就是 7 本身。':'';
+  return '7 × '+n+' 就是 '+n+' 個 7。圖中每根 7 棒是黃色 5 加 '+2+'，所以拆開算：'
+    +'<br>'+n+' 個 5 是 5 × '+n+' = '+(5*n)+'，'+n+' 個 '+2+' 是 '+2+' × '+n+' = '+(2*n)+'。'
+    +'<br>合起來 '+(5*n)+' + '+(2*n)+' = '+(7*n)+'，所以 7 × '+n+' = '+(7*n)+'。'+extra
+    +(n>1&&n!==7?'<br>換過來寫 '+n+' × 7 也一樣是 '+(7*n)+'（交換律）。':'');
 }
 
 /* ---- 出題 ---- */
 function buildNumOptions(ans,n){
-  var opts=[ans],pool=[];
-  // 干擾項：相鄰 7 的倍數、非 7 倍數
-  var cands=[ans-7,ans+7,ans-1,ans+1,ans-2,ans+2,ans+14,ans-14,n+7,n];
-  cands.forEach(function(v){
-    if(v>0&&v!==ans&&opts.indexOf(v)<0&&pool.indexOf(v)<0)pool.push(v);
-  });
-  shuffle(pool);
-  while(opts.length<4&&pool.length)opts.push(pool.shift());
-  return shuffle(opts);
+  // 干擾項只用 7 的倍數（少一組、多一組、再多/少一組），
+  // 不能靠「不是 7 的倍數」先排除，必須真的算出 7×n。
+  var extra=shuffle([ans-2*7,ans+2*7]).filter(function(v){return v>0});
+  return shuffle([ans,ans-7,ans+7,extra[0]]);
 }
 function buildC(n){
   var correct='7×'+n;
   var alt=(n===7)?null:(n+'×7');
   var opts=[correct];
   if(alt)opts.push(alt);
-  var cands=['7+'+n,'7×'+(n+1),(n+1)+'×7','7×'+(n>2?n-1:n+1)];
+  // 干擾項的值不能等於正確值（例如 2×2 時的 2+2 也等於 4），彼此也不能等值
+  // （7×(n+1) 與 (n+1)×7 同值，只能留一個）。
+  var cands=[
+    ['7+'+n,7+n],
+    ['7×'+(n+1),7*(n+1)],
+    [(n+1)+'×7',(n+1)*7],
+    ['7×'+(n>2?n-1:n+1),7*(n>2?n-1:n+1)],
+    ['7×'+(n+2),7*(n+2)],
+    ['7+'+(n+1),7+n+1]
+  ];
   shuffle(cands);
+  var seen=[7*n];
   for(var i=0;i<cands.length&&opts.length<4;i++){
-    if(opts.indexOf(cands[i])<0)opts.push(cands[i]);
+    if(opts.indexOf(cands[i][0])<0&&seen.indexOf(cands[i][1])<0){
+      opts.push(cands[i][0]);seen.push(cands[i][1]);
+    }
   }
   return {opts:shuffle(opts),correct:correct,alt:alt};
 }
@@ -246,23 +253,19 @@ function renderEnd(){
 function right(txt){
   busy=true;
   say(txt,'ok');
-  CR.delay(function(){qi++;busy=false;renderQ()},1600);
+  CR.delay(function(){qi++;busy=false;renderQ()},2600);
 }
 function wrong(txt,z){Q[qi].miss=1;if(CR.miss(txt,z))busy=true}
-function addChain(n){
-  var a=[];
-  for(var k=0;k<n;k++)a.push('7');
-  return a.join(' + ');
-}
 function feedback(q){
   if(q.t==='C'){
-    return '對了！7×'+q.n+' 就是 '+q.n+' 個 7。寫成 '+q.n+'×7 也一樣多（交換律）。';
+    return '對了！7×'+q.n+' 就是 '+q.n+' 個 7，每根 7 是 5+2。'+(q.n!==7?'寫成 '+q.n+'×7 也一樣多（交換律）。':'');
   }
-  return '對了！7×'+q.n+' = '+addChain(q.n)+' = '+q.ans+'。';
+  // 沿用先看看的 5+2 拆解，不用連加
+  return '對了！每根 7 是 5+2，拆開算：7×'+q.n+' = 5×'+q.n+' + 2×'+q.n+' = '+(5*q.n)+' + '+(2*q.n)+' = '+q.ans+'。';
 }
 function wrongText(q){
-  if(q.t==='C')return '數數看有幾組 7，再選算式。';
-  return '再數數看：7 連續加 '+q.n+' 次，一共是多少？';
+  if(q.t==='C')return '數數看有幾組 7（每根 7 是 5+2），再選算式。';
+  return '想想每根 7 是 5+2：先算 5×'+q.n+'，再算 2×'+q.n+'，合起來是多少？';
 }
 function onDrop(v,z,el){
   if(busy||z.dataset.done)return;

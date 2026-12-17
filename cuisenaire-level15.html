@@ -28,8 +28,8 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 }
 .rod10 .cell{width:var(--u);height:var(--u);border-top:1.1px solid rgba(0,0,0,.3);transition:background .12s}
 .rod10 .cell:first-child{border-top:0}
-.rod10.gone{background:var(--bg);box-shadow:0 0 0 1.5px dashed var(--line)}
-.rod10.gone .cell{background:var(--bg);border-top:1.1px dashed var(--line)}
+.rod10.gone{background:transparent;box-shadow:none;outline:2px dashed rgba(0,0,0,.55);outline-offset:-2px}
+.rod10.gone .cell{background:transparent;border-top:1.1px dashed rgba(0,0,0,.45)}
 
 .rod1{
   display:inline-flex;
@@ -41,8 +41,8 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
   flex-shrink:0;
 }
 .rod1 .cell{width:var(--u);height:var(--u);transition:background .12s}
-.rod1.gone{background:var(--bg);box-shadow:0 0 0 1.5px dashed var(--line)}
-.rod1.gone .cell{background:var(--bg)}
+.rod1.gone{background:transparent;box-shadow:none;outline:2px dashed rgba(0,0,0,.55);outline-offset:-2px}
+.rod1.gone .cell{background:transparent}
 
 .click-rod{cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .1s}
 .click-rod:hover{transform:translateY(-2px)}
@@ -69,6 +69,10 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 .eq{font-size:1.45rem;font-weight:800;letter-spacing:.04em}
 .story{background:var(--soft);padding:10px 12px;border-radius:10px;margin:8px 0;font-weight:600}
 .tens{color:#fb8c00;font-weight:800}
+.demo-fig{--u:9px;margin:6px 0 10px}
+.demo-fig .train{flex-wrap:nowrap;overflow:visible;align-items:flex-end}
+.fig-gap{display:inline-block;width:16px;flex-shrink:0}
+.fig-label{font-weight:800;margin:8px 0 4px}
 </style>
 </head>
 <body>
@@ -87,7 +91,7 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 (function(){
 var SEQ=['A','A','B','A','C','A','D','B','A','C','A','D'];
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,sel=-1;
+var Q=[],qi=0,busy=false,sel=0;
 var pieces=[];
 
 /* ---- 數棒顯示 ---- */
@@ -131,12 +135,22 @@ function renderInteractiveBoard(){
   h+='</div>';
   return h;
 }
-function renderStaticSample(n){
-  var t=Math.floor(n/10), o=n%10;
+function renderGrouped(tSolid,tGone,oSolid,oGone){
   var out='<span class="train">';
-  for(var j=0;j<t;j++) out+=makeRod10(0, false, false);
-  for(var k=0;k<o;k++) out+=makeRod1(0, false, false);
+  for(var j=0;j<tSolid;j++) out+=makeRod10(0, false, false);
+  for(var j2=0;j2<tGone;j2++) out+=makeRod10(0, true, false);
+  if((tSolid+tGone)>0&&(oSolid+oGone)>0) out+='<span class="fig-gap"></span>';
+  for(var k=0;k<oSolid;k++) out+=makeRod1(0, false, false);
+  for(var k2=0;k2<oGone;k2++) out+=makeRod1(0, true, false);
   return out+'</span>';
+}
+function renderStaticSample(n){
+  return renderGrouped(Math.floor(n/10),0,n%10,0);
+}
+// 挖空後：實心＝剩下，虛線＝挖空去掉
+function renderHollowedSample(a,b){
+  var t1=Math.floor(a/10),o1=a%10,t2=Math.floor(b/10),o2=b%10;
+  return renderGrouped(t1-t2,t2,o1-o2,o2);
 }
 function formatNum(n){
   if(n<10)return ''+n;
@@ -164,9 +178,12 @@ function renderLearn(){
 function infoText(i){
   var d=DEMOS[i],a=d[0],b=d[1],s=a-b;
   var t1=Math.floor(a/10),o1=a%10,t2=Math.floor(b/10),o2=b%10;
-  return '<div style="margin-bottom:8px"><b>'+a+' 的數棒：</b>'+t1+' 根橘色十棒、'+o1+' 根白棒。</div>'+
-    '<div style="margin-bottom:8px">'+renderStaticSample(a)+'</div>'+
-    '<div>挖空 <b>'+t2+' 根橘棒</b>和 <b>'+o2+' 根白棒</b>後，剩下 '+(t1-t2)+' 根橘棒、'+(o1-o2)+' 根白棒，就是 <b>'+s+'</b>。</div>';
+  return '<div style="margin-bottom:8px"><b>'+a+' 的數棒：</b>'+t1+' 根橘色十棒、'+o1+' 根白棒。先判斷：個位 '+o1+' ≥ '+o2+'，夠減，不用借位。</div>'+
+    '<div class="fig-label">挖空 '+b+' 後（虛線是挖空去掉的）：</div>'+
+    '<div class="demo-fig">'+renderHollowedSample(a,b)+'</div>'+
+    '<div>分位減：十位 '+t1+' − '+t2+' = '+(t1-t2)+' 個十，個位 '+o1+' − '+o2+' = '+(o1-o2)+'。挖空 <b>'+t2+' 根橘棒</b>和 <b>'+o2+' 根白棒</b>後，剩下 '+(t1-t2)+' 根橘棒、'+(o1-o2)+' 根白棒，合起來 '+(t1-t2)*10+' + '+(o1-o2)+' = <b>'+s+'</b>。</div>'+
+    '<div class="fig-label">剩下 '+s+'：</div>'+
+    '<div class="demo-fig">'+renderStaticSample(s)+'</div>';
 }
 
 /* ---- 出題（不借位） ---- */
@@ -251,7 +268,7 @@ function onDrop(v,z,el){
   if(+v===q.ans){
     z.innerHTML=formatNum(q.ans);
     z.dataset.done=1;el.remove();
-    right('對了！'+q.a+' − '+q.b+' ＝ '+q.ans+'！');
+    right('對了！'+q.a+' − '+q.b+' ＝ '+q.ans+'！十位 '+q.t1+' − '+q.t2+' = '+(q.t1-q.t2)+' 個十，個位 '+q.o1+' − '+q.o2+' = '+(q.o1-q.o2)+'。');
   }else{
     wrong('再看看數棒去掉 '+q.b+' 之後還剩多少，重新選一個答案。',z);
   }

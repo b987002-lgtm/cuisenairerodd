@@ -111,7 +111,7 @@ var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a',
 var N=['','白','紅','淺綠','紫','黃','深綠','黑','棕','深藍','橙'];
 var SEQ=['A','A','A','B','A','C','A','D','A','B','A','C'];
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,sel=-1;
+var Q=[],qi=0,busy=false,sel=0;
 
 /* ---- 數棒顯示 ---- */
 function smallRod(n){
@@ -179,10 +179,10 @@ function infoText(i){
   var bh=Math.floor(b/100),bt=Math.floor((b%100)/10),bo=b%10;
   return vertCalc(a,b)+
     '<div style="margin-top:10px">'+
-    '百位：'+ah+' + '+bh+' = '+(ah+bh)+'（'+(ah+bh)+' 塊黃色方塊）<br>'+
-    '十位：'+at+' + '+bt+' = '+(at+bt)+'（'+(at+bt)+' 根橘棒）<br>'+
+    '百位：'+ah+' + '+bh+' = '+(ah+bh)+' 個百，也就是 '+(ah+bh)*100+'<br>'+
+    '十位：'+at+' + '+bt+' = '+(at+bt)+' 個十，也就是 '+(at+bt)*10+'<br>'+
     '個位：'+ao+' + '+bo+' = '+(ao+bo)+'（'+(ao+bo)+' 格小棒）<br>'+
-    '合起來就是 '+s+'。'+
+    '合起來 '+(ah+bh)*100+' + '+(at+bt)*10+' + '+(ao+bo)+' = '+s+'。'+
     '</div>';
 }
 

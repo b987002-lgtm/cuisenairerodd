@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>橘色十棒到 100｜積木玩數學</title>
-<meta name="description" content="給小朋友玩的古氏數棒互動練習頁。用橘色 10 棒排出 60、70、80、90、100，排完後按確認才進入下一關。湊到 100 時會變成黃色百格板，提示進位到百位。">
+<meta name="description" content="給小朋友玩的古氏數棒互動練習頁。先看 10 到 100，再用橘色 10 棒排出 30、40、50、60、70、80、90、100，排完後按確認才進入下一題。湊到 100 時會變成黃色百格板，提示進位到百位。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="common.css?v=4">
 <style>
@@ -16,12 +16,14 @@ h2{font-size:1.1rem;margin:0 0 10px}
 .tabs button,.btn{padding:10px 16px;border-radius:12px;border:2px solid var(--accent);background:transparent;color:var(--fg);font:700 1rem inherit;font-family:inherit;cursor:pointer;line-height:1.25;text-align:center}
 .tabs button{min-height:3.2em}
 .btn.sm{padding:6px 12px;font-size:.88rem;border-radius:10px}
-.rod{display:inline-flex;flex-direction:column-reverse;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(0,0,0,.55);vertical-align:bottom;background:var(--c)}
+.rod{display:inline-flex;flex-direction:column-reverse;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(0,0,0,.55);vertical-align:bottom;background:var(--c);flex-shrink:0}
 .cell{width:var(--u);height:var(--u);border-top:1.2px solid rgba(0,0,0,.3)}
 .cell:last-child{border-top:0}
-.train{display:inline-flex;align-items:flex-end;flex-wrap:nowrap;gap:3px;max-width:100%;overflow-x:auto;padding-bottom:2px}
+.train{display:inline-flex;align-items:flex-end;flex-wrap:nowrap;gap:3px;max-width:100%;overflow-x:auto;padding-bottom:2px;flex-shrink:0}
 .gap5{display:inline-block;width:14px;flex-shrink:0;min-height:calc(var(--u)*10)}
-.pair-row{display:flex;align-items:flex-end;gap:8px;flex-wrap:nowrap;overflow-x:auto;margin:8px 0;padding:8px;border-radius:10px;border:2px solid transparent;cursor:pointer}
+.pair-row{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;overflow:visible;--u:clamp(10px,3vw,15px);margin:8px 0;padding:8px;border-radius:10px;border:2px solid transparent;cursor:pointer}
+.pair-row .val{flex-shrink:0}
+.board-wrap{display:inline-flex;align-items:center;gap:8px;flex-shrink:0}
 .pair-row[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
 /* 讓數字與箭頭在數棒高度中間垂直居中 */
 .val{align-self:center}
@@ -31,7 +33,7 @@ h2{font-size:1.1rem;margin:0 0 10px}
 .zone{min-width:calc(var(--u)*2);min-height:calc(var(--u) + 20px);border:3px dashed var(--accent);border-radius:8px;display:flex;align-items:flex-end;justify-content:center;padding:6px;font-size:1.2rem;font-weight:800;opacity:.95;flex-wrap:nowrap;gap:3px;overflow-x:auto}
 .zone.hot{background:var(--soft);border-style:solid}
 .zone.shake{animation:sh .4s}
-.zone.wide{width:100%;min-height:calc(var(--u)*11);justify-content:flex-start;align-items:flex-end;align-content:flex-end}
+.zone.wide{width:100%;min-height:calc(var(--u)*11);justify-content:flex-start;align-items:flex-end;align-content:flex-end;flex-wrap:wrap;overflow:visible}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .dr{cursor:grab;touch-action:none;user-select:none;padding:4px;border-radius:8px;border:2px solid transparent}
@@ -60,7 +62,7 @@ h2{font-size:1.1rem;margin:0 0 10px}
   <a href="index.html" class="home-btn">← 積木玩數學 <span class="zy" style="font-size:.75rem;font-weight:500">ㄏㄨㄟˊ ㄕㄡˇ ㄧㄝˋ</span> <span class="en" style="font-size:.75rem;font-weight:500">Home</span></a>
 </div>
 <h1 class="bilingual"><div class="zh">關卡 9：橘色十棒到 100</div><div class="zy">ㄍㄨㄢ ㄎㄚˇ ㄐㄧㄡˇ：ㄔㄥˊ ㄙㄜˋ ㄕˊ ㄅㄤˋ ㄉㄠˋ 100</div><div class="en">Level 9: Orange Tens to 100</div></h1>
-<p class="sub bilingual"><span class="zh">一根橘棒是 10。排出 60、70、80、90、100，排完後按「確認」才進入下一題。湊到 100 會變成黃色百格板。</span><br><span class="zy">ㄧ ㄍㄣ ㄐㄩˊ ㄅㄤˋ ㄕˋ 10。ㄆㄞˊ ㄔㄨ 60、70、80、90、100，ㄆㄞˊ ㄨㄢˊ ㄏㄡˋ ㄢˋ「ㄑㄩㄝˋ ㄖㄣˋ」ㄘㄞˊ ㄐㄧㄣˋ ㄖㄨˋ ㄒㄧㄚˋ ㄧ ㄊㄧˊ。</span><br><span class="en">One orange rod is 10. Build 60–100 and press Confirm when done. At 100 it becomes a yellow hundred board.</span></p>
+<p class="sub bilingual"><span class="zh">一根橘棒是 10。先看 10 到 100，練習排出 30、40、50、60、70、80、90、100，排完後按「確認」才進入下一題。湊到 100 會變成黃色百格板。</span><br><span class="zy">ㄧ ㄍㄣ ㄐㄩˊ ㄅㄤˋ ㄕˋ 10。ㄒㄧㄢ ㄎㄢˋ 10 ㄉㄠˋ 100，ㄌㄧㄢˋ ㄒㄧˊ ㄆㄞˊ ㄔㄨ 30、40、50、60、70、80、90、100，ㄆㄞˊ ㄨㄢˊ ㄏㄡˋ ㄢˋ「ㄑㄩㄝˋ ㄖㄣˋ」ㄘㄞˊ ㄐㄧㄣˋ ㄖㄨˋ ㄒㄧㄚˋ ㄧ ㄊㄧˊ。</span><br><span class="en">One orange rod is 10. Look at 10 to 100 first, then build 30, 40, 50, 60, 70, 80, 90 and 100 and press Confirm when done. At 100 it becomes a yellow hundred board.</span></p>
 <div class="tabs"><button id="tL" aria-pressed="true">先看看<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄒㄧㄢ ㄎㄢˋ ㄎㄢˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Look first</span></button><button id="tP" aria-pressed="false">開始練習<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Practice</span></button></div>
 <section id="learn"></section>
 <section id="play" hidden></section>
@@ -71,7 +73,7 @@ h2{font-size:1.1rem;margin:0 0 10px}
 var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
 var SEQ=['A','A','A','A','A','B','A','B','A','C','A','B']; // 12 題
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,sel=-1,placed=0;
+var Q=[],qi=0,busy=false,sel=0,placed=0;
 function orange(){
   var h='<span class="rod" style="--c:#fb8c00" aria-label="橘棒 10">';
   for(var i=0;i<10;i++)h+='<span class="cell"></span>';
@@ -117,8 +119,7 @@ function renderLearn(){
     h+='<strong class="val" style="min-width:3em">'+formatTens(v)+'</strong>';
     h+=orangeTrain(n);
     if(v===100){
-      h+='<span class="arrow-inline" style="margin:0 6px;opacity:.7;flex-shrink:0">→</span>';
-      h+=board100();
+      h+='<span class="board-wrap"><span class="arrow-inline" style="opacity:.7;flex-shrink:0">→</span>'+board100()+'</span>';
     }
     h+='</div>';
   });
@@ -156,7 +157,8 @@ function makeQ(code,prev){
     q.mode='split';
     if(q.need<=5){q.need=rnd(6,10);q.target=q.need*10}
     q.ans=q.need-5;
-    q.opts=shuffle([q.ans,1,2,3,4,5].filter(function(x,i,a){return a.indexOf(x)===i}).slice(0,4));
+    var pool=[1,2,3,4,5].filter(function(x){return x!==q.ans});
+    q.opts=shuffle([q.ans].concat(shuffle(pool).slice(0,3)));
   }
   return q;
 }
@@ -189,7 +191,7 @@ function renderQ(){
   var q=Q[qi],h=CR.dots(Q.length,qi);
   placed=0;
   if(q.mode==='build'){
-    h+='<h2>排出 '+formatTens(q.target)+'（需要 '+q.need+' 根橘棒）</h2>';
+    h+='<h2>用橘棒排出 '+formatTens(q.target)+'</h2>';
     h+='<div class="zone wide" data-drop="1" id="bench">'+renderBench()+'</div>';
     h+='<p class="cnt" id="cnt">已放 0 根</p>';
     h+='<p class="arrow">點一下或拖曳拿橘棒，排好後按「確認」：</p>';
@@ -234,9 +236,9 @@ function checkBuild(){
     else if(q.need>5)extra='（5 + '+(q.need-5)+'）';
     right('對了！'+q.need+' 根橘棒 = '+q.target+'。'+extra);
   }else if(placed<q.need){
-    wrong('現在只有 '+placed+' 根（= '+(placed*10)+'），還差 '+(q.need-placed)+' 根，再放上去後按「確認」！',bench);
+    wrong('現在是 '+placed+' 根（= '+(placed*10)+'），還沒到 '+q.target+'，再放橘棒上去後按「確認」！',bench);
   }else{
-    wrong('放太多了！現在有 '+placed+' 根（= '+(placed*10)+'），只要 '+q.need+' 根，按「重排」再試一次。',bench);
+    wrong('放太多了！現在有 '+placed+' 根（= '+(placed*10)+'），已經超過 '+q.target+'，按「重排」再試一次。',bench);
   }
 }
 function onDrop(v,z,el){

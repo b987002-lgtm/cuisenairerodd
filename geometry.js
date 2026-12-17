@@ -7,9 +7,9 @@ var GeometryActivity=(function(){
     quadrilateral:{name:'四邊形',points:'25,20 95,15 110,90 15,100',alt:'有 4 條直邊的閉合圖形'},
     rectangle:{name:'長方形',points:'15,30 105,30 105,90 15,90',alt:'對邊一樣長的四邊形圖'},
     square:{name:'正方形',points:'30,20 90,20 90,80 30,80',alt:'有 4 條一樣長的邊的四邊形圖'},
-    parallelogram:{name:'平行四邊形',points:'35,25 110,25 85,95 10,95',alt:'兩組對邊平行的四邊形圖'},
+    parallelogram:{name:'平行四邊形',points:'38,34 114,34 84,86 8,86',alt:'兩組對邊平行的四邊形圖'},
     trapezoid:{name:'梯形',points:'35,25 85,25 110,95 10,95',alt:'只有一組對邊平行的四邊形圖'},
-    rhombus:{name:'菱形',points:'60,10 105,58 60,106 15,58',alt:'有 4 條一樣長的邊、斜斜的四邊形圖'},
+    rhombus:{name:'菱形',points:'60,8 98,60 60,112 22,60',alt:'有 4 條一樣長的邊、沒有直角的四邊形圖'},
     isosceles:{name:'等腰三角形',points:'60,12 105,98 15,98',alt:'有兩條邊一樣長的三角形圖'},
     equilateral:{name:'等邊三角形',points:'60,14 108,96 12,96',alt:'有三條邊一樣長的三角形圖'},
     scalene:{name:'不等邊三角形',points:'35,15 110,90 12,98',alt:'三條邊都不一樣長的三角形圖'}
@@ -51,7 +51,10 @@ var GeometryActivity=(function(){
       var on=!fill||fill(x,y);
       cells+='<rect x="'+(20+x*18)+'" y="'+(15+y*18)+'" width="18" height="18" class="'+(on?'geo-cell-on':'geo-cell')+'"/>';
     }
-    return '<svg class="geo-svg" viewBox="0 0 140 120" role="img" aria-label="方格圖">'+cells+'<text x="'+(20+cols*9)+'" y="11" text-anchor="middle" class="geo-text">'+cols+'</text><text x="12" y="'+(20+rows*9)+'" text-anchor="middle" class="geo-text">'+rows+'</text></svg>';
+    return '<svg class="geo-svg" viewBox="0 0 140 120" role="img" aria-label="方格圖">'+cells
+      +rightMarks(20,15,20+cols*18,15+rows*18)
+      +'<text x="'+(20+cols*9)+'" y="'+(19+rows*9)+'" text-anchor="middle" class="geo-text geo-right-label">直角</text>'
+      +'<text x="'+(20+cols*9)+'" y="11" text-anchor="middle" class="geo-text">'+cols+'</text><text x="12" y="'+(20+rows*9)+'" text-anchor="middle" class="geo-text">'+rows+'</text></svg>';
   }
   function numQ(prompt,visual,answer,wrongs,feedback,unit){
     return q(prompt,visual,answer+' '+unit,options(answer+' '+unit,wrongs.map(function(v){return v+' '+unit;})),feedback);
@@ -69,19 +72,21 @@ var GeometryActivity=(function(){
       +'<text x="'+(x+W-CW+8)+'" y="'+(y+H-CH/2)+'" text-anchor="middle" class="geo-text">'+cutH+'</text>');
   }
   function axisShape(id,axes){
-    var lines='';
-    if(id==='square')lines='<path d="M70 8 L70 92 M28 50 L112 50 M38 18 L102 82 M102 18 L38 82" class="geo-axis"/>';
-    else if(id==='rectangle')lines='<path d="M70 18 L70 102 M13 60 L127 60" class="geo-axis"/>';
+    var lines='',marks='';
+    if(id==='square'){lines='<path d="M70 8 L70 92 M28 50 L112 50 M38 18 L102 82 M102 18 L38 82" class="geo-axis"/>';
+      marks=rightMarks(40,20,100,80)+'<text x="70" y="54" text-anchor="middle" class="geo-text geo-right-label">直角</text>';}
+    else if(id==='rectangle'){lines='<path d="M70 18 L70 102 M13 60 L127 60" class="geo-axis"/>';
+      marks=rightMarks(25,30,115,90)+'<text x="70" y="64" text-anchor="middle" class="geo-text geo-right-label">直角</text>';}
     else if(id==='equilateral')lines='<path d="M70 4 L70 106 M126.6 100.9 L37.4 50.1 M13.4 100.9 L102.6 50.1" class="geo-axis"/>';
-    return svg('<g transform="translate(10 0)"><polygon points="'+SHAPES[id].points+'" class="geo-shape"/></g>'+lines);
+    return svg('<g transform="translate(10 0)"><polygon points="'+SHAPES[id].points+'" class="geo-shape"/></g>'+lines+marks);
   }
   function halfShape(kind){
     if(kind==='leftTriangle')return svg('<polygon points="70,15 70,105 25,105" class="geo-shape"/><path d="M70 5 L70 115" class="geo-axis"/>');
     if(kind==='rightTriangle')return svg('<polygon points="70,15 115,105 70,105" class="geo-shape"/>');
     if(kind==='wrongTriangle')return svg('<polygon points="98,15 115,105 70,105" class="geo-shape"/>');
-    if(kind==='leftRect')return svg('<rect x="25" y="25" width="45" height="70" class="geo-shape"/><path d="M70 5 L70 115" class="geo-axis"/>');
-    if(kind==='rightRect')return svg('<rect x="70" y="25" width="45" height="70" class="geo-shape"/>');
-    if(kind==='wrongRect')return svg('<rect x="70" y="45" width="45" height="50" class="geo-shape"/>');
+    if(kind==='leftRect')return svg('<rect x="25" y="25" width="45" height="70" class="geo-shape"/>'+rightMarks(25,25,70,95)+'<text x="47" y="64" text-anchor="middle" class="geo-text geo-right-label">直角</text><path d="M70 5 L70 115" class="geo-axis"/>');
+    if(kind==='rightRect')return svg('<rect x="70" y="25" width="45" height="70" class="geo-shape"/>'+rightMarks(70,25,115,95)+'<text x="92" y="64" text-anchor="middle" class="geo-text geo-right-label">直角</text>');
+    if(kind==='wrongRect')return svg('<rect x="70" y="45" width="45" height="50" class="geo-shape"/>'+rightMarks(70,45,115,95)+'<text x="92" y="74" text-anchor="middle" class="geo-text geo-right-label">直角</text>');
     return svg('<text x="70" y="82" text-anchor="middle" style="font-size:64px;font-weight:900;fill:var(--ink)">'+kind+'</text>');
   }
   function symExample(kind){
@@ -169,11 +174,12 @@ var GeometryActivity=(function(){
       marks=rightMarks(60-w/2,60-hh/2,60+w/2,60+hh/2)+'<text x="60" y="64" text-anchor="middle" class="geo-text">直角</text>';
       rotate=0;
     }else if(id==='rhombus'){
-      var dx=pick([38,44,50]),dy=pick([40,46,52]);
-      if(dx===dy)dy+=6;
+      /* 兩條對角線長短明顯不同，角明顯不是直角，不會像斜放的近正方形。 */
+      var diag=pick([[34,52],[52,34],[38,54],[54,38],[32,48],[48,32]]),dx=diag[0],dy=diag[1];
       p=[[60,60-dy],[60+dx,60],[60,60+dy],[60-dx,60]];
     }else if(id==='parallelogram'){
-      var slant=pick([16,22,28]),pw=pick([60,68,76]),ph=pick([52,60,68]);
+      /* 一般平行四邊形：上下邊明顯比斜邊長，不是近正方形也不是菱形，所以沒有對稱軸。 */
+      var slant=pick([24,28,30]),pw=pick([72,76,80]),ph=pick([42,46,50]);
       var x0=60-(pw+slant)/2,y0=60-ph/2;
       p=[[x0+slant,y0],[x0+slant+pw,y0],[x0+pw,y0+ph],[x0,y0+ph]];
     }else if(id==='trapezoid'){
@@ -241,7 +247,7 @@ var GeometryActivity=(function(){
     var inner='<rect x="'+x+'" y="'+y+'" width="'+W+'" height="'+H+'" class="geo-shape"/>'
       +rightMarks(x,y,r1(x+W),r1(y+H));
     if(opts.diagonal)inner+='<path d="M'+x+' '+y+' L'+r1(x+W)+' '+r1(y+H)+'" class="geo-dash"/>';
-    else inner+='<text x="62" y="64" text-anchor="middle" class="geo-text">直角</text>';
+    inner+='<text x="62" y="64" text-anchor="middle" class="geo-text geo-right-label">直角</text>';
     inner+='<text x="62" y="'+r1(y-5)+'" text-anchor="middle" class="geo-text">'+(opts.topLabel!==undefined?opts.topLabel:l)+'</text>'
       +'<text x="'+r1(x+W+11)+'" y="64" text-anchor="middle" class="geo-text">'+(opts.sideLabel!==undefined?opts.sideLabel:w)+'</text>';
     return svg(inner);
@@ -295,41 +301,129 @@ var GeometryActivity=(function(){
     if(kind==='leftTriangle')return svg('<polygon points="70,'+top+' 70,'+bottom+' '+(70-W)+','+bottom+'" class="geo-shape"/><path d="M70 5 L70 115" class="geo-axis"/>');
     if(kind==='rightTriangle')return svg('<polygon points="70,'+top+' '+(70+W)+','+bottom+' 70,'+bottom+'" class="geo-shape"/>');
     if(kind==='wrongTriangle')return svg('<polygon points="'+(70+Math.round(W*0.6))+','+top+' '+(70+W)+','+bottom+' 70,'+bottom+'" class="geo-shape"/>');
-    if(kind==='leftRect')return svg('<rect x="'+(70-W)+'" y="'+top+'" width="'+W+'" height="'+H+'" class="geo-shape"/><path d="M70 5 L70 115" class="geo-axis"/>');
-    if(kind==='rightRect')return svg('<rect x="70" y="'+top+'" width="'+W+'" height="'+H+'" class="geo-shape"/>');
-    return svg('<rect x="70" y="'+r1(top+H*0.3)+'" width="'+W+'" height="'+r1(H*0.7)+'" class="geo-shape"/>');
+    if(kind==='leftRect')return svg('<rect x="'+(70-W)+'" y="'+top+'" width="'+W+'" height="'+H+'" class="geo-shape"/>'
+      +rightMarks(70-W,top,70,bottom)+'<text x="'+(70-W/2)+'" y="64" text-anchor="middle" class="geo-text geo-right-label">直角</text>'
+      +'<path d="M70 5 L70 115" class="geo-axis"/>');
+    if(kind==='rightRect')return svg('<rect x="70" y="'+top+'" width="'+W+'" height="'+H+'" class="geo-shape"/>'
+      +rightMarks(70,top,70+W,bottom)+'<text x="'+(70+W/2)+'" y="64" text-anchor="middle" class="geo-text geo-right-label">直角</text>');
+    return svg('<rect x="70" y="'+r1(top+H*0.3)+'" width="'+W+'" height="'+r1(H*0.7)+'" class="geo-shape"/>'
+      +rightMarks(70,r1(top+H*0.3),70+W,bottom)+'<text x="'+(70+W/2)+'" y="'+r1(top+H*0.65+4)+'" text-anchor="middle" class="geo-text geo-right-label">直角</text>');
   }
   function emojiFigure(e){
     return svg('<text x="70" y="82" text-anchor="middle" style="font-size:64px;font-weight:900;fill:var(--ink)">'+e+'</text>');
   }
+  /* 示範圖：邊長數字標在邊外側；等長記號（短線）／平行記號（箭頭）標在邊上，
+     記號相同表示一樣長／互相平行。正方形／長方形另標四個直角記號與「直角」。
+     圖形大小依標示數字等比例繪製（座標已逐邊核對）。 */
+  function demoFigure(points,labels,ticks,arrows,opts){
+    opts=opts||{};
+    var cx=0,cy=0;
+    points.forEach(function(p){cx+=p[0];cy+=p[1];});
+    cx/=points.length;cy/=points.length;
+    var inner='<polygon points="'+points.map(function(p){return p[0]+','+p[1];}).join(' ')+'" class="geo-shape"/>';
+    var marks='';
+    points.forEach(function(a,idx){
+      var b=points[(idx+1)%points.length];
+      var mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+      var dx=b[0]-a[0],dy=b[1]-a[1],len=Math.sqrt(dx*dx+dy*dy);
+      var ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
+      if((mx-cx)*nx+(my-cy)*ny<0){nx=-nx;ny=-ny;}
+      if(labels&&labels[idx]!=='')inner+='<text x="'+r1(mx+nx*11)+'" y="'+r1(my+ny*11+4)+'" text-anchor="middle" class="geo-text">'+labels[idx]+'</text>';
+      var t=ticks?ticks[idx]:0,k,off,px,py;
+      for(k=0;k<t;k++){
+        off=(k-(t-1)/2)*7;px=mx+ux*off;py=my+uy*off;
+        marks+='<path d="M'+r1(px-nx*5)+' '+r1(py-ny*5)+' L'+r1(px+nx*5)+' '+r1(py+ny*5)+'" style="stroke:#5b21b6;stroke-width:2.5;fill:none"/>';
+      }
+      var ar=arrows?arrows[idx]:0;
+      for(k=0;k<ar;k++){
+        off=(k-(ar-1)/2)*13;px=mx+ux*off;py=my+uy*off;
+        marks+='<path d="M'+r1(px-ux*4+nx*5)+' '+r1(py-uy*4+ny*5)+' L'+r1(px+ux*6)+' '+r1(py+uy*6)+' L'+r1(px-ux*4-nx*5)+' '+r1(py-uy*4-ny*5)+'" style="stroke:#5b21b6;stroke-width:2.5;fill:none"/>';
+      }
+    });
+    if(opts.rightAngles){
+      var xs=points.map(function(p){return p[0];}),ys=points.map(function(p){return p[1];});
+      inner+=rightMarks(Math.min.apply(null,xs),Math.min.apply(null,ys),Math.max.apply(null,xs),Math.max.apply(null,ys));
+      inner+='<text x="'+r1(cx)+'" y="'+r1(cy+4)+'" text-anchor="middle" class="geo-text">直角</text>';
+    }
+    return svg(inner+marks);
+  }
+  /* 示範卡：[按鈕名稱, 圖, 圖下說明（看圖判斷）, 下方說明（定義＋一步計算）]，
+     圖下與下方不再重複同一句；長寬只標在圖上，算式寫在說明裡。 */
   function demosFor(level){
     var data={
-      1:[['三條直線','triangle','三角形由三條直線組成。'],['三個頂點','skinny','三角形有三個頂點，胖瘦不同還是三角形。'],['閉合圖形','triangle','三角形是閉合圖形，邊要連起來。']],
-      2:[['等邊三角形','equilateral','三邊一樣長，是等邊三角形。'],['等腰三角形','isosceles','兩邊一樣長，是等腰三角形。'],['不等邊三角形','scalene','三邊都不一樣長，是不等邊三角形。']],
-      3:[['四條邊','quadrilateral','四邊形有四條邊、四個頂點。'],['對邊','parallelogram','面對面的邊叫做對邊。'],['平行','trapezoid','梯形只有一組對邊平行。']],
-      4:[['正方形','square','正方形四邊一樣長。'],['平行四邊形','parallelogram','平行四邊形兩組對邊都平行。'],['梯形','trapezoid','梯形只有一組對邊平行。']],
-      5:[['周長','rectangle','周長是繞圖形一圈的長度，把所有邊長加起來。'],['長方形','rectangle','長方形周長＝（長＋寬）×2。'],['正方形','square','正方形周長＝邊長×4。']],
-      6:[['面積','rectangle','面積是圖形占多大地方，用平方公分表示。'],['長方形','rectangle','長方形面積＝長×寬。'],['正方形','square','正方形面積＝邊長×邊長。']],
-      7:[['分解','rectangle','L 形可以切成兩個長方形，面積相加。'],['組合','parallelogram','兩個一樣大的三角形可以拼成四邊形。'],['周長','square','組合後周長只算外框，拼合的邊不算。']],
-      8:[['對稱','isosceles','沿對稱軸對摺，兩邊完全重合。'],['正方形','square','正方形有 4 條對稱軸。'],['長方形','rectangle','長方形有 2 條對稱軸。']]
+      1:[
+        ['三條直線',shape('triangle'),'數一數：有 3 條直直的邊。','三角形由三條直線組成。'],
+        ['三個頂點',shape('skinny'),'數尖點：有 3 個頂點。','胖瘦不同還是三角形；三角形有三個頂點。'],
+        ['閉合圖形',shape('triangle'),'三邊頭尾連起來，沒有缺口。','三角形是閉合圖形，邊要全部連起來。']
+      ],
+      2:[
+        ['等邊三角形',demoFigure([[70,20],[112,93],[28,93]],[6,6,6],[1,1,1],null),
+          '三邊都是 6，短線記號都一樣。','判斷：三邊一樣長 → 等邊三角形。'],
+        ['等腰三角形',demoFigure([[70,18],[106,94],[34,94]],[7,6,7],[1,0,1],null),
+          '兩邊都是 7（記號相同），底邊 6 不一樣。','判斷：有兩邊一樣長 → 等腰三角形。'],
+        ['不等邊三角形',labeledTriangle([6,8,9]),
+          '三邊是 6、8、9，都不一樣長。','判斷：三邊都不一樣長 → 不等邊三角形。'],
+        ['不是等腰',labeledTriangle([7,8,6]),
+          '看起來差不多，但三邊是 7、8、6。','判斷要看邊長數字：沒有兩邊一樣長 → 不是等腰三角形。']
+      ],
+      3:[
+        ['四條邊',shape('quadrilateral'),'數一數：4 條邊、4 個頂點。','四邊形有四條邊、四個頂點；面對面的邊叫做對邊。'],
+        ['平行四邊形',demoFigure([[48,36],[120,36],[93,72],[21,72]],[8,5,8,5],null,[1,2,1,2]),
+          '箭頭記號相同的是平行邊：上下一組、左右一組。','兩組對邊都平行 → 平行四邊形；對邊一樣長，8 和 8、5 和 5。'],
+        ['梯形',demoFigure([[48,32],[88,32],[124,80],[34,80]],[4,6,9,5],null,[1,0,1,0]),
+          '只有上下兩邊有相同箭頭，左右兩邊不平行。','只有一組對邊平行 → 梯形。'],
+        ['長方形',demoFigure([[30,35],[110,35],[110,85],[30,85]],[8,5,8,5],null,[1,2,1,2],{rightAngles:true}),
+          '對邊一樣長（8 和 8、5 和 5），四個角都是直角。','兩組對邊平行又一樣長、四角直角 → 長方形。'],
+        ['菱形',demoFigure([[70,14],[106,62],[70,110],[34,62]],[6,6,6,6],[1,1,1,1],null),
+          '四邊都是 6，短線記號都一樣，角上沒有紅色直角記號。','四邊一樣長、沒有直角 → 菱形；它也是兩組對邊平行的四邊形。']
+      ],
+      4:[
+        ['正方形',demoFigure([[40,30],[100,30],[100,90],[40,90]],[6,6,6,6],[1,1,1,1],null,{rightAngles:true}),
+          '四邊都是 6，四個角都是直角。','四邊一樣長、四角直角 → 正方形。'],
+        ['長方形',demoFigure([[29.5,42],[110.5,42],[110.5,78],[29.5,78]],[9,4,9,4],null,[1,2,1,2],{rightAngles:true}),
+          '對邊一樣長、四角直角，但 9 和 4 不一樣長。','符合長方形條件 → 長方形；四邊不全一樣長，所以不是正方形。'],
+        ['正方形也是長方形',demoFigure([[45,35],[95,35],[95,85],[45,85]],[5,5,5,5],null,[1,2,1,2],{rightAngles:true}),
+          '正方形對邊平行、一樣長、四角直角，長方形的條件全符合。','所以正方形也是長方形；但長方形不一定是正方形。'],
+        ['菱形',demoFigure([[70,16],[103,60],[70,104],[37,60]],[5,5,5,5],[1,1,1,1],null),
+          '四邊都是 5，角上沒有紅色直角記號。','四邊一樣長、沒有直角 → 菱形，不是正方形。'],
+        ['平行四邊形',demoFigure([[50,30],[120,30],[84,78],[14,78]],[7,6,7,6],null,[1,2,1,2]),
+          '箭頭記號相同的是平行邊，共有兩組。','兩組對邊都平行 → 平行四邊形；對邊一樣長，7 和 7、6 和 6。'],
+        ['梯形',demoFigure([[40,35],[90,35],[90,75],[10,75]],[5,4,8,5],null,[1,0,1,0]),
+          '只有上下兩邊有相同箭頭，左右兩邊不平行。','只有一組對邊平行 → 梯形，不是平行四邊形。']
+      ],
+      5:[
+        ['周長',labeledRect(7,4),'沿著外框繞一圈，把四邊加起來。','7＋4＋7＋4＝22，周長是 22 公分。'],
+        ['長方形',labeledRect(8,5),'長方形對邊一樣長，長和寬各有兩條。','周長＝（長＋寬）×2＝（8＋5）×2＝26 公分。'],
+        ['正方形',labeledSquare(7),'正方形四邊一樣長。','周長＝邊長×4＝7×4＝28 公分。'],
+        ['三角形',labeledTriangle([5,6,8]),'三角形的三邊都加起來。','周長＝5＋6＋8＝19 公分。'],
+        ['等邊三角形',labeledTriangle([6,6,6]),'等邊三角形三邊一樣長。','周長＝6×3＝18 公分。']
+      ],
+      6:[
+        ['面積',gridShape(4,3),'一排 4 格，有 3 排。','面積＝4×3＝12 平方公分。'],
+        ['長方形',labeledRect(8,5),'面積是圖形占多大地方。','長方形面積＝長×寬＝8×5＝40 平方公分。'],
+        ['正方形',labeledSquare(6),'正方形四邊一樣長。','面積＝邊長×邊長＝6×6＝36 平方公分。'],
+        ['三角形一半',labeledRect(8,6,{diagonal:true}),'斜線把長方形分成兩個一樣大的三角形。','長方形面積 8×6＝48，一個三角形是 48÷2＝24 平方公分。']
+      ],
+      7:[
+        ['L形面積',lShape(6,6,3,3),'沿虛線切成上下兩塊，兩塊面積相加。','面積＝6×3＋3×3＝18＋9＝27 平方公分。'],
+        ['拼合面積',svg('<polygon points="40,32 120,32 90,72 10,72" class="geo-shape"/><path d="M40 32 L90 72" class="geo-dash"/><text x="83" y="49" text-anchor="middle" class="geo-text">15</text><text x="47" y="63" text-anchor="middle" class="geo-text">15</text>'),
+          '虛線兩邊是兩個一樣大的三角形，各 15 平方公分。','拼合後面積＝15＋15＝30 平方公分，面積相加不會消失。'],
+        ['三角形面積',labeledRect(9,6,{diagonal:true}),'沿斜線切成兩個一樣大的三角形。','一個三角形面積＝9×6÷2＝27 平方公分。'],
+        ['組合周長',svg('<rect x="25" y="35" width="90" height="45" class="geo-shape"/>'+rightMarks(25,35,70,80)+rightMarks(70,35,115,80)+'<text x="47" y="62" text-anchor="middle" class="geo-text geo-right-label">直角</text><text x="92" y="62" text-anchor="middle" class="geo-text geo-right-label">直角</text><path d="M70 35 L70 80" class="geo-dash"/><text x="70" y="28" text-anchor="middle" class="geo-text">8</text><text x="124" y="62" text-anchor="middle" class="geo-text">4</text>'),
+          '兩個正方形拼合，中間虛線在裡面，不算外框。','周長只算外框：（8＋4）×2＝24 公分。'],
+        ['L形周長',lShape(7,6,3,2),'沿外框繞一圈，六條邊都加起來。','7＋4＋3＋2＋4＋6＝26，周長是 26 公分。']
+      ],
+      8:[
+        ['對稱',svg('<polygon points="70,16 112,100 28,100" class="geo-shape"/><path d="M70 6 L70 110" class="geo-axis"/>'),'等腰三角形沿虛線對摺，兩邊完全重合。','虛線叫做對稱軸，這是線對稱圖形。'],
+        ['正方形',axisShape('square','vhd'),'上下、左右和兩條斜線都能對摺重合。','數虛線有 4 條，正方形有 4 條對稱軸。'],
+        ['長方形',axisShape('rectangle','vh'),'上下、左右對摺能重合，斜線對摺不行。','長方形有 2 條對稱軸。'],
+        ['等邊三角形',axisShape('equilateral','e'),'每個頂點到對邊中點都能對摺重合。','等邊三角形有 3 條對稱軸。'],
+        ['不是對稱',svg('<polygon points="40,32 130,32 100,88 10,88" class="geo-shape"/>'),'圖中這種一般平行四邊形，不管沿哪條線對摺，兩邊都不能完全重合。','一般平行四邊形沒有對稱軸，不是線對稱圖形；長方形、正方形、菱形是特別的平行四邊形，它們有對稱軸。'],
+        ['補另一半',svg('<polygon points="70,16 70,100 28,100" class="geo-shape"/><polygon points="70,16 112,100 70,100" class="geo-dash"/><path d="M70 6 L70 110" class="geo-axis"/>'),'左邊是半個等腰三角形，右邊虛線是照鏡子補上的另一半。','補另一半時，離對稱軸多遠，另一邊也要多遠，大小一樣。']
+      ]
     };
-    var demoVisual={
-      '5-0':labeledRect(8,5),
-      '5-1':labeledRect(8,5),
-      '5-2':labeledSquare(7),
-      '6-0':gridShape(4,3),
-      '6-1':labeledRect(8,5),
-      '6-2':labeledSquare(6),
-      '7-0':lShape(6,6,3,3),
-      '7-1':svg('<polygon points="35,25 110,25 85,95 10,95" class="geo-shape"/><path d="M35 25 L85 95" class="geo-dash"/>'),
-      '7-2':svg('<rect x="25" y="35" width="90" height="45" class="geo-shape"/><path d="M70 35 L70 80" class="geo-dash"/><text x="70" y="28" text-anchor="middle" class="geo-text">8</text><text x="118" y="62" class="geo-text">4</text>'),
-      '8-0':symExample('heart'),
-      '8-1':axisShape('square','vhd'),
-      '8-2':axisShape('rectangle','vh')
-    };
-    return data[level].map(function(d,index){
-      var visual=demoVisual[level+'-'+index]||shape(d[1]);
-      return {label:d[0],visual:stage(visual,d[2],'先看看'),text:d[2]};
+    return data[level].map(function(d){
+      return {label:d[0],visual:stage(d[1],d[2],'先看看'),text:d[3]};
     });
   }
   function generateLevel1(){
@@ -355,9 +449,9 @@ var GeometryActivity=(function(){
       q('哪一個是真正的三角形？',promptStage('要三條直線、邊連起來。'),'skinny',
         pictureOptions([['skinny',varShape('skinny',pick([0,40,130]))],['open',customVar('open')],['curved',customVar('curved')],['quad',varShape(pick(quadKinds))]]),
         '對了！這是真正的三角形。'),
-      q('哪一個是真正的三角形？',promptStage('要三條直線、邊連起來。'),'triangle',
-        pictureOptions([['triangle',varShape('triangle',pick([180,220,320]))],['quad',varShape(pick(quadKinds))],['open',customVar('open')],['curved',customVar('curved')]]),
-        '對了！轉一個方向還是三角形。'),
+      q('這個圖形不能叫三角形，是因為什麼？',stage(customVar('curved'),'看一看它的邊。'),'它的邊是彎的，不是直線',
+        options('它的邊是彎的，不是直線',pickN(['它太大了','它轉了方向','它沒有閉合','它有四條邊'],3),true),
+        '對了！三角形的邊要是直線，彎的邊不行。'),
       q('哪一個不是三角形？',promptStage('找違反條件的圖形。'),'quad',
         pictureOptions([['quad',varShape(pick(quadKinds))]].concat(pickN(triKinds,3).map(function(id){return[id,varShape(id,pick([0,50,160]))];}))),
         '對了！四邊形不是三角形。'),
@@ -374,8 +468,15 @@ var GeometryActivity=(function(){
       options(SHAPES[id].name,wrongs),'對了！這是'+SHAPES[id].name+'。');
   }
   function sideTextQ(triple,answer,wrongs,feedback){
-    return q('三邊長是 '+triple.join('、')+'，是什麼三角形？',promptStage('看三邊是否一樣長。'),answer,
+    return q('三邊長是 '+triple.join('、')+'，是什麼三角形？',
+      stage(labeledTriangle(triple),'邊長標在圖上，看三邊是否一樣長。'),answer,
       options(answer,wrongs),feedback);
+  }
+  /* G2 三個三角形並排圖（每題都有圖；標籤只寫 A、B、C，不寫名稱）。 */
+  function triRow(items){
+    return '<div class="geo-row">'+items.map(function(item){
+      return varShape(item[0],0,item[1]||'');
+    }).join('')+'</div>';
   }
   function generateLevel2(){
     var used={};
@@ -411,13 +512,14 @@ var GeometryActivity=(function(){
       sideTextQ(eqText,'等邊三角形',['不等邊三角形','梯形','四邊形'],'對了！三邊一樣長是等邊三角形。'),
       sideTextQ(isoText,'等腰三角形',['不等邊三角形','等邊三角形','梯形'],'對了！兩邊一樣長是等腰三角形。'),
       sideTextQ(scaText,'不等邊三角形',['等邊三角形','等腰三角形','梯形'],'對了！三邊都不一樣長是不等邊三角形。'),
-      q('A 是'+order[0].name+'、B 是'+order[1].name+'、C 是'+order[2].name+'，哪一個順序對？',promptStage('依邊長分類。'),correctPerm,
+      q('A 是'+order[0].name+'、B 是'+order[1].name+'、C 是'+order[2].name+'，哪一個順序對？',
+        stage(triRow(order.map(function(t,i){return [{ '等邊':'equilateral','等腰':'isosceles','不等邊':'scalene'}[t.name],'ABC'[i]];})),'看 A、B、C 三個圖，依邊長分類。'),correctPerm,
         options(correctPerm,pickN(allPerms.filter(function(t){return t!==correctPerm;}),3),true),
         '對了！等邊三邊一樣長，等腰兩邊一樣長，不等邊三邊都不同。'),
       q('哪一個是'+SHAPES[target].name+'？',promptStage('找邊長符合的三角形。'),target,
         pictureOptions([[target,varShape(target,0,targetLabel)]].concat(targetWrong)),
         '對了！這是'+SHAPES[target].name+'。'),
-      q('哪一句是對的？',promptStage('想一想分類方法。'),statement[0],
+      q('哪一句是對的？',stage(triRow([['equilateral'],['isosceles'],['scalene']]),'三種三角形看邊長分類。'),statement[0],
         options(statement[0],statement[1],true),'對了！'+statement[0]+'。')
     ];
   }
@@ -494,7 +596,7 @@ var GeometryActivity=(function(){
         pictureOptions([['parallelogram',varShape('parallelogram')]].concat(
           pickN(['trapezoid','triangle','skinny','quadrilateral'],3).map(function(id){return[id,varShape(id)];}))),
         '對了！這是平行四邊形。'),
-      q('依條件選圖：四邊一樣長、斜斜的。',promptStage('同時符合兩個條件。'),'rhombus',
+      q('依條件選圖：四邊一樣長、沒有直角。',promptStage('同時符合兩個條件，看邊長和直角記號。'),'rhombus',
         pictureOptions([['rhombus',varShape('rhombus')]].concat(
           pickN(['rectangle','trapezoid','triangle','square'],3).map(function(id){return[id,varShape(id)];}))),
         '對了！這是菱形。'),
@@ -603,7 +705,9 @@ var GeometryActivity=(function(){
       numQ2('圖中長方形被斜線分成兩個一樣大的三角形，一個三角形占幾格？',
         stage('<svg class="geo-svg" viewBox="0 0 140 120" role="img" aria-label="方格圖">'
           +gridShape(halfCols,halfRows).replace(/<\/?svg[^>]*>/g,'')
-          +'<polygon points="20,15 '+(20+halfCols*18)+',15 20,'+(15+halfRows*18)+'" class="geo-shape"/></svg>',
+          +'<polygon points="20,15 '+(20+halfCols*18)+',15 20,'+(15+halfRows*18)+'" class="geo-shape"/>'
+          +rightMarks(20,15,20+halfCols*18,15+halfRows*18)
+          +'<text x="'+(20+halfCols*9)+'" y="'+(19+halfRows*9)+'" text-anchor="middle" class="geo-text geo-right-label">直角</text></svg>',
           '斜線把長方形分成兩個一樣大的三角形。'),
         halfCols*halfRows/2,'格',
         [halfCols*halfRows,halfCols+halfRows,halfCols*halfRows/2+halfCols,halfCols*halfRows/2+2],
@@ -666,7 +770,11 @@ var GeometryActivity=(function(){
         '對了！'+rp2[0]+'×'+rp2[1]+'＝'+(rp2[0]*rp2[1])+' 平方公分。'),
       lAreaQ(l1),lAreaQ(l2),lAreaQ(l3),
       numQ2('圖中兩個正方形拼成長方形，周長是多少？',
-        stage(svg('<rect x="25" y="35" width="90" height="45" class="geo-shape"/><path d="M70 35 L70 80" class="geo-dash"/>'
+        stage(svg('<rect x="25" y="35" width="90" height="45" class="geo-shape"/>'
+          +rightMarks(25,35,70,80)+rightMarks(70,35,115,80)
+          +'<text x="47" y="62" text-anchor="middle" class="geo-text geo-right-label">直角</text>'
+          +'<text x="92" y="62" text-anchor="middle" class="geo-text geo-right-label">直角</text>'
+          +'<path d="M70 35 L70 80" class="geo-dash"/>'
           +'<text x="70" y="28" text-anchor="middle" class="geo-text">'+(2*joinSide)+'</text>'
           +'<text x="124" y="62" text-anchor="middle" class="geo-text">'+joinSide+'</text>'),'只算外框。'),
         6*joinSide,'公分',[8*joinSide,4*joinSide,5*joinSide,7*joinSide],
@@ -677,6 +785,8 @@ var GeometryActivity=(function(){
         '對了！L 形周長和外框長方形一樣，是（'+l4[0]+'＋'+l4[1]+'）×2＝'+(2*(l4[0]+l4[1]))+' 公分。'),
       numQ2('圖中組合圖形的周長是多少？',
         stage(svg('<rect x="'+combX+'" y="'+combY+'" width="'+combW+'" height="'+combHH+'" class="geo-shape"/>'
+          +rightMarks(combX,combY,r1(combX+combW),r1(combY+combHH))
+          +'<text x="70" y="64" text-anchor="middle" class="geo-text geo-right-label">直角</text>'
           +'<path d="M'+combDashX+' '+combY+' L'+combDashX+' '+r1(combY+combHH)+'" class="geo-dash"/>'
           +'<text x="70" y="'+r1(combY-6)+'" text-anchor="middle" class="geo-text">'+combL+'</text>'
           +'<text x="'+r1(Math.min(132,combX+combW+11))+'" y="64" text-anchor="middle" class="geo-text">'+combH+'</text>'),'拼合邊不算。'),
@@ -686,6 +796,9 @@ var GeometryActivity=(function(){
       q('兩個圖形拼在一起，面積會怎樣？',
         stage(svg('<rect x="'+(70-a1w)+'" y="'+r1(60-ah/2)+'" width="'+a1w+'" height="'+ah+'" class="geo-shape"/>'
           +'<rect x="70" y="'+r1(60-ah/2)+'" width="'+a2w+'" height="'+ah+'" class="geo-shape"/>'
+          +rightMarks(70-a1w,r1(60-ah/2),70,r1(60+ah/2))+rightMarks(70,r1(60-ah/2),70+a2w,r1(60+ah/2))
+          +'<text x="'+r1(70-a1w/2)+'" y="64" text-anchor="middle" class="geo-text geo-right-label">直角</text>'
+          +'<text x="'+r1(70+a2w/2)+'" y="64" text-anchor="middle" class="geo-text geo-right-label">直角</text>'
           +'<path d="M70 '+r1(60-ah/2)+' L70 '+r1(60+ah/2)+'" class="geo-dash"/>'
           +'<text x="70" y="104" text-anchor="middle" class="geo-text">兩塊拼在一起</text>'),'想一想占的地方。'),
         '面積相加，不會消失',
@@ -694,6 +807,9 @@ var GeometryActivity=(function(){
       q('兩個正方形拼成長方形，周長和原來兩個正方形周長合起來比，怎樣？',
         stage(svg('<rect x="'+(70-sqPx)+'" y="'+r1(58-sqPx/2)+'" width="'+sqPx+'" height="'+sqPx+'" class="geo-shape"/>'
           +'<rect x="70" y="'+r1(58-sqPx/2)+'" width="'+sqPx+'" height="'+sqPx+'" class="geo-shape"/>'
+          +rightMarks(70-sqPx,r1(58-sqPx/2),70,r1(58+sqPx/2))+rightMarks(70,r1(58-sqPx/2),70+sqPx,r1(58+sqPx/2))
+          +'<text x="'+r1(70-sqPx/2)+'" y="62" text-anchor="middle" class="geo-text geo-right-label">直角</text>'
+          +'<text x="'+r1(70+sqPx/2)+'" y="62" text-anchor="middle" class="geo-text geo-right-label">直角</text>'
           +'<path d="M70 '+r1(58-sqPx/2)+' L70 '+r1(58+sqPx/2)+'" class="geo-dash"/>'
           +'<text x="70" y="104" text-anchor="middle" class="geo-text">兩個正方形拼合</text>'),'拼合的邊在裡面。'),
         '周長變短',options('周長變短',pickN(['周長變長','周長一樣','周長變成兩倍','周長不見了'],3),true),

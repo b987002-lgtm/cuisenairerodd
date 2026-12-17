@@ -55,6 +55,11 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 .law-groups{display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap;justify-content:center}
 /* 卡片內的 10 根棒用較小的 u */
 .flip-scene .ten-grid{--u:14px;gap:3px}
+/* 11 根棒左右共用同一個 --u：右邊那 1 根不能比左邊 10 根大（8 格棒時最明顯） */
+.eleven{display:inline-flex;align-items:flex-end;gap:10px;flex-wrap:nowrap;--u:clamp(7px,1.7vw,10px)}
+.eleven .ten-grid{--u:clamp(7px,1.7vw,10px)}
+.flip-scene .eleven{--u:14px}
+.flip-scene .eleven .ten-grid{--u:14px}
 .law-cap{font-size:1.05rem;font-weight:800;text-align:center;line-height:1.4}
 .law-hint{font-size:.82rem;opacity:.8;font-weight:600;text-align:center}
 .flip-btn{padding:8px 18px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-fg);font:700 .95rem inherit;cursor:pointer}
@@ -95,7 +100,7 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
 var SEQ=['A','A','B','A','C','A','B','D','A','C','B','C'];
 var $=function(id){return document.getElementById(id)};
-var Q=[],qi=0,busy=false,sel=-1;
+var Q=[],qi=0,busy=false,sel=0;
 
 /* ---- 數棒顯示 ---- */
 function rod(h,color){
@@ -106,7 +111,7 @@ function nRod(n){
 }
 // 11 根 n 格棒的表達：10 根（5×2）+ 加號 + 1 根
 function elevenRods(n){
-  var h='<span class="train" style="gap:10px;align-items:flex-end">';
+  var h='<span class="eleven">';
   h+='<span class="ten-grid">';
   for(var i=0;i<10;i++) h+=nRod(n);
   h+='</span>';
@@ -131,18 +136,13 @@ function renderLearn(){
     h+=elevenRods(n);
     h+='<span class="expr">11 × '+n+' = '+n+'×10 + '+n+' = <b>'+(11*n)+'</b></span>';
     h+='</div>';
+    if(sel===i)h+='<div class="info">'+infoText(i)+'</div>';
   });
   h+='</div>';
-  h+='<div class="info">'+(sel<0?'點上面任一組，看看「10 根加 1 根」怎麼變成 11 的倍數。':infoText(sel))+'</div>';
+  if(sel<0)h+='<div class="info">點上面任一組，看看「10 根加 1 根」怎麼變成 11 的倍數。</div>';
 
   // 交換律：可翻轉卡片 11×2 = 2×11
-  var front='<span class="train" style="gap:10px;align-items:flex-end">';
-  front+='<span class="ten-grid">';
-  for(var i=0;i<10;i++) front+=nRod(2);
-  front+='</span>';
-  front+='<span style="font-size:1.4rem;font-weight:800;align-self:center">+</span>';
-  front+=nRod(2);
-  front+='</span>';
+  var front=elevenRods(2);
   var back=rod11()+rod11();
   h+='<div class="law-card">';
   h+='<h3>交換律：11 × 2 = 2 × 11</h3>';
@@ -178,33 +178,30 @@ function infoText(i){
 
 /* ---- 出題 ---- */
 function buildNumOptions(ans,n){
-  var opts=[ans];
-  var pool=[];
-  // 必放：n×10（忘記加 n）
-  var trap=n*10;
-  if(trap!==ans) pool.push(trap);
-  var cands=[ans-1,ans+1,ans-2,ans+2,ans+11,ans-11,ans+10,ans-10];
-  cands.forEach(function(v){
-    if(v>0&&v!==ans&&opts.indexOf(v)<0&&pool.indexOf(v)<0)pool.push(v);
-  });
-  var rest=pool.slice(1);
-  shuffle(rest);
-  var finalPool=[pool[0]].concat(rest);
-  while(opts.length<4&&finalPool.length)opts.push(finalPool.shift());
-  return shuffle(opts);
+  // 干擾項只用 11 的倍數（少一組、多一組、再多/少一組），
+  // 不能靠「不是 11 的倍數」先排除，必須真的算出 11×n。
+  var extra=shuffle([ans-2*11,ans+2*11]).filter(function(v){return v>0});
+  return shuffle([ans,ans-11,ans+11,extra[0]]);
 }
 function buildC(n){
   var correct=n+'×10+'+n;
+  // 干擾項彼此不能等值：(n+1)×10+(n+1) 與 11×(n+1) 同值、(n-1) 版與 11×(n-1) 同值，
+  // 各只能留一個。
   var cands=[
-    n+'×10',
-    n+'×10−'+n,
-    (n+1)+'×10+'+(n+1),
-    '9×'+(n+1)
+    [n+'×10',n*10],
+    [n+'×10−'+n,n*10-n],
+    [(n+1)+'×10+'+(n+1),11*(n+1)],
+    ['11×'+(n+1),11*(n+1)],
+    [(n-1)+'×10+'+(n-1),11*(n-1)],
+    ['11×'+(n-1),11*(n-1)]
   ];
-  var pool=[];
-  cands.forEach(function(s){ if(s!==correct&&pool.indexOf(s)<0)pool.push(s); });
-  shuffle(pool);
-  var opts=[correct].concat(pool.slice(0,3));
+  shuffle(cands);
+  var opts=[correct],seen=[11*n];
+  for(var i=0;i<cands.length&&opts.length<4;i++){
+    if(opts.indexOf(cands[i][0])<0&&seen.indexOf(cands[i][1])<0){
+      opts.push(cands[i][0]);seen.push(cands[i][1]);
+    }
+  }
   return shuffle(opts);
 }
 function makeQ(code,prev){

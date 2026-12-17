@@ -7,3 +7,6 @@
 .geo-text{font-size:11px;font-weight:800;fill:currentColor;text-anchor:middle}
 .geo-cell{fill:#fff;stroke:#cbd5e1}.geo-cell-on{fill:#bfdbfe;stroke:#64748b}
 .geo-axis{stroke:#dc2626;stroke-width:2;stroke-dasharray:6 4}.geo-dash{stroke:#64748b;stroke-width:2;stroke-dasharray:6 4;fill:none}
+.geo-right-label{paint-order:stroke;stroke:#c4b5fd;stroke-width:3px;stroke-linejoin:round}
+.geo-row{display:flex;gap:6px;justify-content:center;align-items:flex-start}
+.geo-row .geo-svg{width:min(150px,30vw)}
