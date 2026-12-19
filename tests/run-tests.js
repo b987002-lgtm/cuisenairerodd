@@ -153,23 +153,27 @@ test('HTML 本機連結存在且內嵌 JavaScript 語法正確', () => {
 test('61 個活動都已使用共用拖曳、頁籤與計時基礎', () => {
   for (const activity of curriculum.countableActivities()) {
     const html = fs.readFileSync(path.join(root, activity.file), 'utf8');
-    assert.match(html, /common\.css\?v=4/);
-    assert.match(html, /common\.js\?v=6/);
+    assert.match(html, /common\.css\?v=6/);
+    assert.match(html, /common\.js\?v=8/);
     if (activity.module === 'fraction') {
-      assert.match(html, /fraction\.css\?v=7/);
-      assert.match(html, /fraction\.js\?v=18/);
+      assert.match(html, /fraction\.css\?v=9/);
+      assert.match(html, /fraction\.js\?v=20/);
       assert.match(html, /FractionActivity\.init\(\d+\)/);
     } else if (activity.module === 'decimal') {
-      assert.match(html, /decimal\.css\?v=7/);
-      assert.match(html, /decimal\.js\?v=11/);
+      assert.match(html, /decimal\.css\?v=10/);
+      assert.match(html, /decimal\.js\?v=13/);
       assert.match(html, /DecimalActivity\.init\(\d+\)/);
     } else if (activity.module === 'geometry') {
-      assert.match(html, /geometry\.css\?v=4/);
-      assert.match(html, /geometry\.js\?v=20/);
+      assert.match(html, /geometry\.css\?v=6/);
+      assert.match(html, /geometry\.js\?v=22/);
       assert.match(html, /GeometryActivity\.init\(\d+\)/);
     } else {
-      assert.match(html, /CR\.draggable\(/);
+      // 加減乘除 35 關共用 rods.css / rods.js（版號同步），拖曳經 Rods.bindDrag 或專屬 CR.draggable
+      assert.match(html, /rods\.css\?v=4/);
+      assert.match(html, /rods\.js\?v=2/);
+      assert.match(html, /Rods\.bindDrag\(|CR\.draggable\(/);
       assert.match(html, /CR\.bindActivityTabs\(/);
+      assert.doesNotMatch(html, /var \$=function|function wrong\(txt,z\)/);
     }
     assert.doesNotMatch(html, /setTimeout\(|Math\.random|function endDrag|claude:search/);
   }
@@ -457,8 +461,8 @@ test('自由排列區尺寸不隨積木數量跳動，拖曳圖案維持圖示�
 test('手機學習頁對照列使用可完整顯示的數棒尺寸', () => {
   const expected = {
     'cuisenaire-level1.html': /--u:clamp\(18px,6vw,40px\)/,
-    'cuisenaire-level4.html': /\.pair-row\{[^}]*--u:clamp\(11px,3\.6vw,22px\)/,
-    'cuisenaire-level6.html': /\.pair-row\{[^}]*--u:clamp\(10px,3\.1vw,22px\)/,
+    'cuisenaire-level4.html': /\.pair-row\{[^}]*--u:clamp\(13px,4vw,22px\)/,
+    'cuisenaire-level6.html': /\.pair-row\{[^}]*--u:clamp\(9px,2\.55vw,20px\)/,
     'cuisenaire-level7.html': /\.pair-row\{[^}]*--u:clamp\(10px,3\.3vw,20px\)/,
     'cuisenaire-level10.html': /\.pair-row\{[^}]*--u:clamp\(8px,2\.6vw,14px\)/
   };
@@ -511,7 +515,7 @@ test('幾何標示圖形依標示長度等比例繪製（三角形、組合圖�
           const scale = drawn[2] / labels[2];
           drawn.forEach((edge, i) => assert.ok(near(edge, labels[i] * scale),
             `三角形邊長比例不一致：標示 ${labels} 畫出 ${drawn.map((v) => v.toFixed(1))}`));
-        } else if (q.prompt === '圖中組合圖形的周長是多少？' && nums.length === 2) {
+        } else if (q.prompt === '圖中拼起來的圖形，周長是多少？' && nums.length === 2) {
           combs++;
           const rect = q.visual.match(/<rect x="[\d.]+" y="[\d.]+" width="([\d.]+)" height="([\d.]+)"/);
           assert.ok(near(Number(rect[1]) / Number(rect[2]), nums[0] / nums[1]),
@@ -559,7 +563,7 @@ test('先看看複查：面積模型雙色帶樣式有效、L8 答案不被裁�
   const l8 = fs.readFileSync(path.join(root, 'cuisenaire-level8.html'), 'utf8');
   assert.match(l8, /\.pair-row\{--u:/);
   const l6 = fs.readFileSync(path.join(root, 'cuisenaire-level6.html'), 'utf8');
-  assert.match(l6, /左邊是「已放/);
+  assert.match(l6, /左邊對齊比長度/);
 });
 
 test('關卡14示範每列有數棒圖案', () => {
@@ -569,13 +573,13 @@ test('關卡14示範每列有數棒圖案', () => {
 
 test('先看看A批：D5/D6/D8、F3/F9/F10、乘法6/7/8示範', () => {
   const dec = fs.readFileSync(path.join(root, 'decimal.js'), 'utf8');
-  assert.match(dec, /compareStage\(60,6/); assert.match(dec, /對齊位值/);
+  assert.match(dec, /compareStage\(60,6/); assert.match(dec, /位值對齊/);
   assert.match(dec, /自己數格找 0\.7/); assert.match(dec, /numberLine\(0,100,70,false,\[0,50,100\]\)/);
   assert.match(dec, /3\.4 公分 = 34 毫米/); assert.match(dec, /0\.36 公斤 = 0\.36 × 1000 = 360 公克/);
   assert.match(dec, /0\.34 公升 = 0\.34 × 1000 = 340 毫升/);
   const fra = fs.readFileSync(path.join(root, 'fraction.js'), 'utf8');
   assert.match(fra, /用一半判斷/); assert.match(fra, /同分子比較/);
-  assert.match(fra, /每一個人分到的量/); assert.match(fra, /為什麼顛倒除數/);
+  assert.match(fra, /每一個人分到的量/); assert.match(fra, /為什麼要把右邊的數上下翻/);
   assert.match(fra, /整數和分數分開乘是錯的/); assert.match(fra, /3\/2 × 5\/2 = 15\/4/);
   for (const [file, base] of [['cuisenaire-mul5.html',6],['cuisenaire-mul6.html',7],['cuisenaire-mul7.html',8]]) {
     const html = fs.readFileSync(path.join(root, file), 'utf8');
@@ -606,7 +610,7 @@ test('先看看B+C批：重組圖、操作示範、找法、位值中間步、�
   for (const t of ['拖曳排序','插入','補缺']) assert.match(l2, new RegExp(t));
   const l5 = read('cuisenaire-level5.html');
   assert.match(l5, /\[4,5,6,7,8,9,10\]/);
-  assert.match(l5, /找法：第一根從 1 開始/);
+  assert.match(l5, /找法，一步一步來/);
   assert.doesNotMatch(l5, /pairs\.forEach\(function\(p\)\{\s*h\+='<span class="found-item">/);
   assert.match(read('cuisenaire-level7.html'), /\[4,5\],\[4,6\]/);
   for (const f of ['cuisenaire-level10.html','cuisenaire-level11.html','cuisenaire-level16.html'])
@@ -739,6 +743,66 @@ test('關卡17錢幣找零：橘色10元白色1元、付整十拿找零', () => 
       assert.equal(walletLeft, a - b, `${a}-${b} 錢包剩餘`);
     }
   }
+});
+
+
+test('rods.js 共用數棒元件與流程 helper 行為不變', () => {
+  global.CR = CR;
+  global.shuffle = CR.shuffle;
+  global.say = CR.say;
+  const Rods = require(path.join(root, 'rods.js'));
+  assert.equal(Rods.colors[10], '#fb8c00');
+  assert.equal(Rods.names[1], '白');
+  assert.equal(
+    Rods.rod(3, { textColor: true }),
+    '<span class="rod" style="--c:#7ed957;--t:#1a1a1a" aria-label="淺綠棒 3">' +
+      '<span class="cell"></span><span class="cell"></span><span class="cell"></span></span>');
+  assert.equal(Rods.rod(2, { aria: null }).includes('aria-label'), false);
+  assert.equal(Rods.starsText(2), '★★☆');
+  assert.match(Rods.goButton(), /id="go"/);
+  assert.match(Rods.endButtons('回去看示範', 'ㄏㄨㄟˊ', 'Back', true, true), /type="button" class="btn main" id="again"/);
+  CR.setSeed('rods-test');
+  const opts = Rods.multipleOptions(42, 7);
+  assert.equal(opts.length, 4);
+  assert.ok(opts.includes(42));
+  assert.ok(opts.every((v) => v % 7 === 0));
+  CR.setSeed(null);
+  const qs = Rods.makeRoundQuestions(['A', 'B'], (code, prev) => ({ code, ans: prev + 1 }), 'ans');
+  assert.deepEqual(qs.map((q) => q.ans), [1, 2]);
+  const rodsCss = fs.readFileSync(path.join(root, 'rods.css'), 'utf8');
+  assert.match(rodsCss, /@keyframes sh/);
+  assert.match(rodsCss, /\.pair-row\[aria-pressed="true"\]/);
+});
+
+test('易懂A級修正：小數分數選項純文字、頁首收合、提醒黏底', () => {
+  const dec = fs.readFileSync(path.join(root, 'decimal.js'), 'utf8');
+  assert.match(dec, /plainFrac/);
+  const css = fs.readFileSync(path.join(root, 'common.css'), 'utf8');
+  assert.match(css, /body\.is-practice/);
+  assert.match(css, /position:sticky/);
+  const geo = fs.readFileSync(path.join(root, 'geometry.js'), 'utf8');
+  assert.doesNotMatch(geo, /再看一次圖形的邊/);
+  const l9 = fs.readFileSync(path.join(root, 'cuisenaire-level9.html'), 'utf8');
+  assert.doesNotMatch(l9, /ㄔㄥˊ ㄙㄜˋ/);
+});
+
+test('易懂BC：注音引擎與點選選項', () => {
+  const common = fs.readFileSync(path.join(root,'common.js'),'utf8');
+  assert.match(common, /zhuyinHTML/); assert.match(common, /annotateZhuyin/);
+  assert.match(CR.zhuyinHTML('數一數'), /ㄕㄨˇ/);
+  assert.match(CR.zhuyinHTML('一個'), /ㄧˊ/);
+  const frac = fs.readFileSync(path.join(root,'fraction.js'),'utf8'); assert.doesNotMatch(frac, /答案拖到這裡/);
+  const rods = fs.readFileSync(path.join(root,'rods.js'),'utf8'); assert.match(rods, /softMiss/);
+});
+
+test('顏色：十位橘#fb8c00、百位黃#eab308，無深橘深黃', () => {
+  const files = fs.readdirSync(root).filter(f => /\.(html|css|js)$/.test(f));
+  for (const f of files) {
+    const c = fs.readFileSync(path.join(root, f), 'utf8');
+    assert.doesNotMatch(c, /#c2410c|#a16207|#e58a2e/i, f);
+  }
+  assert.match(fs.readFileSync(path.join(root,'rods.css'),'utf8'), /\.tens\{color:#fb8c00\}/);
+  assert.match(fs.readFileSync(path.join(root,'rods.css'),'utf8'), /\.hundreds\{color:#eab308/);
 });
 
 // 計時器取消是非同步檢查，放在同步測試之後執行。

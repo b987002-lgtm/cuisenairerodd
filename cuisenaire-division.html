@@ -3,77 +3,50 @@
 <head>
 <meta charset="utf-8">
 <title>4 的除法（分給 4 人）｜積木玩數學</title>
-<meta name="description" content="給小朋友玩的古氏數棒除法互動練習頁（範圍 4 到 50，包含有餘數題目）。平均分給四個小人後出現選擇題（整除題不用選餘數），答對後顯示反過來用乘法驗算的過程。">
+<meta name="description" content="給小朋友玩的古氏數棒除法互動練習頁（範圍 4 到 50，包含有餘數題目）。平均分給四個小朋友後出現選擇題（整除題不用選餘數），答對後顯示反過來用乘法檢查的過程。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="common.css?v=4">
+<link rel="stylesheet" href="common.css?v=6">
+<link rel="stylesheet" href="rods.css?v=4">
 <style>
-:root{--u:clamp(14px,4vw,24px);
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-main{max-width:740px;margin:0 auto;padding:16px 14px 40px}
-h1{font-size:1.45rem;margin:0 0 2px}
-.sub{margin:0 0 12px;opacity:.8}
-h2{font-size:1.1rem;margin:0 0 10px}
-.tabs button,.btn{line-height:1.25;text-align:center;padding:10px 16px;border-radius:12px;border:2px solid var(--accent);background:transparent;color:var(--fg);font:700 1rem inherit;font-family:inherit;cursor:pointer}
+:root{--u:clamp(14px,4vw,24px)}
+main{max-width:740px}
+h1{font-size:1.45rem}
+.sub{opacity:.8}
+
+.tabs button,.btn{line-height:1.25;text-align:center}
 .tabs button{min-height:3.2em}
-.btn.sm{padding:6px 12px;font-size:.88rem;border-radius:10px}
-.rod{display:inline-flex;border-radius:5px;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.6);vertical-align:middle;background:var(--c);flex:none}
+
+.rod{border-radius:5px;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.6);vertical-align:middle;flex:none}
 .cell{width:var(--u);height:var(--u);border-right:1.5px solid rgba(0,0,0,.38);display:grid;place-items:center;font-weight:800;font-size:calc(var(--u)*.42);color:var(--t);box-sizing:border-box}
 .cell:last-child{border-right:0}
-.pool-box{padding:10px 12px;border-radius:12px;background:var(--soft);margin-bottom:12px}
-.pool-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
-.pool-items{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:calc(var(--u) + 8px)}
-.dr{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:2px;border-radius:8px;border:2px solid transparent;display:inline-flex;align-items:center;flex:none}
-.dr.breakable{cursor:pointer}
+
+.dr{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:2px;border-radius:8px;display:inline-flex;align-items:center;flex:none}
+
 .dr:hover{border-color:var(--accent)}
-.ghost{position:fixed;z-index:99;pointer-events:none;margin:0;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
-.people-grid{display:grid;gap:8px;margin:10px 0 12px}
-.person-row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line)}
-.avatar{display:flex;flex-direction:column;align-items:center;min-width:3.6em;font-weight:700;font-size:.85rem}
-.avatar .face{font-size:1.6rem;line-height:1.1}
-.slot{flex:1;min-height:calc(var(--u) + 14px);border:2.5px dashed var(--accent);border-radius:10px;display:flex;align-items:center;gap:6px;padding:5px 8px;background:var(--card);transition:background .15s,border-color .15s;flex-wrap:wrap}
-.slot.hot{background:var(--soft);border-style:solid}
-.slot.ok-slot{border-style:solid;border-color:var(--ok)}
-.slot.shake{animation:sh .4s}
-@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.rod-tag{font-size:.88rem;font-weight:800;opacity:.9;white-space:nowrap;margin-left:4px}
+/* A16：還沒分的那堆棒靠攏、放大，白棒不再散開難點（熱區仍約 40px） */
+#poolList{--u:18px;gap:2px}
+#poolList .dr{min-width:40px;min-height:44px;padding:4px 2px;justify-content:center}
+.ask-rem{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0;padding:8px 10px;border:2px dashed var(--accent);border-radius:12px;background:var(--bg);--u:18px;font-weight:800}
+
+.people-grid{gap:8px}
+.person-row{padding:8px 10px}
+
+.avatar .face{font-size:1.6rem}
+.slot{flex:1;min-height:calc(var(--u) + 14px);border:2.5px dashed var(--accent);border-radius:10px;align-items:center;gap:6px;padding:5px 8px;background:var(--card);transition:background .15s,border-color .15s;flex-wrap:wrap}
+
 /* 棒與棒相接不留間距：等量（例如一根5和五個1）畫出來才一樣長 */
-.rod-row{display:inline-flex;flex-wrap:wrap;gap:4px 0;align-items:center;max-width:100%}
 
 /* 選擇題與乘法反推區 */
-.ask-box{padding:14px;border-radius:12px;background:var(--soft);border:2px solid var(--accent);margin:12px 0;text-align:center}
-.ask-title{font-size:1.12rem;font-weight:800;margin:0 0 6px}
-.ask-eq{font-size:1.3rem;font-weight:800;margin:0 0 12px}
-.choice-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:440px;margin:0 auto}
+
 @media (max-width:420px){.choice-grid{grid-template-columns:1fr}}
-.choice-btn{
-  padding:12px 14px;border-radius:12px;
-  border:2.5px solid var(--line);background:var(--card);color:var(--fg);
-  font:800 1.25rem inherit;cursor:pointer;
-  transition:border-color .15s,background .15s,transform .1s;
-}
-.choice-btn:hover{border-color:var(--accent);background:var(--soft)}
-.choice-btn:active{transform:scale(.98)}
-.choice-btn.wrong{border-color:var(--bad);color:var(--bad);opacity:.6;animation:sh .35s}
 
-.mul-card{padding:14px;border-radius:12px;background:var(--soft);border:2px solid var(--ok);margin:12px 0;text-align:left}
-.mul-head{font-size:1.05rem;font-weight:800;color:var(--ok);margin:0 0 8px;display:flex;align-items:center;gap:6px}
-.mul-visual{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px;border-radius:10px;background:var(--card);margin:8px 0;--u:clamp(9px,2.4vw,14px)}
-.mul-eq{font-size:1.2rem;font-weight:800;margin:6px 0}
-.mul-desc{font-size:.92rem;opacity:.92;line-height:1.65}
+.mul-visual{--u:clamp(9px,2.4vw,14px)}
 
-.demo-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-.demo-btns button{padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg);font:700 .95rem inherit;cursor:pointer}
-.demo-btns button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
-.info{margin-top:10px;padding:12px;border-radius:10px;background:var(--soft);font-weight:600;min-height:3.4em;line-height:1.7}
-.steps{display:grid;gap:10px;margin:10px 0}
-.step{padding:10px 12px;border-radius:12px;background:var(--soft)}
-.step h3{margin:0 0 8px;font-size:1rem}
-.step p{margin:8px 0 0;line-height:1.65;font-weight:600}
-.step .people-grid{margin:0}
-.rem-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding:8px 10px;border-radius:12px;border:2px dashed var(--accent);background:var(--bg)}
-.msg{min-height:2.4em;margin:8px 0 0;font-weight:700}
+.info{margin-top:10px;min-height:3.4em;line-height:1.7}
+
+.msg{min-height:2.4em;margin:8px 0 0}
 .hint{font-size:.88rem;opacity:.82}
-.line{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.line{gap:12px;justify-content:center;margin-top:10px}
 </style>
 </head>
 <body>
@@ -81,8 +54,8 @@ h2{font-size:1.1rem;margin:0 0 10px}
 <div class="nav-bar">
   <a href="index.html" class="home-btn">← 積木玩數學 <span class="zy" style="font-size:.75rem;font-weight:500">ㄏㄨㄟˊ ㄕㄡˇ ㄧㄝˋ</span> <span class="en" style="font-size:.75rem;font-weight:500">Home</span></a>
 </div>
-<h1 class="bilingual"><div class="zh">除法關卡：平均分給 4 個小人</div><div class="zy">ㄔㄨˊ ㄈㄚˇ ㄍㄨㄢ ㄎㄚˇ：ㄆㄧㄥˊ ㄐㄩㄣ ㄈㄣ ㄍㄟˇ 4 ㄍㄜˋ ㄒㄧㄠˇ ㄖㄣˊ</div><div class="en">Division: Share Equally Among 4 Friends (Up to 50, Multiple Choice)</div></h1>
-<p class="sub bilingual"><span class="zh">點一下 10 橘色棒拆成兩個 5 黃色棒，再點 5 可拆成 5 個 1 白棒。盡量平均分給 4 個人後選出正確答案，再看看反過來怎麼用乘法算！</span><br><span class="zy">ㄐㄧㄣˋ ㄌㄧㄤˋ ㄆㄧㄥˊ ㄐㄩㄣ ㄈㄣ ㄍㄟˇ 4 ㄍㄜˋ ㄖㄣˊ ㄏㄡˋ ㄒㄩㄢˇ ㄔㄨ ㄓㄥˋ ㄑㄩㄝˋ ㄉㄚˊ ㄢˋ，ㄗㄞˋ ㄎㄢˋ ㄎㄢˋ ㄈㄢˇ ㄍㄨㄛˋ ㄌㄞˊ ㄗㄣˇ ㄇㄜ˙ ㄩㄥˋ ㄔㄥˊ ㄈㄚˇ ㄙㄨㄢˋ！</span><br><span class="en">Share equally among 4 friends, choose the correct answer, and see the reverse multiplication!</span></p>
+<h1 class="bilingual"><div class="zh">除法關卡：平均分給 4 個小朋友</div><div class="zy">ㄔㄨˊ ㄈㄚˇ ㄍㄨㄢ ㄎㄚˇ：ㄆㄧㄥˊ ㄐㄩㄣ ㄈㄣ ㄍㄟˇ 4 ㄍㄜˋ ㄒㄧㄠˇ ㄖㄣˊ</div><div class="en">Division: Share Equally Among 4 Friends (Up to 50, Multiple Choice)</div></h1>
+<p class="sub bilingual"><span class="zh">點一下 10 橘色棒拆成兩個 5 黃色棒，再點 5 可拆成 5 個 1 白棒。盡量平均分給 4 個小朋友後選出正確答案，再看看反過來怎麼用乘法算！</span><br><span class="zy">ㄐㄧㄣˋ ㄌㄧㄤˋ ㄆㄧㄥˊ ㄐㄩㄣ ㄈㄣ ㄍㄟˇ 4 ㄍㄜˋ ㄖㄣˊ ㄏㄡˋ ㄒㄩㄢˇ ㄔㄨ ㄓㄥˋ ㄑㄩㄝˋ ㄉㄚˊ ㄢˋ，ㄗㄞˋ ㄎㄢˋ ㄎㄢˋ ㄈㄢˇ ㄍㄨㄛˋ ㄌㄞˊ ㄗㄣˇ ㄇㄜ˙ ㄩㄥˋ ㄔㄥˊ ㄈㄚˇ ㄙㄨㄢˋ！</span><br><span class="en">Share equally among 4 friends, choose the correct answer, and see the reverse multiplication!</span></p>
 
 <div class="tabs">
   <button id="tL" aria-pressed="true">先看看<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄒㄧㄢ ㄎㄢˋ ㄎㄢˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Look first</span></button>
@@ -92,24 +65,20 @@ h2{font-size:1.1rem;margin:0 0 10px}
 <section id="learn"></section>
 <section id="play" hidden></section>
 </main>
-<script src="common.js?v=6"></script>
+<script src="common.js?v=8"></script>
+<script src="rods.js?v=2"></script>
 <script>
 (function(){
-var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
-var T=['','#1a1a1a','#fff','#1a1a1a','#fff','#1a1a1a','#fff','#fff','#fff','#fff','#1a1a1a'];
-var N=['','白','紅','淺綠','紫','黃','深綠','黑','棕','深藍','橙'];
+var C=Rods.colors;
+var T=Rods.textColors;
+var N=Rods.names;
 var FACES=['🧒','👧','👦','🧒🏻'];
 var NAMES=['小美','阿明','小華','小宇'];
-var $=function(id){return document.getElementById(id)};
 var Q=[],qi=0,busy=false,demoIdx=0;
 var poolItems=[], slots=[], step='split', wrongChoices={};
 
 
-function rod(n){
-  var h='<span class="rod" style="--c:'+C[n]+';--t:'+T[n]+'" aria-label="'+N[n]+'棒 '+n+'">';
-  for(var i=0;i<n;i++)h+='<span class="cell"></span>';
-  return h+'</span>';
-}
+function rod(n){return Rods.rod(n,{textColor:true})}
 
 function renderNumberRods(num){
   if(num<=0)return '';
@@ -123,7 +92,7 @@ function renderNumberRods(num){
 function sumArr(arr){var s=0;for(var i=0;i<arr.length;i++)s+=arr[i];return s}
 
 function renderPoolList(arr){
-  if(!arr.length)return '<span class="hint">（待分區空了）</span>';
+  if(!arr.length)return '<span class="hint">（還沒分的那堆空了）</span>';
   var h='';
   arr.forEach(function(v,idx){
     var canBreak=(v===10||v===5);
@@ -192,32 +161,33 @@ function buildOptions(each, rem){
 
 function renderMultiplyExplain(total, each, rem){
   var h='<div class="mul-card">';
-  h+='<div class="mul-head">✅ 答對了！反過來用乘法怎麼驗算？</div>';
+  h+='<div class="mul-head">✅ 答對了！反過來用乘法怎麼檢查？</div>';
   if(rem===0){
     h+='<div class="mul-eq">'+total+' ÷ 4 ＝ <b>'+each+'</b> &nbsp;↔&nbsp; <b>'+each+'</b> × 4 ＝ '+total+'</div>';
   }else{
     h+='<div class="mul-eq">'+total+' ÷ 4 ＝ <b>'+each+'</b> … <b>'+rem+'</b> &nbsp;↔&nbsp; <b>'+each+'</b> × 4 ＋ <b>'+rem+'</b> ＝ '+total+'</div>';
   }
   h+='<div class="mul-visual">';
-  for(var i=0;i<4;i++){
+  /* 沿用學生自己分的棒原樣，不換成另一種排法 */
+  for(var i=0;i<slots.length;i++){
     if(i>0) h+='<span style="font-weight:800">+</span>';
-    h+=renderNumberRods(each);
+    h+=rodsOf(slots[i]);
   }
-  if(rem>0){
-    h+=' <span style="font-weight:800">+</span> '+renderNumberRods(rem);
+  if(poolItems.length){
+    h+=' <span style="font-weight:800">+</span> '+rodsOf(poolItems);
   }
   h+=' <span style="font-weight:800">＝</span> '+renderNumberRods(total);
   h+='</div>';
   if(rem===0){
-    h+='<div class="mul-desc">每個人得到 <b>'+each+'</b>，一共有 <b>4 個人</b>，反過來用乘法：<b>'+each+' × 4 ＝ '+total+'</b>，剛好變回原來的 <b>'+total+'</b>！</div>';
+    h+='<div class="mul-desc">每個小朋友得到 <b>'+each+'</b>，一共有 <b>4 個小朋友</b>，反過來用乘法：<b>'+each+' × 4 ＝ '+total+'</b>，剛好變回原來的 <b>'+total+'</b>！</div>';
   }else{
-    h+='<div class="mul-desc">每個人得到 <b>'+each+'</b>，一共有 <b>4 個人</b>（<b>'+each+' × 4 ＝ '+(each*4)+'</b>），再加上沒分完的餘數 <b>'+rem+'</b>（'+(each*4)+' ＋ '+rem+' ＝ <b>'+total+'</b>），就會變回原來的 <b>'+total+'</b>！</div>';
+    h+='<div class="mul-desc">每個小朋友得到 <b>'+each+'</b>，一共有 <b>4 個小朋友</b>（<b>'+each+' × 4 ＝ '+(each*4)+'</b>），再加上沒分完剩下的（餘數） <b>'+rem+'</b>（'+(each*4)+' ＋ '+rem+' ＝ <b>'+total+'</b>），就會變回原來的 <b>'+total+'</b>！</div>';
   }
   h+='</div>';
   return h;
 }
 
-/* ---- 先看看（分鏡示範：拆 10、拆 5、拖給每人、餘數畫進圖） ---- */
+/* ---- 先看看（分鏡示範：拆 10、拆 5、拖給每個小朋友、餘數畫進圖） ---- */
 function repeatRod(v,c){var a=[];for(var i=0;i<c;i++)a.push(v);return a}
 function rodsOf(arr){var h='<span class="rod-row">';arr.forEach(function(v){h+=rod(v)});return h+'</span>'}
 function demoPlan(n){
@@ -240,43 +210,43 @@ function demoPlan(n){
 }
 function renderLearn(){
   var samples=[
-    {n:13, desc:'小例子，有餘數（剩 1 個）'},
-    {n:20, desc:'剛好分完（不用寫餘數）'},
-    {n:30, desc:'大一點，有餘數（剩 2 個）'}
+    {n:13, desc:'小例子'},
+    {n:20, desc:'中間的例子'},
+    {n:30, desc:'大一點'}
   ];
   var item=samples[demoIdx];
   var n=item.n;
   var p=demoPlan(n),each=p.each,rem=p.rem;
-  var h='<h2>先看小例子，一步一步平均分給 4 人（數字由小到大）</h2>';
+  var h='<h2>先看小例子，一步一步平均分給 4 個小朋友（數字由小到大）</h2>';
   h+='<div class="demo-btns">';
   samples.forEach(function(s,i){
     h+='<button type="button" data-demo="'+i+'" aria-pressed="'+(demoIdx===i)+'">'+s.n+' ÷ 4（'+s.desc+'）</button>';
   });
   h+='</div><div class="steps">';
-  h+='<div class="step"><h3>① 先看總共 '+n+'</h3><div class="pool-items">'+rodsOf(p.initial)+'</div><p>總共 '+n+'：'+p.tens+' 根 10 橘棒'+(p.ones?'，還有 '+p.ones+' 個 1 白棒':'')+'，先放在待分區。</p></div>';
-  h+='<div class="step"><h3>② 點 10 棒，拆成 5＋5</h3><div class="pool-items">'+rodsOf(p.after10)+'</div><p>點一下橘色 10 棒，它會拆成兩根黃色 5 棒'+(p.tens>1?'（每一根 10 棒都這樣拆）':'')+'。'+(p.split5===0?'這次不用再拆 5，現有的棒已經夠平均分給每人了。':'')+'</p></div>';
+  h+='<div class="step"><h3>① 先看總共 '+n+'</h3><div class="pool-items">'+rodsOf(p.initial)+'</div><p>總共 '+n+'：'+p.tens+' 根 10 橘棒'+(p.ones?'，還有 '+p.ones+' 個 1 白棒':'')+'，先放在還沒分的那堆。</p></div>';
+  h+='<div class="step"><h3>② 點 10 棒，拆成 5＋5</h3><div class="pool-items">'+rodsOf(p.after10)+'</div><p>每一根橘色 10 棒都點開，拆成兩根黃色 5 棒。圖裡是全部拆好的樣子。'+(p.split5===0?'這次不用再拆 5，現有的棒已經夠平均分給每個小朋友了。':'')+'</p></div>';
   var stepNo=3;
   if(p.split5>0){
     var why;
-    if(each<5)why='每人只要拿 '+each+'，一根 5 太長了，所以點黃色 5 棒，把它拆成 5 個 1 白棒，方便一個一個分。';
+    if(each<5)why='每個小朋友只要拿 '+each+'，一根 5 太長了，所以把黃色 5 棒都點開，拆成 1 白棒。圖裡是拆好的樣子，方便一個一個分。';
     else if(p.forced)why='這次先練習拆一根看看：其實不拆也可以分。點其中一根黃色 5 棒，把它拆成 5 個 1 白棒；5 個白棒接起來，和一根 5 黃棒一樣長。';
-    else why='把其中 '+p.split5+' 根黃色 5 棒點開，拆成 1 白棒，這樣才夠平均分給每人。';
+    else why='把其中 '+p.split5+' 根黃色 5 棒點開，拆成 1 白棒。圖裡是拆好的樣子，這樣才夠平均分給每個小朋友。';
     h+='<div class="step"><h3>③ 點 5 棒，拆成白棒（1 數棒）</h3><div class="pool-items">'+rodsOf(p.after5)+'</div><p>'+why+'</p></div>';
     stepNo=4;
   }
-  h+='<div class="step"><h3>'+(stepNo===4?'④':'③')+' 拖給每人，剩下的就是餘數</h3>';
+  h+='<div class="step"><h3>'+(stepNo===4?'④':'③')+' 拖給每個小朋友，剩下的就是餘數</h3>';
   h+='<div class="people-grid">';
   for(var i=0;i<p.d;i++){
     h+='<div class="person-row"><div class="avatar"><span class="face">'+FACES[i]+'</span><span>'+NAMES[i]+'</span></div><div class="slot ok-slot">'+rodsOf(p.people[i])+'<span class="rod-tag">＝ '+each+'</span></div></div>';
   }
   h+='</div>';
   h+='<div class="rem-row"><strong>剩下（餘數）</strong>'+(rem>0?rodsOf(repeatRod(1,rem))+'<span class="rod-tag">＝ '+rem+'</span>':'<span class="hint">沒有剩下，剛好分完！</span>')+'</div>';
-  h+='<p>'+(rem>0?'每人拖到 '+each+'，剩下 '+rem+' 個白棒，不夠再平分給 '+p.d+' 人，這就是餘數，要畫在圖裡、寫進答案。':'每人拖到 '+each+'，全部剛好分完，沒有餘數，不用寫餘數。')+'</p></div>';
+  h+='<p>'+(rem>0?'每個小朋友拖到 '+each+'，剩下 '+rem+' 個白棒，不夠再平分給 '+p.d+' 個小朋友，這就是餘數，要畫在圖裡、寫進答案。':'每個小朋友拖到 '+each+'，全部剛好分完，沒有餘數，不用寫餘數。')+'</p></div>';
   h+='</div>';
   if(rem===0){
-    h+='<div class="info"><b>除法：</b>'+n+' ÷ 4 ＝ <b>'+each+'</b>（剛好分完，不用寫餘數）。<br><b>反過來用乘法：</b>每人 <b>'+each+'</b> × <b>4</b> 個人 ＝ <b>'+n+'</b>！</div>';
+    h+='<div class="info"><b>除法：</b>'+n+' ÷ 4 ＝ <b>'+each+'</b>（剛好分完，不用寫餘數）。<br><b>反過來用乘法：</b>每個小朋友 <b>'+each+'</b> × <b>4</b> 個小朋友 ＝ <b>'+n+'</b>！</div>';
   }else{
-    h+='<div class="info"><b>除法：</b>'+n+' ÷ 4 ＝ <b>'+each+' …… 餘 '+rem+'</b>（每人得到 '+each+'，剩下 '+rem+' 個不夠再平分給 4 個人）。<br><b>反過來用乘法：</b><b>'+each+' × 4 ＋ '+rem+' ＝ '+n+'</b>！</div>';
+    h+='<div class="info"><b>除法：</b>'+n+' ÷ 4 ＝ <b>'+each+' …… 餘 '+rem+'</b>（每個小朋友得到 '+each+'，剩下 '+rem+' 個不夠再平分給 4 個小朋友）。<br><b>反過來用乘法：</b><b>'+each+' × 4 ＋ '+rem+' ＝ '+n+'</b>！</div>';
   }
   h+='<div class="line"><button type="button" class="btn main" id="go">我看懂了，開始練習<br><span class="zy" style="font-size:.75rem">ㄨㄛˇ ㄎㄢˋ ㄉㄨㄥˇ ㄌㄜ˙，ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem">I got it — start</span></button></div>';
   $('learn').innerHTML=h;
@@ -331,9 +301,9 @@ function startQ(){
 
 function renderQ(){
   var q=Q[qi],h=CR.dots(Q.length,qi);
-  h+='<h2>把總共 '+q.total+' 盡量平均分給 4 個小人，每人要一樣長！</h2>';
+  h+='<h2>把總共 '+q.total+' 盡量平均分給 4 個小朋友，每個小朋友要一樣長！</h2>';
   h+='<div class="pool-box">';
-  h+='<div class="pool-head"><span><strong>待分積木（總共 '+q.total+'）</strong>・<span class="hint">點 10 → 拆成兩個 5；再點 5 → 拆成五個 1</span></span>'+(step==='split'?'<button type="button" class="btn sm" id="resetQ">重新分</button>':'')+'</div>';
+  h+='<div class="pool-head"><span><strong>還沒分的積木（總共 '+q.total+'）</strong>・<span class="hint">點 10 → 拆成兩個 5；再點 5 → 拆成五個 1</span></span>'+(step==='split'?'<button type="button" class="btn sm reset-btn" id="resetQ">重新分</button>':'')+'</div>';
   h+='<div class="pool-items" id="poolList">'+renderPoolList(poolItems)+'</div></div>';
 
   h+='<div class="people-grid">';
@@ -348,8 +318,10 @@ function renderQ(){
 
   if(step==='ask'){
     h+='<div class="ask-box">';
-    h+='<div class="ask-title">平分好了！看看每人框裡的棒和待分區，選出正確答案。</div>';
+    h+='<div class="ask-title">平分好了！看看每個小朋友框裡的棒，和還沒分的那堆，選出正確答案。</div>';
     h+='<div class="ask-eq">'+q.total+' ÷ 4 ＝ ?</div>';
+    /* A16：餘數小圖帶到選項旁，不用捲回還沒分的那堆數 */
+    h+='<div class="ask-rem"><span>剩下（餘數）</span>'+(q.rem>0?rodsOf(repeatRod(1,q.rem)):'<span>沒有剩下，剛好分完</span>')+'</div>';
     h+='<div class="choice-grid">';
     q.opts.forEach(function(opt, idx){
       var isWrong=!!wrongChoices[idx];
@@ -362,14 +334,13 @@ function renderQ(){
     h+='<div class="line"><button type="button" class="btn main" id="nextQ">'+(qi+1<Q.length?'下一題 →':'看成績 ★')+'</button></div>';
   }
 
-  h+='<p class="msg" id="msg" aria-live="polite"></p>';
+  h+=Rods.msgHTML();
   $('play').innerHTML=h;
 }
 
 function renderEnd(){
-  var st=CR.stars(),s='';
-  for(var i=0;i<3;i++)s+=i<st?'★':'☆';
-  $('play').innerHTML='<div class="res"><h2>完成 50 以內除法挑戰！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄔㄨˊ ㄈㄚˇ ㄊㄧㄠˇ ㄓㄢˋ</span><br><span class="en" style="font-size:.8rem">Division (up to 50) complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>你完成了平均分配挑戰，真棒！</p><div class="line"><button type="button" class="btn main" id="again">再玩一次<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄗㄞˋ ㄨㄢˊ ㄧ ㄘˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Play again</span></button><button type="button" class="btn" id="back">回去看示範<br><span class="zy" style="font-size:.75rem">ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄕˋ ㄈㄢˋ</span><br><span class="en" style="font-size:.72rem">Back to examples</span></button></div></div>';
+  var st=CR.stars(),s=Rods.starsText(st);
+  $('play').innerHTML='<div class="res"><h2>完成 50 以內除法挑戰！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄔㄨˊ ㄈㄚˇ ㄊㄧㄠˇ ㄓㄢˋ</span><br><span class="en" style="font-size:.8rem">Division (up to 50) complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>你完成了平均分挑戰，真棒！</p><div class="line">'+Rods.endButtons('回去看示範','ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄕˋ ㄈㄢˋ','Back to examples',true,true)+'</div></div>';
 }
 
 
@@ -402,10 +373,10 @@ function onDropToSlot(poolIdx, slotIdx){
   if(typeof v!=='number')return;
   var nextSum=sumArr(slots[slotIdx])+v;
   if(nextSum>q.each){
-    /* 只提示不扣愛心、不公布每人應分多少；棒沒有移動，不用重新分 */
+    /* 只提示不扣愛心、不公布每個小朋友應分多少；棒沒有移動，不用重新分 */
     var row=document.querySelector('[data-slot="'+slotIdx+'"]');
     if(row){row.classList.remove('shake');void row.offsetWidth;row.classList.add('shake')}
-    say('這根放進去會太長了，每人要一樣長。先拆小一點，或換一根試試看，不用重新分。','');
+    say('這根放進去會太長了，每個小朋友要一樣長。先拆小一點，或換一根試試看，不用重新分。','');
     return;
   }
   poolItems.splice(poolIdx,1);
@@ -413,10 +384,10 @@ function onDropToSlot(poolIdx, slotIdx){
   if(checkAllDone()){
     step='ask';
     renderQ();
-    say('平分好了！看看每人框裡的棒和待分區，再選出正確答案。','ok');
+    say('平分好了！看看每個小朋友框裡的棒，和還沒分的那堆，再選出正確答案。','ok');
   }else{
     renderQ();
-    say('放好了！繼續把剩下的積木平分給 4 個小人。','');
+    say('放好了！繼續把剩下的積木平分給 4 個小朋友。','');
   }
 }
 
@@ -433,7 +404,7 @@ function pickChoice(idx){
     q.miss=1;
     wrongChoices[idx]=true;
     renderQ();
-    CR.miss('不對喔。再數一次：一個小人框裡的棒合起來是多少？待分區還有沒有剩下的棒？兩件事分開看，再選一次。',null);
+    Rods.softMiss('不對喔。再數一次：一個小朋友的框裡的棒合起來是多少？還沒分的那堆還有沒有剩下的棒？兩件事分開看，再選一次。',null);
   }
 }
 
@@ -447,11 +418,7 @@ CR.draggable({
 });
 
 var show=CR.bindActivityTabs(function(){return Q.length>0},newRound);
-$('learn').addEventListener('click',function(e){
-  if(e.target.closest('#go')){show(true);return}
-  var b=e.target.closest('[data-demo]');if(!b)return;
-  demoIdx=+b.dataset.demo;renderLearn();
-});
+Rods.bindLearnDemo(show,function(i){demoIdx=i;renderLearn()});
 $('play').addEventListener('click',function(e){
   if(e.target.id==='again')newRound();
   if(e.target.id==='back')show(false);

@@ -8,14 +8,18 @@ var DecimalActivity=(function(){
     return sign+ones+'.0';
   }
   function frac(n,d){return '<span class="fraction-stack" aria-label="'+d+' 分之 '+n+'"><span class="num">'+n+'</span><span class="den">'+d+'</span></span>';}
+  /* A1：選項值與答案只能用純文字代碼（例如 3/10、1 3/10），不可塞 frac() 的 HTML，
+     否則 data-drag 屬性會被引號截斷、永遠判錯。顯示時 formatFractions 會把標籤文字轉成上下分數。 */
+  function plainFrac(n,d){return n+'/'+d;}
+  function plainMixed(w,n,d){return w+'又'+n+'/'+d;}
   function formatFractions(html){
     return String(html).split(/(<[^>]+>)/g).map(function(part){
       if(part.charAt(0)==='<')return part;
-      return part.replace(/(\d+)\/(\d+)/g,function(_,n,d){return frac(n,d);});
+      return part.replace(/(\d+)又(\d+)\/(\d+)/g,function(_,w,n,d){return w+'又'+frac(n,d);}).replace(/(\d+)\/(\d+)/g,function(_,n,d){return frac(n,d);});
     }).join('');
   }
   function board(h,small){
-    var wholes=Math.floor(h/100),rem=h%100,html='<div class="decimal-boards'+(small?' small':'')+'">';
+    var wholes=Math.floor(h/100),rem=h%100,total=wholes+((rem||!wholes)?1:0),html='<div class="decimal-boards'+(small?' small':'')+' count-'+total+'">';
     for(var w=0;w<wholes;w++)html+='<div class="hundred-board full" aria-label="一塊百格板，等於 1">'+'<span></span>'.repeat(100)+'</div>';
     if(rem||!wholes){
       html+='<div class="hundred-board" aria-label="百格板上有 '+(Math.floor(rem/10))+' 根 10 數棒和 '+(rem%10)+' 根 1 數棒">';
@@ -30,7 +34,7 @@ var DecimalActivity=(function(){
     return html+'</div>';
   }
   function legend(){return '<div class="decimal-legend"><span><i class="swatch board-swatch"></i>百格板 = 1</span><span><i class="swatch ten-swatch"></i>10 數棒 = 0.1</span><span><i class="swatch one-swatch"></i>1 數棒 = 0.01</span></div>';}
-  function stage(visual,caption,label){return '<div class="decimal-stage"><div class="whole-label">'+(label||'小數')+'</div>'+legend()+visual+'<div class="fraction-caption">'+caption+'</div></div>';}
+  function stage(visual,caption,label){var showLegend=visual.indexOf('hundred-board')>=0;return '<div class="decimal-stage">'+(label&&label!=='先看看'?'<div class="whole-label">'+label+'</div>':'')+(showLegend?legend():'')+visual+(caption?'<div class="fraction-caption">'+caption+'</div>':'')+'</div>';}
   function boardStage(h,caption,label){return stage(board(h),caption,label);}
   function tenRod(count,small){
     var html='<div class="ten-rod-wrap'+(small?' small':'')+'"><div class="ten-rod" aria-label="一根 10 數棒平均分成 10 小段，塗色 '+count+' 小段">';
@@ -42,17 +46,17 @@ var DecimalActivity=(function(){
     return '<div class="decimal-stage"><div class="whole-label">'+(label||'認識 0.1')+'</div>'+tenRod(count)+'<div class="fraction-caption">'+caption+'</div></div>';
   }
   function tenRodOptions(correct,wrongs){
-    return CR.shuffle([correct].concat(wrongs).map(function(n){return {value:String(n),label:tenRod(n,true),wide:true};}));
+    return CR.shuffle([correct].concat(wrongs).map(function(n){return {value:String(n),label:tenRod(n,true),pic:true};}));
   }
   function options(correct,wrongs,wide){
     var vals=[correct].concat(wrongs).filter(function(v,i,a){return a.indexOf(v)===i;});
     return CR.shuffle(vals.map(function(v){return {value:String(v),label:String(v),wide:!!wide};}));
   }
   function pictureOptions(correct,wrongs){
-    return CR.shuffle([correct].concat(wrongs).map(function(h){return {value:String(h),label:board(h,true),wide:true};}));
+    return CR.shuffle([correct].concat(wrongs).map(function(h){return {value:String(h),label:board(h,true),pic:true};}));
   }
   function q(prompt,visual,steps){return {prompt:prompt,visual:visual,steps:steps,miss:0};}
-  function step(prompt,opts,answer,feedback,wrong){return {prompt:prompt,options:opts,answer:String(answer),feedback:feedback,wrong:wrong||'再看一次圖形和每一小份代表多少。'};}
+  function step(prompt,opts,answer,feedback,wrong){return {prompt:prompt,options:opts,answer:String(answer),feedback:feedback,wrong:wrong||'先數圖裡的棒：藍色代表 0.1，橘色代表 0.01。'};}
   function decimalStep(h,wrongs,feedback,force2){
     return step('選出完整小數。',options(fmt(h,force2),wrongs.map(function(x){return typeof x==='number'?fmt(x,force2):x;})),
       fmt(h,force2),feedback||('對了！圖中合起來是 '+fmt(h,force2)+'。'));
@@ -62,9 +66,9 @@ var DecimalActivity=(function(){
      board() 只能畫換位完成的標準寫法，無法呈現中間步驟。 */
   function rodIcons(kind,count){
     var style={
-      board:'width:40px;height:40px;border:2px solid var(--fg);border-radius:5px;background:repeating-linear-gradient(to right,var(--decimal) 0,var(--decimal) 3px,transparent 3px,transparent 4px),repeating-linear-gradient(to bottom,var(--decimal) 0,var(--decimal) 3px,transparent 3px,transparent 4px),var(--decimal-soft)',
-      ten:'width:11px;height:40px;border:2px solid var(--fg);border-radius:3px;background:var(--decimal)',
-      one:'width:11px;height:11px;border:2px solid var(--fg);border-radius:3px;background:var(--decimal-one)'
+      board:'width:56px;height:56px;border:2px solid var(--fg);border-radius:5px;background:repeating-linear-gradient(to right,var(--decimal) 0,var(--decimal) 3px,transparent 3px,transparent 6px),repeating-linear-gradient(to bottom,var(--decimal) 0,var(--decimal) 3px,transparent 3px,transparent 6px),var(--decimal-soft)',
+      ten:'width:14px;height:56px;border:2px solid var(--fg);border-radius:3px;background:var(--decimal)',
+      one:'width:14px;height:14px;border:2px solid var(--fg);border-radius:3px;background:var(--decimal-one)'
     }[kind];
     if(!count)return '<span style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:2px dashed var(--line);border-radius:5px;font-weight:900">0</span>';
     var html='';
@@ -72,13 +76,13 @@ var DecimalActivity=(function(){
     return html;
   }
   function rodGroup(kind,count,label){
-    return '<div style="flex:1 1 120px;min-width:104px"><div style="font-weight:900;margin-bottom:6px">'+label+' × '+count+'</div>'+
-      '<div style="display:flex;flex-wrap:wrap;gap:3px;align-items:flex-end">'+rodIcons(kind,count)+'</div></div>';
+    return '<div class="rod-group"><div class="rod-group-label">'+label+' × '+count+'</div>'+
+      '<div class="rod-group-icons">'+rodIcons(kind,count)+'</div></div>';
   }
   function countPanel(title,boards,tens,ones){
-    return '<div style="background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px">'+
-      '<div style="font-weight:900;margin-bottom:8px">'+title+'</div>'+
-      '<div style="display:flex;flex-wrap:wrap;gap:12px">'+
+    return '<div class="count-panel">'+
+      '<div class="count-panel-title">'+title+'</div>'+
+      '<div class="count-panel-row">'+
       rodGroup('board',boards,'百格板')+rodGroup('ten',tens,'10 數棒')+rodGroup('one',ones,'1 數棒')+
       '</div></div>';
   }
@@ -90,17 +94,31 @@ var DecimalActivity=(function(){
     return '<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center">'+
       side(a)+'<div style="font-size:2rem;font-weight:900">'+sign+'</div>'+side(b)+'</div>';
   }
+  function alignedDigits(a,b){
+    function row(h){
+      var t=fmt(h,true),parts=t.split('.');
+      return '<div class="align-row"><span>'+parts[0]+'</span><span class="align-dot">.</span><span>'+parts[1][0]+'</span><span>'+parts[1][1]+'</span></div>';
+    }
+    return '<div class="align-box" aria-label="位值對齊：'+fmt(a,true)+' 和 '+fmt(b,true)+'">'+
+      '<div class="align-row align-head"><span>個位</span><span class="align-dot"></span><span>十分位</span><span>百分位</span></div>'+
+      row(a)+row(b)+'</div>';
+  }
   function compareStage(a,b,caption){
     function side(h){return '<div style="text-align:center"><div style="font-weight:900;font-size:1.25rem;margin-bottom:6px">'+fmt(h)+'</div>'+board(h,true)+'</div>';}
-    var align='<div style="text-align:center;font-weight:900;font-size:1.15rem;letter-spacing:.08em;margin-top:8px">'
-      +fmt(a,true)+'　對齊位值　'+fmt(b,true)+'</div>';
     return stage('<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center">'
-      +side(a)+'<div style="font-size:1.6rem;font-weight:900">和</div>'+side(b)+'</div>'+align,caption,'先看看');
+      +side(a)+'<div style="font-size:1.6rem;font-weight:900">和</div>'+side(b)+'</div>'+alignedDigits(a,b),caption,'先看看');
   }
+  function placeStrip(h){
+    var t=fmt(h,true),parts=t.split('.');
+    function cell(d,label){return '<span class="place-cell"><strong>'+d+'</strong><span aria-hidden="true">↓</span><small>'+label+'</small></span>';}
+    return '<div class="place-strip" aria-label="'+t+' 的位值">'+cell(parts[0],'個位')+
+      '<span class="place-dot">.</span>'+cell(parts[1][0],'十分位')+cell(parts[1][1],'百分位')+'</div>';
+  }
+  function boardPlaceStage(h,caption,label){return stage(board(h)+placeStrip(h),caption,label);}
   function demosFor(level){
     var data={
       1:[['1 根 10 數棒',10,'一塊百格板是 1。1 根 10 數棒蓋住一直行，是 0.1。'],['3 根 10 數棒',30,'3 根 10 數棒是 3 個 0.1，合起來是 0.3。'],['10 根 10 數棒',100,'10 根 10 數棒正好蓋滿百格板，所以是 1。']],
-      2:[['換成百格板',1,'這一關開始把一塊百格板看成 1。百格板平均分成 100 小格，1 小格是 0.01。'],['5 根 1 數棒',5,'5 根 1 數棒是 0.05，十分位要用 0 佔位。'],['23 根 1 數棒',23,'23 根 1 數棒可以看成 2 根 10 數棒和 3 根 1 數棒，是 0.23。']],
+      2:[['一整塊百格板',100,'這一關開始把一整塊百格板看成 1。<br>百格板平均分成 100 小格，1 小格是 0.01。'],['23 根 1 數棒',23,'23 根 1 數棒是 2 根 10 數棒和 3 根 1 數棒，是 0.23。'],['5 根 1 數棒',5,'5 根 1 數棒是 0.05，十分位要用 0 佔位。']],
       3:[['1.2',120,'1 塊百格板和 2 根 10 數棒，合起來是 1.2。'],['1.47',147,'1 塊百格板、4 根 10 數棒、7 根 1 數棒，合起來是 1.47。'],['2.09',209,'2 塊百格板和 9 根 1 數棒；沒有 10 數棒，十分位寫 0，所以是 2.09。']],
       4:[['1.47 的位值',147,'1 在個位是 1，4 在十分位是 0.4，7 在百分位是 0.07。'],['2.09 的 0',209,'2.09 的 0 在十分位，表示沒有 10 數棒，不能省略。'],['0.3 = 0.30',30,'3 根 10 數棒也可以看成 30 根 1 數棒，所以 0.3 = 0.30。']],
       6:[['0.34 和 0.28',34,'先比十分位：3 比 2 大，所以 0.34 比 0.28 大。'],['0.6 和 0.06',60,'0.6 是 6 根 10 數棒，0.06 是 6 根 1 數棒，所以 0.6 比較大。'],['2.18 和 2.5',250,'個位都是 2，再比十分位：5 比 1 大，所以 2.5 比較大。']],
@@ -112,14 +130,14 @@ var DecimalActivity=(function(){
       {label:'3 小段是 0.3',visual:tenRodStage(3,'塗色 3 小段，就是 3 個 0.1，合起來是 0.3。','先看看'),text:'0.3 是 3 個 0.1。'}
     ];
     if(level===5)return [
-      {label:'0.3 在數線上',visual:stage(numberLine(0,100,30,true),'0 到 1 平均分成 10 大格，從 0 往右走 3 大格，到 0.3。','數線'),text:'0.3 是 3 個 0.1。'},
-      {label:'放大找 0.34',visual:stage(numberLine(30,40,34,true),'把 0.3 到 0.4 放大，再分成 10 小格，從 0.3 往右走 4 小格，到 0.34。','數線'),text:'0.34 介於 0.3 和 0.4 之間。'},
+      {label:'0.3 在數線上',visual:stage(demoFlow([numberLine(0,100,30,false,[0,50,100]),numberLine(0,100,30,true,[0,50,100])]),'0 到 1 平均分成 10 大格。從 0 往右一格一格數：0.1、0.2、0.3。','數線'),text:'數 3 大格到 0.3，0.3 是 3 個 0.1。'},
+      {label:'放大找 0.34',visual:stage(demoFlow([numberLine(30,40,34,false),numberLine(30,40,34,true)]),'把 0.3 到 0.4 放大，分成 10 小格。從 0.3 往右數 4 小格：0.31、0.32、0.33、0.34。','數線'),text:'0.34 介於 0.3 和 0.4 之間。'},
       {label:'自己數格找 0.7',visual:stage(demoFlow([
           numberLine(0,100,70,false,[0,50,100]),
           numberLine(0,100,70,true,[0,50,100])
         ]),'練習的數線只標 0、0.5、1。先找到已知的 0.5，再往右一格一格數：0.6、0.7，數 2 格就到「？」。','數線'),
         text:'刻度沒有數字時，先找已標出的 0.5；每一大格是 0.1，從 0.5 往右數 2 格是 0.7。放大找百分位也一樣：先找兩端，再一小格一小格數，每一小格是 0.01。'},
-      {label:'1.47 的位置',visual:stage(numberLine(140,150,147,true),'1.47 介於 1.4 和 1.5 之間，比較接近 1.5。','數線'),text:'先找十分位，再找百分位。'}
+      {label:'1.47 的位置',visual:stage(demoFlow([numberLine(140,150,147,false),numberLine(140,150,147,true)]),'先找 1.4 和 1.5，再從 1.4 往右數 7 小格到 1.47。','數線'),text:'先找十分位，再找百分位。1.47 比較接近 1.5。'}
     ];
     if(level===6)return [
       {label:'0.34 和 0.28',visual:compareStage(34,28,'兩數同圖：0.34 是 3 根 10 數棒和 4 根 1 數棒，0.28 是 2 根 10 數棒和 8 根 1 數棒。'),
@@ -136,7 +154,7 @@ var DecimalActivity=(function(){
           countPanel('先合併：2 根加 3 根 10 數棒，8 根加 5 根 1 數棒',0,5,13),
           countPanel('13 根 1 數棒滿 10 根，換 1 根 10 數棒，還剩 3 根',0,6,3)
         ]),'0.28 + 0.35 = 0.63','先看看'),
-        text:'0.28 + 0.35：先合併，10 數棒 2 根加 3 根是 5 根，1 數棒 8 根加 5 根是 13 根。13 根 1 數棒滿 10 根，換成 1 根 10 數棒，還剩 3 根 1 數棒；10 數棒變成 6 根，所以合起來是 0.63。'},
+        text:'0.28 + 0.35<br>先合併：10 數棒 5 根，1 數棒 13 根。<br>13 根 1 數棒換 1 根 10 數棒，還剩 3 根。<br>合起來是 0.63。'},
       {label:'滿 10 換位',
         visual:stage(demoFlow([
           operandBoards(86,'+',57),
@@ -144,7 +162,7 @@ var DecimalActivity=(function(){
           countPanel('先把 10 根 1 數棒換 1 根 10 數棒',0,14,3),
           countPanel('再把 10 根 10 數棒換 1 塊百格板',1,4,3)
         ]),'0.86 + 0.57 = 1.43','先看看'),
-        text:'0.86 + 0.57：合併後有 13 根 10 數棒和 13 根 1 數棒。先把 10 根 1 數棒換成 1 根 10 數棒，變成 14 根 10 數棒和 3 根 1 數棒；再把 10 根 10 數棒換成 1 塊百格板，剩下 4 根 10 數棒和 3 根 1 數棒，所以合起來是 1.43。'},
+        text:'0.86 + 0.57<br>合併後：13 根 10 數棒、13 根 1 數棒。<br>先換 1 數棒，再換 10 數棒。<br>剩下 1 塊百格板、4 根 10 數棒、3 根 1 數棒，是 1.43。'},
       {label:'不夠減先拆開',
         visual:stage(demoFlow([
           operandBoards(209,'-',35),
@@ -153,7 +171,7 @@ var DecimalActivity=(function(){
           countPanel('拿走 3 根 10 數棒和 5 根 1 數棒',1,6,14),
           countPanel('14 根 1 數棒換回 1 根 10 數棒和 4 根 1 數棒',1,7,4)
         ]),'2.09 - 0.35 = 1.74','先看看'),
-        text:'2.09 - 0.35：2.09 是 2 塊百格板和 9 根 1 數棒，沒有 10 數棒。先拆 1 塊百格板成 10 根 10 數棒，再拆其中 1 根 10 數棒成 10 根 1 數棒，變成 1 塊百格板、9 根 10 數棒和 19 根 1 數棒。拿走 3 根 10 數棒和 5 根 1 數棒，剩下 1 塊百格板、6 根 10 數棒和 14 根 1 數棒；14 根 1 數棒換成 1 根 10 數棒和 4 根 1 數棒，所以剩下 1.74。'}
+        text:'2.09 - 0.35<br>2.09 沒有 10 數棒，先拆 1 塊百格板。<br>再拆 1 根 10 數棒，1 數棒變 19 根。<br>拿走 3 根 10 數棒和 5 根 1 數棒。<br>換回來後剩下 1.74。'}
     ];
     if(level===8)return [
       {label:'用尺量長度',visual:unitStage(ruler(5,3.4),'鉛筆右端對齊 3 公分再多 4 小格，讀作 3.4 公分。'),text:'用尺讀數：先看整數公分是 3，再數小格 4 格，每小格是 0.1 公分，所以是 3.4 公分。換算：1 公分 = 10 毫米，3.4 公分 = 34 毫米。'},
@@ -162,7 +180,7 @@ var DecimalActivity=(function(){
       {label:'看路標換算',visual:unitStage(roadVisual('1.25 公里'),'路標上寫 1.25，單位是公里。'),text:'看路標讀數：先看數字 1.25，再看單位公里。換算：1 公里 = 1000 公尺，1.25 公里 = 1.25 × 1000 = 1250 公尺。'},
       {label:'排序先換同單位',visual:unitStage(scaleVisual('0.45 公斤／380 公克／0.52 公斤'),'單位不一樣，不能直接比數字。'),text:'排序時先換成相同單位：0.45 公斤 = 450 公克，0.52 公斤 = 520 公克。都換成公克是 450、380、520，由輕到重是 380 公克、0.45 公斤、0.52 公斤。身高排序也一樣，先比十分位，再比百分位。'}
     ];
-    return data[level].map(function(d){return {label:d[0],visual:boardStage(d[1],d[2],'先看看'),text:d[2]};});
+    return data[level].map(function(d){return {label:d[0],visual:(level===4?boardPlaceStage(d[1],'','先看看'):boardStage(d[1],'','先看看')),text:d[2]};});
   }
   function numberLine(start,end,mark,showLabel,labels,markers){
     var html='<div class="decimal-line"><div class="axis"></div>';
@@ -217,9 +235,9 @@ var DecimalActivity=(function(){
 
   function generateLevel1(){
     var qs=sample(range(1,9),6).map(function(n){
-      return q('10 數棒塗色 '+n+' 小段，合起來是多少？',tenRodStage(n,'10 數棒是 1，每一小段是 0.1。','認識 0.1'),[
+      return q('10 數棒塗色幾小段？合起來是多少？',tenRodStage(n,'10 數棒是 1，每一小段是 0.1。','認識 0.1'),[
         step('選出完整小數。',strOptions(fmt(n*10),[fmt((n+1)*10),fmt((n-1)*10),'0.0'+n]),fmt(n*10),
-          '對了！'+n+' 小段是 '+n+' 個 0.1，合起來是 '+fmt(n*10)+'。','先數塗色的小段。')
+          '對了！'+n+' 小段是 '+n+' 個 0.1，合起來是 '+fmt(n*10)+'。','先數藍色塗了幾小段，每小段是 0.1。')
       ]);
     });
     var t=ri(2,9);
@@ -239,7 +257,7 @@ var DecimalActivity=(function(){
     ]));
     var n10=ri(1,9);
     qs.push(q(fmt(n10*10)+' 用分數表示是哪一個？',tenRodStage(n10,'把 10 數棒平均分成 10 份，取 '+n10+' 份。','小數與分數'),[
-      step('選出完整分數。',strOptions(frac(n10,10),[frac(n10,100),frac(10,n10),frac(1,10),frac(9,10),frac(2,10)]),frac(n10,10),
+      step('選出完整分數。',strOptions(plainFrac(n10,10),[plainFrac(n10,100),plainFrac(10,n10),plainFrac(1,10),plainFrac(9,10),plainFrac(2,10)]),plainFrac(n10,10),
         '對了！'+fmt(n10*10)+' 是 '+n10+'/10。')
     ]));
     qs.push(q('10 小段全部塗滿，合起來是多少？',tenRodStage(10,'一整根 10 數棒就是 1。','認識 0.1'),[
@@ -268,7 +286,7 @@ var DecimalActivity=(function(){
       ]);
     });
     var d=ri(2,9);
-    qs.push(q('哪一個圖表示 '+fmt(d,true)+'？',stage('',''+d+' 根 1 數棒是 '+fmt(d,true)+'。','選圖'),[
+    qs.push(q('哪一個圖表示 '+fmt(d,true)+'？',stage('','數一數橘色 1 數棒有幾根，藍色直行是 10 數棒。','選圖'),[
       step('選出正確的圖。',pictureOptions(d,hWrongs(d,[d*10,10+d,11*d])),d,
         '對了！'+fmt(d,true)+' 是 '+d+' 根 1 數棒。',fmt(d*10)+' 是 '+d+' 根 10 數棒，不一樣。')
     ]));
@@ -283,7 +301,7 @@ var DecimalActivity=(function(){
     ]));
     var h10=ri(1,9)*10+ri(1,9),t10=Math.floor(h10/10),o10=h10%10;
     qs.push(q(fmt(h10,true)+' 用分數表示是哪一個？',boardStage(h10,'把 1 平均分成 100 份，取 '+h10+' 份。','小數與分數'),[
-      step('選出完整分數。',strOptions(frac(h10,100),[frac(h10,10),frac(100,h10),frac(t10,o10),frac(o10*10+t10,100)]),frac(h10,100),
+      step('選出完整分數。',strOptions(plainFrac(h10,100),[plainFrac(h10,10),plainFrac(100,h10),plainFrac(t10,o10),plainFrac(o10*10+t10,100)]),plainFrac(h10,100),
         '對了！'+fmt(h10,true)+' 是 '+h10+'/100。')
     ]));
     var diff=ri(2,19),h11=100-diff;
@@ -319,20 +337,20 @@ var DecimalActivity=(function(){
       ]);
     });
     var hp=ri(2,3)*100+ri(1,9)*10+ri(1,9),wp=Math.floor(hp/100),tp=Math.floor(hp%100/10),op=hp%10;
-    qs.push(q('哪一個圖表示 '+fmt(hp)+'？',stage('',wp+' 塊百格板、'+tp+' 根 10 數棒、'+op+' 根 1 數棒。','選圖'),[
+    qs.push(q('哪一個圖表示 '+fmt(hp)+'？',stage('','先數百格板，再數藍色 10 數棒和橘色 1 數棒。','選圖'),[
       step('選出正確的圖。',pictureOptions(hp,hWrongs(hp,[swapTO(hp),hp-100,hp-op])),hp,
         '對了！'+fmt(hp)+' 是 '+wp+' 塊百格板、'+tp+' 根 10 數棒、'+op+' 根 1 數棒。')
     ]));
     var w11=ri(1,3),t11=ri(1,9),h11=w11*100+t11*10;
-    qs.push(q(fmt(h11)+' 用分數表示是哪一個？',boardStage(h11,fmt(h11)+' 是 '+w11+' 又十分之'+'一二三四五六七八九'.charAt(t11-1)+'。','小數與分數'),[
-      step('選出完整分數。',strOptions(w11+frac(t11,10),[w11+frac(t11,100),frac(w11*10+t11,100),w11+frac(10,t11)]),w11+frac(t11,10),
-        '對了！'+fmt(h11)+' 是 '+w11+' 又 '+t11+'/10。')
+    qs.push(q(fmt(h11)+' 用分數表示是哪一個？',boardStage(h11,'先看整數部分，再看小數部分是十分之幾。','小數與分數'),[
+      step('選出完整分數。',strOptions(plainMixed(w11,t11,10),[plainMixed(w11,t11,100),plainFrac(w11*10+t11,100),plainMixed(w11,10,t11)]),plainMixed(w11,t11,10),
+        '對了！'+fmt(h11)+' 是 '+w11+'又'+t11+'/10。')
     ]));
     var w12=ri(1,3),pair=sample(range(1,9),2),t12=pair[0],o12=pair[1],h12=w12*100+t12*10+o12;
-    qs.push(q(fmt(h12)+' 用分數表示是哪一個？',boardStage(h12,fmt(h12)+' 是 '+w12+' 又百分之'+(t12*10+o12)+'。','小數與分數'),[
-      step('選出完整分數。',strOptions(w12+frac(t12*10+o12,100),
-        [w12+frac(t12*10+o12,10),frac(h12,10),w12+frac(o12*10+t12,100)]),w12+frac(t12*10+o12,100),
-        '對了！'+fmt(h12)+' 是 '+w12+' 又 '+(t12*10+o12)+'/100。')
+    qs.push(q(fmt(h12)+' 用分數表示是哪一個？',boardStage(h12,'先看整數部分，再看小數部分是百分之幾。','小數與分數'),[
+      step('選出完整分數。',strOptions(plainMixed(w12,t12*10+o12,100),
+        [plainMixed(w12,t12*10+o12,10),plainFrac(h12,10),plainMixed(w12,o12*10+t12,100)]),plainMixed(w12,t12*10+o12,100),
+        '對了！'+fmt(h12)+' 是 '+w12+'又'+(t12*10+o12)+'/100。')
     ]));
     return qs;
   }
@@ -357,7 +375,6 @@ var DecimalActivity=(function(){
     var wrong10=takeWrongs(correct10,[
       ri(1,4)+'.'+pick(others10)+d10,
       ri(1,4)+'.'+pick(others10)+d10,
-      (10+ri(0,4))+'.'+pick(others10)+d10,
       ri(5,9)+'.'+pick(others10)+d10]);
     var list10=CR.shuffle([correct10].concat(wrong10));
     var dig11=sample(range(1,9),4).sort(function(a,b){return b-a;});
@@ -366,32 +383,32 @@ var DecimalActivity=(function(){
     var dig12=sample(range(1,9),2).sort(function(a,b){return a-b;});
     var ans12='0.'+dig12[0]+dig12[1];
     return [
-      q(fmt(h)+' 裡面的 '+t+' 表示多少？',boardStage(h,'先看數字在哪一個位值。','位值'),[
+      q(fmt(h)+' 裡面的 '+t+' 表示多少？',boardPlaceStage(h,'先看數字在哪一個位值。','位值'),[
         step('選出正確答案。',strOptions(fmt(t*10),[String(t),fmt(t),fmt(t*10+o)]),fmt(t*10),
           '對了！十分位的 '+t+' 表示 '+fmt(t*10)+'。')]),
-      q(fmt(h)+' 裡面的 '+o+' 表示多少？',boardStage(h,'先看數字在哪一個位值。','位值'),[
+      q(fmt(h)+' 裡面的 '+o+' 表示多少？',boardPlaceStage(h,'先看數字在哪一個位值。','位值'),[
         step('選出正確答案。',strOptions(fmt(o),[String(o),fmt(o*10),fmt(t*10+o)]),fmt(o),
           '對了！百分位的 '+o+' 表示 '+fmt(o)+'。')]),
-      q(fmt(h3)+' 裡面的 0 表示什麼？',boardStage(h3,'先看數字在哪一個位值。','位值'),[
+      q(fmt(h3)+' 裡面的 0 表示什麼？',boardPlaceStage(h3,'先看數字在哪一個位值。','位值'),[
         step('選出正確說法。',strOptions('十分位是 0，表示沒有 10 數棒',
           ['這個 0 可以省略，寫成 '+fmt(w3*100+o3*10),'百分位是 0','個位是 0'],true),
           '十分位是 0，表示沒有 10 數棒','對了！0 是佔位，不能省略。')]),
-      q(fmt(h4)+' 可以拆成哪一個？',boardStage(h4,'依個位、十分位、百分位拆開。','小數的組成'),[
+      q(fmt(h4)+' 可以拆成哪一個？',boardPlaceStage(h4,'依個位、十分位、百分位拆開。','小數的組成'),[
         step('選出正確組成。',strOptions(w4+' + '+fmt(t4*10)+' + '+fmt(o4),
           [w4+' + '+t4+' + '+o4,w4+' + '+fmt(t4)+' + '+fmt(o4*10),fmt(w4*10)+' + '+fmt(t4*10)+' + '+fmt(o4)],true),
           w4+' + '+fmt(t4*10)+' + '+fmt(o4),'對了！個位、十分位、百分位要分清楚。')]),
-      q('哪一個小數和 '+fmt(t5*10)+' 一樣大？',boardStage(t5*10,'想一想小數末尾的 0。','位值'),[
+      q('哪一個小數和 '+fmt(t5*10)+' 一樣大？',boardPlaceStage(t5*10,'想一想小數末尾的 0。','位值'),[
         step('選出正確答案。',strOptions(fmt(t5*10,true),[fmt(t5),fmt(t5*11),fmt(t5*100)]),fmt(t5*10,true),
           '對了！'+fmt(t5*10)+' = '+fmt(t5*10,true)+'，末尾的 0 不改變大小。')]),
-      q('哪一個小數和 '+fmt(w6*100+t6*10,true)+' 一樣大？',boardStage(w6*100+t6*10,'想一想小數末尾的 0。','位值'),[
+      q('哪一個小數和 '+fmt(w6*100+t6*10,true)+' 一樣大？',boardPlaceStage(w6*100+t6*10,'想一想小數末尾的 0。','位值'),[
         step('選出正確答案。',strOptions(fmt(w6*100+t6*10),
           [fmt(w6*100+t6),fmt(w6*100+t6*11),fmt((w6*10+t6)*100)]),fmt(w6*100+t6*10),
           '對了！'+fmt(w6*100+t6*10,true)+' = '+fmt(w6*100+t6*10)+'。')]),
-      q(fmt(o7)+' 裡面十分位的 0 可以省略嗎？',boardStage(o7,'先看數字在哪一個位值。','位值'),[
+      q(fmt(o7)+' 裡面十分位的 0 可以省略嗎？',boardPlaceStage(o7,'先看數字在哪一個位值。','位值'),[
         step('選出正確說法。',strOptions('不可以，省略會變成 '+fmt(o7*10)+'，大小不一樣',
           ['可以，'+fmt(o7)+' 和 '+fmt(o7*10)+' 一樣大','可以，變成 '+o7,'不可以，因為所有 0 都不能省略'],true),
           '不可以，省略會變成 '+fmt(o7*10)+'，大小不一樣','對了！十分位的 0 是佔位，不能省略；只有小數末尾的 0 可以省略。')]),
-      q(fmt(w8*100,true)+' 可以寫成哪一個？',boardStage(w8*100,'想一想小數末尾的 0。','位值'),[
+      q(fmt(w8*100,true)+' 可以寫成哪一個？',boardPlaceStage(w8*100,'想一想小數末尾的 0。','位值'),[
         step('選出正確答案。',strOptions(String(w8),[fmt(w8*10),String(w8*10),fmt(w8)]),String(w8),
           '對了！'+fmt(w8*100,true)+' 就是 '+w8+'。')]),
       q('哪一個數的 '+d9+' 在百分位？',stage('<div class="equation-card">'+list9.join('　')+'</div>','先看數字在哪一個位值。','位值'),[
@@ -490,11 +507,11 @@ var DecimalActivity=(function(){
     function compare(a,b,extra){
       var sign=a>b?'>':'<';
       var visual=Math.max(a,b)>=300
-        ? '<div class="decimal-compare"><div><strong>'+fmt(a)+'</strong></div><div class="compare-sign">?</div><div><strong>'+fmt(b)+'</strong></div></div>'
-        : '<div class="decimal-compare"><div>'+board(a,true)+'<strong>'+fmt(a)+'</strong></div><div class="compare-sign">?</div><div>'+board(b,true)+'<strong>'+fmt(b)+'</strong></div></div>';
+        ? alignedDigits(a,b)
+        : '<div class="decimal-compare"><div>'+board(a,true)+'<strong>'+fmt(a)+'</strong></div><div class="compare-sign">?</div><div>'+board(b,true)+'<strong>'+fmt(b)+'</strong></div></div>'+alignedDigits(a,b);
       return q('比較 '+fmt(a)+' 和 '+fmt(b)+'。',
         stage(visual,'先比個位，再比十分位，最後比百分位。','比較小數'),[
-        step('選出正確的比較符號。',options(sign,[sign==='>'?'<':'>','=','不能比較']),sign,
+        step('選出正確的比較符號。',options(sign,[sign==='>'?'<':'>','=']),sign,
           '對了！'+fmt(a)+' '+sign+' '+fmt(b)+'。'+(extra||reason(a,b)),'不要只看小數位數，要一位一位比。')
       ]);
     }
@@ -542,12 +559,17 @@ var DecimalActivity=(function(){
     return qs;
   }
 
-  function pairStage(a,b,caption,label){
-    return stage('<div class="decimal-pair">'+board(a,true)+board(b,true)+'</div>',caption,label||'小數加減');
+  function pairStage(a,b,op,caption,label){
+    /* A28：兩個數各自分框、框上標數字，中間放運算符號，不可混排成一堆。 */
+    function side(h){
+      var boards=Math.floor(h/100)+(h%100?1:0);
+      return '<div class="decimal-operand" style="flex:'+Math.max(1,Math.ceil(boards/2))+' 1 0"><div class="decimal-operand-num">'+fmt(h)+'</div>'+board(h,true)+'</div>';
+    }
+    return stage('<div class="decimal-pair">'+side(a)+'<div class="decimal-op" aria-label="'+(op==='+'?'加':'減')+'">'+op+'</div>'+side(b)+'</div>',caption,label||'小數加減');
   }
   function calcQ(a,b,op,feedback){
     var answer=op==='+'?a+b:a-b;
-    return q(fmt(a)+' '+op+' '+fmt(b)+' = ?',pairStage(a,b,fmt(a)+' '+op+' '+fmt(b)+'，先看數棒再計算。'),[
+    return q(fmt(a)+' '+op+' '+fmt(b)+' = ?',pairStage(a,b,op,fmt(a)+' '+op+' '+fmt(b)+'，先看數棒再計算。'),[
       step('選出正確答案。',hOptions(answer,[answer-10,answer+10,answer-1]),fmt(answer),feedback,
         '相同位值才能相加減；滿 10 要換位，不夠減要先拆開。')]);
   }
@@ -590,42 +612,52 @@ var DecimalActivity=(function(){
   function unitStage(visual,caption){
     return '<div class="decimal-stage"><div class="whole-label">生活中的小數</div>'+visual+'<div class="fraction-caption">'+caption+'</div></div>';
   }
-  function scaleVisual(label){
-    return '<div class="unit-visual scale-visual" aria-label="秤上顯示 '+label+'"><div class="scale-pan"></div><div class="scale-body"><div class="scale-display">'+label+'</div><div class="scale-label">秤</div></div></div>';
+  function scaleVisual(label,hide){
+    return '<div class="unit-visual scale-visual" aria-label="秤"><div class="scale-item" aria-hidden="true"><span></span></div><div class="scale-pan"></div><div class="scale-body"><div class="scale-display">'+(hide?'？':label)+'</div><div class="scale-label">秤（蘋果）</div></div></div>';
   }
-  function cupVisual(label,percent){
+  function cupVisual(label,percent,hide){
     var ticks='';
     for(var i=1;i<100;i++){
       if(i%25===0)continue;
       ticks+='<span class="cup-tick'+(i%5===0?' mid':'')+'" style="bottom:'+i+'%"></span>';
     }
-    return '<div class="unit-visual cup-visual" aria-label="量杯裡有 '+label+'"><div class="cup"><div class="cup-water" style="height:'+percent+'%"></div>'+ticks+'<span class="cup-mark" style="bottom:25%"></span><span class="cup-mark-label" style="bottom:25%">0.25</span><span class="cup-mark" style="bottom:50%"></span><span class="cup-mark-label" style="bottom:50%">0.5</span><span class="cup-mark" style="bottom:75%"></span><span class="cup-mark-label" style="bottom:75%">0.75</span></div><div class="unit-caption">'+label+'</div></div>';
+    return '<div class="unit-visual cup-visual" aria-label="量杯"><div class="cup"><div class="cup-water" style="height:'+percent+'%"></div>'+ticks+'<span class="cup-mark" style="bottom:25%"></span><span class="cup-mark-label" style="bottom:25%">0.25</span><span class="cup-mark" style="bottom:50%"></span><span class="cup-mark-label" style="bottom:50%">0.5</span><span class="cup-mark" style="bottom:75%"></span><span class="cup-mark-label" style="bottom:75%">0.75</span></div>'+(hide?'':'<div class="unit-caption">'+label+'</div>')+'</div>';
   }
-  function roadVisual(label){
-    return '<div class="unit-visual road-visual" aria-label="路標顯示 '+label+'"><div class="road-sign">'+label+'</div><div class="road"></div></div>';
+  function roadVisual(label,hide){
+    return '<div class="unit-visual road-visual" aria-label="路標"><div class="road-sign">學校 '+(hide?'？ 公里':label)+' →</div><div class="road"></div></div>';
   }
   function heightVisual(values){
-    var labels=(values||[128,135,142]).map(function(v){return fmt(v)+' 公尺';});
+    /* A26：柱高照數值比例（1.28 公尺畫 128px），不可固定由左到右愈來愈高。 */
+    var vals=values||[128,135,142];
     return '<div class="unit-visual height-visual" aria-label="身高尺"><div class="height-ruler">'+
-      labels.map(function(s){return '<span>'+s+'</span>';}).join('')+'</div></div>';
+      vals.map(function(v){return '<span style="height:'+v+'px" aria-label="身高柱"></span>';}).join('')+'</div></div>';
   }
-  function ruler(end,mark){
+  function ruler(end,mark,unit){
+    unit=unit||'公分';
     var html='<div class="decimal-ruler"><div class="ruler-object" style="width:'+(mark/end*100)+'%"></div><div class="ruler-axis">';
     for(var i=0;i<=end*10;i++){
       var major=i%10===0;
       html+='<span class="ruler-tick'+(major?' major':'')+'" style="left:'+(i/(end*10)*100)+'%"></span>';
       if(major)html+='<span class="ruler-label" style="left:'+(i/(end*10)*100)+'%\">'+(i/10)+'</span>';
     }
-    return html+'</div><div class="fraction-caption">直尺只標整數公分；每 1 公分分成 10 小格，自己數小格。</div></div>';
+    return html+'</div><div class="fraction-caption">直尺只標整數'+unit+'；每 1 '+unit+'分成 10 小格，自己數小格。</div></div>';
   }
   function unitQ(prompt,visual,answer,wrongs,feedback,wide){
+    var wrong='先換成相同單位，再比較。';
+    if(prompt.indexOf('毫米')>=0)wrong='1 公分 = 10 毫米，先想小數點要往哪邊移。';
+    else if(prompt.indexOf('公尺')>=0&&prompt.indexOf('公分')>=0)wrong='1 公尺 = 100 公分。';
+    else if(prompt.indexOf('公斤')>=0||prompt.indexOf('公克')>=0)wrong='1 公斤 = 1000 公克，先換成同單位。';
+    else if(prompt.indexOf('公升')>=0||prompt.indexOf('毫升')>=0)wrong='1 公升 = 1000 毫升，先換成同單位。';
+    else if(prompt.indexOf('公里')>=0)wrong='1 公里 = 1000 公尺。';
+    else if(prompt.indexOf('身高')>=0)wrong='先比十分位，十分位相同再比百分位。';
+    else if(prompt.indexOf('長多少')>=0)wrong='從整數公分往右數小格，每小格 0.1 公分。';
     return q(prompt,unitStage(visual,'先換成相同單位，再比較或計算。'),[
-      step('選出正確答案。',options(answer,wrongs,wide),answer,feedback,'先想兩個單位之間是 10 倍、100 倍還是 1000 倍。')]);
+      step('選出正確答案。',options(answer,wrongs,wide),answer,feedback,wrong)]);
   }
   function hundredths(){return ri(1,9)*10+ri(1,9);}
   function generateLevel8(){
-    var obj1=pick(['萬字夾','橡皮擦','迴紋針']),w1=ri(2,4),t1=ri(1,9),len1=w1*10+t1;
-    var obj2=pick(['刀片','鉛筆','膠水棒']),w2=ri(5,9),t2=ri(1,9),len2=w2*10+t2;
+    var obj1=pick(['橡皮擦','迴紋針','鉛筆']),w1=ri(2,4),t1=ri(1,9),len1=w1*10+t1;
+    var obj2=pick(['鉛筆','膠水棒','彩色筆']),w2=ri(5,9),t2=ri(1,9),len2=w2*10+t2;
     var t3=ri(2,9);
     var h4=ri(1,2)*100+hundredths();
     var m5=ri(2,4),c5=hundredths(),total5=m5*100+c5;
@@ -654,32 +686,32 @@ var DecimalActivity=(function(){
       unitQ(fmt(t3*10)+' 公分是多少毫米？',ruler(1,t3/10),t3+' 毫米',
         [fmt(t3*10)+' 毫米',(t3*10)+' 毫米',(t3*100)+' 毫米'],
         '對了！1 公分 = 10 毫米，'+fmt(t3*10)+' 公分 = '+t3+' 毫米。'),
-      unitQ(fmt(h4)+' 公尺是多少公分？',ruler(Math.floor(h4/100)+1,h4/100),h4+' 公分',
+      unitQ(fmt(h4)+' 公尺是多少公分？',ruler(Math.floor(h4/100)+1,h4/100,'公尺'),h4+' 公分',
         takeWrongs(h4+' 公分',[fmt(h4*10)+' 公分',(h4*10)+' 公分',fmt(h4)+' 公分']),
         '對了！1 公尺 = 100 公分，'+fmt(h4)+' 公尺 = '+h4+' 公分。'),
-      unitQ('哪一個比較長？',ruler(m5+1,total5/100),m5+' 公尺 '+c5+' 公分',
-        takeWrongs(m5+' 公尺 '+c5+' 公分',[fmt(total5*10)+' 公分','一樣長','不能比較']),
+      unitQ('哪一個比較長？',ruler(m5+1,total5/100,'公尺'),m5+' 公尺 '+c5+' 公分',
+        takeWrongs(m5+' 公尺 '+c5+' 公分',[fmt(total5*10)+' 公分',(total5-10)+' 公分',(m5*100)+' 公分']),
         '對了！'+m5+' 公尺 '+c5+' 公分 = '+total5+' 公分，比 '+fmt(total5*10)+' 公分長。',true),
-      unitQ(fmt(h6)+' 公斤是多少公克？',scaleVisual(fmt(h6)+' 公斤'),(h6*10)+' 公克',
+      unitQ(fmt(h6)+' 公斤是多少公克？',scaleVisual(fmt(h6)+' 公斤',true),(h6*10)+' 公克',
         takeWrongs((h6*10)+' 公克',[h6+' 公克',(h6*100)+' 公克',fmt(h6*10)+' 公克']),
         '對了！1 公斤 = 1000 公克，'+fmt(h6)+' 公斤 = '+(h6*10)+' 公克。'),
-      unitQ((h7*10)+' 公克是多少公斤？',scaleVisual((h7*10)+' 公克'),fmt(h7)+' 公斤',
+      unitQ((h7*10)+' 公克是多少公斤？',scaleVisual((h7*10)+' 公克',true),fmt(h7)+' 公斤',
         takeWrongs(fmt(h7)+' 公斤',[fmt(h7*10)+' 公斤',fmt(swapTO(h7))+' 公斤',h7+' 公斤',fmt(h7+10)+' 公斤']),
         '對了！'+(h7*10)+' 公克換成公斤是 '+fmt(h7)+' 公斤。'),
-      unitQ(fmt(h8)+' 公升是多少毫升？',cupVisual(fmt(h8)+' 公升',h8),(h8*10)+' 毫升',
+      unitQ(fmt(h8)+' 公升是多少毫升？',cupVisual(fmt(h8)+' 公升',h8,true),(h8*10)+' 毫升',
         takeWrongs((h8*10)+' 毫升',[h8+' 毫升',(h8*100)+' 毫升',fmt(h8*10)+' 毫升']),
         '對了！1 公升 = 1000 毫升，'+fmt(h8)+' 公升 = '+(h8*10)+' 毫升。'),
-      unitQ((h9*10)+' 毫升是多少公升？',cupVisual((h9*10)+' 毫升',h9),fmt(h9)+' 公升',
+      unitQ((h9*10)+' 毫升是多少公升？',cupVisual((h9*10)+' 毫升',h9,true),fmt(h9)+' 公升',
         takeWrongs(fmt(h9)+' 公升',[fmt(h9*10)+' 公升',fmt(swapTO(h9))+' 公升',h9+' 公升',fmt(h9+10)+' 公升']),
         '對了！'+(h9*10)+' 毫升換成公升是 '+fmt(h9)+' 公升。'),
-      unitQ(fmt(h10)+' 公里是多少公尺？',roadVisual(fmt(h10)+' 公里'),(h10*10)+' 公尺',
+      unitQ(fmt(h10)+' 公里是多少公尺？',roadVisual(fmt(h10)+' 公里',true),(h10*10)+' 公尺',
         takeWrongs((h10*10)+' 公尺',[h10+' 公尺',(h10*100)+' 公尺',fmt(h10*10)+' 公尺']),
         '對了！1 公里 = 1000 公尺，'+fmt(h10)+' 公里 = '+(h10*10)+' 公尺。'),
       unitQ('三位小朋友身高 '+showH.map(function(v){return fmt(v)+' 公尺';}).join('、')+'，由矮到高是哪一個順序？',
         heightVisual(showH),sortedH.join('、'),permWrongs(sortedH,'、'),
         '對了！先比十分位，再比百分位：'+sortedH.join(' < ')+'。',true),
       unitQ(showItems.map(function(x){return x.label;}).join('、')+'，由輕到重是哪一個順序？',
-        scaleVisual(showItems.map(function(x){return x.label;}).join('／')),
+        scaleVisual('',true),
         sortedItems.join('、'),permWrongs(sortedItems,'、'),
         '對了！先換成相同單位再比：'+sortedItems.join('、')+'。',true)
     ];
@@ -704,10 +736,11 @@ var DecimalActivity=(function(){
     function renderQ(){
       if(qi>=Q.length)return renderEnd();
       var item=Q[qi],current=item.steps[0],html=CR.dots(Q.length,qi);
-      html+='<h2>'+item.prompt+'</h2>'+item.visual+'<h3>'+current.prompt+'</h3>';
-      html+='<div class="fraction-line"><span style="font-weight:900">答案拖到這裡，或直接點選項：</span><div class="fraction-zone" data-drop="1">?</div></div>';
-      html+='<div class="fraction-options">'+current.options.map(function(opt){
-        return '<div class="fraction-card'+(opt.wide?' wide':'')+'" data-drag="'+opt.value+'">'+opt.label+'</div>';
+      html+='<h2>'+item.prompt+'</h2>'+item.visual;
+      var symbolRow=current.options.every(function(opt){var t=String(opt.label).replace(/<[^>]*>/g,'').trim();return /^[<>=]+$/.test(t)||/^[A-D]$/.test(t);});
+      html+='<p class="choice-hint">點一個答案</p>';
+      html+='<div class="fraction-options'+(symbolRow?' symbols symbols-'+current.options.length:'')+'">'+current.options.map(function(opt){
+        return '<button type="button" class="fraction-card'+(opt.wide&&!symbolRow?' wide':'')+(opt.pic?' pic':'')+'" data-choice="'+opt.value+'">'+opt.label+'</button>';
       }).join('')+'</div><p class="msg" id="msg" aria-live="polite"></p>';
       play.innerHTML=formatFractions(html);
     }
@@ -716,26 +749,36 @@ var DecimalActivity=(function(){
       for(var i=0;i<3;i++)starText+=i<stars?'★':'☆';
       play.innerHTML='<div class="res"><h2>完成小數關卡 D'+level+'！</h2><div class="stars" aria-label="'+stars+' 顆星">'+starText+'</div><p>你完成了這一關，真棒！</p><div class="fraction-line" style="justify-content:center"><button type="button" class="btn main" id="again">再玩一次</button><a class="btn" href="index.html" style="text-decoration:none;display:inline-flex;align-items:center">回首頁</a></div></div>';
     }
-    function onDrop(value,zone,element){
-      if(busy||zone.dataset.done)return;
+    function choose(value,element){
+      if(busy)return;
       var item=Q[qi],current=item.steps[0];
       if(String(value)===current.answer){
-        busy=true;zone.innerHTML=element.innerHTML;zone.dataset.done='1';element.remove();
+        busy=true;element.classList.add('selected');
         say(formatFractions(current.feedback),'ok');
-        CR.delay(function(){busy=false;qi++;renderQ();},1700);
+        var msg=document.getElementById('msg');
+        if(msg){
+          var btn=document.createElement('button');
+          btn.type='button';btn.id='nextBtn';btn.className='btn main next-btn';
+          btn.textContent=qi+1<Q.length?'下一題':'看結果';
+          msg.appendChild(document.createElement('br'));msg.appendChild(btn);btn.focus();
+        }
       }else{
-        item.miss=1;
-        if(CR.miss(formatFractions(current.wrong),zone))busy=true;
+        item.miss=1;element.classList.add('wrong');element.disabled=true;
+        if(CR.miss(formatFractions(current.wrong),element))busy=true;
       }
     }
-    CR.draggable({canStart:function(){return!busy;},zoneEnabled:function(zone){return!zone.dataset.done;},onDrop:onDrop});
     var show=CR.bindActivityTabs(function(){return Q.length>0;},newRound);
     learn.addEventListener('click',function(event){
       if(event.target.closest('#go')){show(true);return;}
       var button=event.target.closest('[data-demo]');if(!button)return;
       demoIndex=+button.dataset.demo;renderLearn();
     });
-    play.addEventListener('click',function(event){if(event.target.id==='again')newRound();});
+    play.addEventListener('click',function(event){
+      if(event.target.id==='again'){newRound();return;}
+      if(event.target.id==='nextBtn'){busy=false;qi++;renderQ();return;}
+      var choice=event.target.closest('[data-choice]');
+      if(choice)choose(choice.dataset.choice,choice);
+    });
     renderLearn();
   }
   return{init:init,generateQuestions:function(level){return generators[level]();},demosFor:demosFor,_test:{board:board,formatFractions:formatFractions,fmt:fmt}};

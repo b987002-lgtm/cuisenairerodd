@@ -3,67 +3,51 @@
 <head>
 <meta charset="utf-8">
 <title>6 的乘法｜積木玩數學</title>
-<meta name="description" content="給小朋友玩的古氏數棒互動練習頁。6 的乘法：6 格棒以黃色 5 棒加白色 1 棒垂直堆疊呈現，排成 n 組，讓小朋友看到乘法就是連續加法（6+6=12），並用可翻轉的卡片展示交換律 6×2=2×6。先看看完整列出 6×1 到 6×10。共約 12 題。">
+<meta name="description" content="給小朋友玩的古氏數棒互動練習頁。6 的乘法：6 格棒以黃色 5 棒加白色 1 棒垂直堆疊呈現，排成 n 組，讓小朋友看到乘法就是一直加下去（6+6=12），並用可翻轉的卡片展示交換律 6×2=2×6。先看看完整列出 6×1 到 6×10。共約 12 題。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="common.css?v=4">
+<link rel="stylesheet" href="common.css?v=6">
+<link rel="stylesheet" href="rods.css?v=4">
 <style>
-:root{--u:clamp(12px,4vw,22px);
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
-h1{font-size:1.4rem;margin:0 0 2px}
-.sub{margin:0 0 12px;opacity:.85}
-h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
-.tabs button,.btn{padding:10px 16px;border-radius:12px;border:2px solid var(--accent);background:transparent;color:var(--fg);font:700 1rem inherit;font-family:inherit;cursor:pointer;line-height:1.25;text-align:center}
+:root{--u:clamp(12px,4vw,22px)}
+main{max-width:720px}
+h1{font-size:1.4rem}
+.sub{opacity:.85}
+h2{line-height:1.5}
+.tabs button,.btn{line-height:1.25;text-align:center}
 .tabs button{min-height:3.2em}
 /* 數棒 */
-.smallrod{
-  display:inline-block;
-  width:var(--u);
-  height:calc(var(--u) * var(--h,1));
-  background:
-    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--u) - 1.2px), rgba(0,0,0,.3) calc(var(--u) - 1.2px), rgba(0,0,0,.3) var(--u)),
-    var(--c);
-  box-shadow:0 0 0 1.5px rgba(0,0,0,.55);
-  border-radius:4px;
-  flex-shrink:0;
-}
+
 /* 5+1 垂直堆疊 */
-.vstack{display:inline-flex;flex-direction:column-reverse;gap:2px;flex-shrink:0}
+
 .train{display:inline-flex;align-items:flex-end;gap:4px;flex-wrap:wrap}
 /* 先看看列 */
-.pair-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;padding:10px 12px;border-radius:10px;border:2px solid transparent;cursor:pointer;font-size:1rem;font-weight:700}
-.pair-row[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
-.pair-row .expr{font-size:.95rem;font-weight:600;line-height:1.4}
-.pair-row .expr b{color:var(--accent)}
+.pair-row{align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;padding:6px 10px;font-size:1rem;font-weight:700}
+
+.pair-row .expr{font-size:.95rem;line-height:1.4}
+
 /* 交換律翻轉卡片 */
-.law-card{background:var(--soft);border:2px solid var(--accent);border-radius:12px;padding:12px;margin:14px 0 4px}
-.law-card h3{margin:0 0 6px;font-size:1rem;color:var(--accent)}
-.flip-scene{perspective:900px;display:flex;justify-content:center;margin:8px 0}
-.flip-card{width:250px;height:210px;position:relative;transform-style:preserve-3d;transition:transform .7s}
-.flip-card.flipped{transform:rotateY(180deg)}
-.flip-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--card);border-radius:12px;border:2px solid var(--line)}
-.flip-back{transform:rotateY(180deg)}
-.law-groups{display:flex;align-items:flex-end;gap:4px}
-.law-cap{font-size:1.1rem;font-weight:800}
-.law-hint{font-size:.82rem;opacity:.8;font-weight:600}
-.flip-btn{padding:8px 18px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-fg);font:700 .95rem inherit;cursor:pointer}
-.flip-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.flip-card{width:250px;height:210px}
+
+.law-groups{gap:4px}
+.law-cap{font-size:1.1rem}
+
 /* 題目 */
-.info{margin-top:12px;padding:12px;border-radius:10px;background:var(--soft);font-weight:600;min-height:3.2em;line-height:1.7}
-.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 12px}
-.zone{min-width:2em;min-height:2.4em;border:3px dashed var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;padding:6px 10px;font-size:1.2rem;font-weight:800;opacity:.95}
-.zone.hot{background:var(--soft);border-style:solid}
-.zone.shake{animation:sh .4s}
+.info{margin-top:12px;min-height:3.2em;line-height:1.7}
+.line{align-items:center;gap:10px;margin:10px 0 12px}
+.zone{min-width:2em;min-height:2.4em;border:3px dashed var(--accent);border-radius:8px;display:flex;align-items:center;padding:6px 10px;font-size:1.2rem;opacity:.95}
+.zone.hot{background:var(--soft)}
+
 .zone.num{min-width:3.4em;font-size:1.6rem}
-@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.card{min-width:70px;padding:0 12px;height:52px;border-radius:12px;background:var(--soft);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:800;cursor:grab;touch-action:none;user-select:none;white-space:nowrap}
-.ghost{position:fixed;z-index:99;pointer-events:none;margin:0;transform:scale(1.05);filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
-.msg{min-height:3em;margin:8px 0 0;font-weight:700;line-height:1.6}
+
+.opts{gap:10px}
+.card{min-width:70px;padding:0 12px;height:52px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;cursor:grab;touch-action:none;user-select:none;white-space:nowrap}
+.ghost{transform:scale(1.05)}
+.msg{min-height:3em;margin:8px 0 0;line-height:1.6}
 .hint{font-size:.9rem;opacity:.85;line-height:1.6}
-.arrow{text-align:center;font-weight:700;margin:4px 0 10px;opacity:.85}
-.eq{font-size:1.4rem;font-weight:800;letter-spacing:.04em}
-.story{background:var(--soft);padding:10px 12px;border-radius:10px;margin:8px 0;font-weight:600}
+.arrow{margin:4px 0 10px}
+.eq{font-size:1.4rem;letter-spacing:.04em}
+
 </style>
 </head>
 <body>
@@ -72,23 +56,21 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
   <a href="index.html" class="home-btn">← 積木玩數學 <span class="zy" style="font-size:.75rem;font-weight:500">ㄏㄨㄟˊ ㄕㄡˇ ㄧㄝˋ</span> <span class="en" style="font-size:.75rem;font-weight:500">Home</span></a>
 </div>
 <h1 class="bilingual"><div class="zh">6 的乘法</div><div class="zy">ㄔㄥˊ ㄈㄚˇ ㄨˇ：6 ㄉㄜ˙ ㄔㄥˊ ㄈㄚˇ</div><div class="en">Multiplication 5: Times 6</div></h1>
-<p class="sub bilingual"><span class="zh">乘法就是連續加法：6 × 2 就是 2 個 6 連加（6 + 6 = 12）。6 格棒是「黃色 5 加白色 1」。而且 6 × 2 和 2 × 6 一樣多，這是交換律。</span><br><span class="zy">ㄔㄥˊ ㄈㄚˇ ㄐㄧㄡˋ ㄕˋ ㄌㄧㄢˊ ㄒㄩˋ ㄐㄧㄚ ㄈㄚˇ：6 × 2 ㄐㄧㄡˋ ㄕˋ 2 ㄍㄜ˙ 6 ㄌㄧㄢˊ ㄐㄧㄚ（6 + 6 = 12）。6 ㄍㄜˊ ㄅㄤˋ ㄕˋ ㄏㄨㄤˊ ㄙㄜˋ 5 ㄐㄧㄚ ㄅㄞˊ ㄙㄜˋ 1。</span><br><span class="en">Multiplication is repeated addition: 6 × 2 means 6 + 6 = 12. A 6-rod is a yellow 5 plus a white 1. And 6 × 2 = 2 × 6 — that's the commutative property.</span></p>
+<p class="sub bilingual"><span class="zh">乘法就是一直加下去：6 × 2 就是 2 個 6 一直加（6 + 6 = 12）。6 格棒是「黃色 5 加白色 1」。而且 6 × 2 和 2 × 6 一樣多。換位置，答案還是一樣（交換律）。</span><br><span class="zy">ㄔㄥˊ ㄈㄚˇ ㄐㄧㄡˋ ㄕˋ ㄧˋ ㄓˊ ㄐㄧㄚ ㄒㄧㄚˋ ㄑㄩˋ：6 × 2 ㄐㄧㄡˋ ㄕˋ 2 ㄍㄜ˙ 6 ㄧˋ ㄓˊ ㄐㄧㄚ（6 + 6 = 12）。6 ㄍㄜˊ ㄅㄤˋ ㄕˋ ㄏㄨㄤˊ ㄙㄜˋ 5 ㄐㄧㄚ ㄅㄞˊ ㄙㄜˋ 1。</span><br><span class="en">Multiplication is repeated addition: 6 × 2 means 6 + 6 = 12. A 6-rod is a yellow 5 plus a white 1. And 6 × 2 = 2 × 6 — that's the commutative property.</span></p>
 <div class="tabs"><button id="tL" aria-pressed="true">先看看<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄒㄧㄢ ㄎㄢˋ ㄎㄢˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Look first</span></button><button id="tP" aria-pressed="false">開始練習<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Practice</span></button></div>
 <section id="learn"></section>
 <section id="play" hidden></section>
 </main>
-<script src="common.js?v=6"></script>
+<script src="common.js?v=8"></script>
+<script src="rods.js?v=2"></script>
 <script>
 (function(){
 var YELLOW='#fdd835', WHITE='#f5f5f5', RED='#e53935';
 var SEQ=['A','A','B','A','C','A','B','D','A','C','B','C'];
-var $=function(id){return document.getElementById(id)};
 var Q=[],qi=0,busy=false,sel=0;
 
 /* ---- 數棒顯示 ---- */
-function rod(h,color){
-  return '<span class="smallrod" style="--c:'+color+';--h:'+h+'" aria-label="'+h+' 格棒"></span>';
-}
+function rod(h,color){return Rods.smallRodBar(h,color)}
 // 6 格棒：黃 5 在下 + 白 1 在上
 function rod6(){
   return '<span class="vstack" aria-label="5+1=6">'+
@@ -110,17 +92,17 @@ function groups(n,size,color){
 var DEMOS=[1,2,3,4,5,6,7,8,9,10];
 function renderLearn(){
   var h='<h2>6 的乘法表（6×1 到 6×10）</h2>';
-  h+='<p class="hint" style="margin:0 0 10px">6 格棒是「黃色 5 + 白色 1」疊起來。排幾組，就是 6 加了幾次。點一組看看連續加法。</p>';
+  h+='<p class="hint" style="margin:0 0 10px">6 格棒是「黃色 5 + 白色 1」疊起來。排幾組，就是 6 加了幾次。點一組看看一直加下去。</p>';
   h+='<div id="pairs">';
   DEMOS.forEach(function(n,i){
-    h+='<div class="pair-row" data-pair="'+i+'" aria-pressed="'+(sel===i)+'">';
+    h+=Rods.pairRowOpen(i,(sel===i));
     h+=groups(n,6,YELLOW);
-    h+='<span class="expr">6 × '+n+' = <b>'+(6*n)+'</b></span>';
+    h+='<span class="expr">6 × '+n+' = <b>'+(sel===i?6*n:'?')+'</b></span>';
     h+='</div>';
     if(sel===i)h+='<div class="info">'+infoText(i)+'</div>';
   });
   h+='</div>';
-  if(sel<0)h+='<div class="info">點上面任一組，看看乘法怎麼變成連續加法。</div>';
+  if(sel<0)h+='<div class="info">點上面任一組，看看乘法怎麼變成一直加下去。</div>';
 
   // 交換律：可翻轉卡片 6×2 = 2×6
   var front='', back='';
@@ -128,7 +110,7 @@ function renderLearn(){
   for(var i=0;i<6;i++) back+=rod(2,RED);       // 2×6：6 根紅 2 格棒
   h+='<div class="law-card">';
   h+='<h3>交換律：6 × 2 = 2 × 6</h3>';
-  h+='<p class="hint" style="margin:0 0 8px;text-align:center">按下面的按鈕，把積木轉個方向看看。</p>';
+  h+='<p class="hint" style="margin:0 0 8px;text-align:center">按下面的按鈕，把積木換個排法看看。</p>';
   h+='<div class="flip-scene">';
   h+='<div class="flip-card" id="flipCard">';
   h+='<div class="flip-face flip-front">';
@@ -139,15 +121,15 @@ function renderLearn(){
   h+='<div class="flip-face flip-back">';
   h+='<div class="law-groups">'+back+'</div>';
   h+='<div class="law-cap">2 × 6 = 12</div>';
-  h+='<div class="law-hint">6 個 2（轉方向看）</div>';
+  h+='<div class="law-hint">6 個 2（換排法看）</div>';
   h+='</div>';
   h+='</div>';
   h+='</div>';
-  h+='<div style="text-align:center;margin:8px 0"><button class="flip-btn" id="flipBtn">轉個方向看 ↻</button></div>';
-  h+='<p style="text-align:center;font-size:.88rem;margin:6px 0 0">同一個矩形，直著數是 2 個 6，轉個方向看是 6 個 2，結果都是 12。</p>';
+  h+='<div style="text-align:center;margin:8px 0"><button class="flip-btn" id="flipBtn">換個排法看 ↻</button></div>';
+  h+='<p style="text-align:center;font-size:.88rem;margin:6px 0 0">兩種排法是同一堆積木：直著數是 2 個 6，換個排法看是 6 個 2，結果都是 12。</p>';
   h+='</div>';
 
-  h+='<div class="line" style="margin-top:14px"><button class="btn main" id="go">我看懂了，開始練習<br><span class="zy" style="font-size:.75rem">ㄨㄛˇ ㄎㄢˋ ㄉㄨㄥˇ ㄌㄜ˙，ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem">I got it — start</span></button></div>';
+  h+=Rods.goButton();
   $('learn').innerHTML=h;
 }
 function infoText(i){
@@ -160,12 +142,7 @@ function infoText(i){
 }
 
 /* ---- 出題 ---- */
-function buildNumOptions(ans,n){
-  // 干擾項只用 6 的倍數（少一組、多一組、再多/少一組），
-  // 不能靠「不是 6 的倍數」先排除，必須真的算出 6×n。
-  var extra=shuffle([ans-2*6,ans+2*6]).filter(function(v){return v>0});
-  return shuffle([ans,ans-6,ans+6,extra[0]]);
-}
+function buildNumOptions(ans,n){return Rods.multipleOptions(ans,6)}
 function buildC(n){
   var correct='6×'+n;
   var alt=(n===6)?null:(n+'×6');
@@ -174,12 +151,10 @@ function buildC(n){
   // 干擾項的值不能等於正確值（例如 2×2 時的 2+2 也等於 4），彼此也不能等值
   // （6×(n+1) 與 (n+1)×6 同值，只能留一個）。
   var cands=[
-    ['6+'+n,6+n],
     ['6×'+(n+1),6*(n+1)],
     [(n+1)+'×6',(n+1)*6],
     ['6×'+(n>2?n-1:n+1),6*(n>2?n-1:n+1)],
-    ['6×'+(n+2),6*(n+2)],
-    ['6+'+(n+1),6+n+1]
+    ['6×'+(n+2),6*(n+2)]
   ];
   shuffle(cands);
   var seen=[6*n];
@@ -202,8 +177,8 @@ function makeQ(code,prev){
     if(code==='D'){
       var stories=[
         '每盒有 6 顆糖，'+n+' 盒一共幾顆？',
-        '一個六面骰子有 6 個面，'+n+' 個骰子一共幾個面？',
-        '每排坐 6 個人，'+n+' 排一共幾人？'
+        '每串有 6 顆葡萄，'+n+' 串一共幾顆？',
+        '每排坐 6 個小朋友，'+n+' 排一共幾人？'
       ];
       q.story=stories[rnd(0,2)];
     }
@@ -211,8 +186,7 @@ function makeQ(code,prev){
   return q;
 }
 function newRound(){
-  Q=[];var p=0;
-  SEQ.forEach(function(code){var q=makeQ(code,p);p=q.n;Q.push(q)});
+  Q=Rods.makeRoundQuestions(SEQ,makeQ,'n');
   qi=0;busy=false;CR.reset(newRound);renderQ();
 }
 
@@ -221,51 +195,47 @@ function renderQ(){
   var q=Q[qi],h=CR.dots(Q.length,qi);
   if(q.t==='A'||q.t==='D'){
     if(q.t==='D'){
-      h+='<h2>聽故事，算算看一共有多少。</h2>';
+      h+='<h2>讀故事，算算看一共有多少。</h2>';
       h+='<div class="story">'+q.story+'</div>';
     }else{
-      h+='<h2>這裡有幾組 6？合起來是多少？</h2>';
+      h+='<h2>數一數：有幾組 6？一共是多少？</h2>';
     }
     h+='<div class="line" style="align-items:flex-end;gap:14px">'+groups(q.n,6,YELLOW)+'</div>';
-    h+='<div class="line"><span class="eq">6 × '+q.n+' = </span><div class="zone num" data-drop="1">?</div></div>';
-    h+='<p class="arrow">選答案：</p>';
-    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
+    h+='<div class="line"><span class="eq">一共 </span><div class="zone num" data-drop="1">?</div>'+(q.t==='D'?'<span class="eq"> '+((q.story.match(/(顆|隻|人|根|個)(？|\\?)/)||[])[1]||'')+'</span>':'')+'</div>';
+    h+=Rods.arrowHTML('選答案：');
+    h+=Rods.optionsHTML(q.opts);
   }else if(q.t==='B'){
     h+='<h2>算出答案，拖進框裡。</h2>';
     h+='<div class="line"><span class="eq">6 × '+q.n+' = </span><div class="zone num" data-drop="1">?</div></div>';
-    h+='<p class="arrow">選答案：</p>';
-    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
+    h+='<p class="hint" style="margin:0 0 6px">想一想：6 一直加 '+q.n+' 次，是 '+Array(q.n).fill('6').join(' + ')+'。</p>';
+    h+=Rods.arrowHTML('選答案：');
+    h+=Rods.optionsHTML(q.opts);
   }else{
     h+='<h2>哪一個算式表示這張圖？</h2>';
     h+='<div class="line" style="align-items:flex-end;gap:14px">'+groups(q.n,6,YELLOW)+'</div>';
     h+='<div class="line"><div class="zone" data-drop="1" style="min-width:4em">?</div></div>';
-    h+='<p class="arrow">選算式：</p>';
+    h+=Rods.arrowHTML('選算式：');
     h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'" style="width:auto;padding:0 12px;font-size:1.1rem">'+v+'</div>'}).join('')+'</div>';
   }
-  h+='<p class="msg" id="msg" aria-live="polite"></p>';
+  h+=Rods.msgHTML();
   $('play').innerHTML=h;
 }
 function renderEnd(){
-  var st=CR.stars(),s='';
-  for(var i=0;i<3;i++)s+=i<st?'★':'☆';
-  $('play').innerHTML='<div class="res"><h2>完成乘法 5！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄔㄥˊ ㄈㄚˇ ㄨˇ</span><br><span class="en" style="font-size:.8rem">Multiplication 5 complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>你完成了這一關，真棒！</p><div class="line" style="justify-content:center"><button class="btn main" id="again">再玩一次<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄗㄞˋ ㄨㄢˊ ㄧ ㄘˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Play again</span></button><button class="btn" id="back">回去看乘法<br><span class="zy" style="font-size:.75rem">ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄔㄥˊ ㄈㄚˇ</span><br><span class="en" style="font-size:.72rem">Back</span></button></div></div>';
+  var st=CR.stars(),s=Rods.starsText(st);
+  $('play').innerHTML='<div class="res"><h2>完成乘法 5！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄔㄥˊ ㄈㄚˇ ㄨˇ</span><br><span class="en" style="font-size:.8rem">Multiplication 5 complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>你完成了這一關，真棒！</p><div class="line" style="justify-content:center">'+Rods.endButtons('回去看示範','ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄔㄥˊ ㄈㄚˇ','Back',false,false)+'</div></div>';
 }
-function right(txt){
-  busy=true;
-  say(txt,'ok');
-  CR.delay(function(){qi++;busy=false;renderQ()},2600);
-}
-function wrong(txt,z){Q[qi].miss=1;if(CR.miss(txt,z))busy=true}
+var right=Rods.createRight({setBusy:function(v){busy=v},advance:function(){qi++},next:renderQ,delay:2600});
+var wrong=Rods.createWrong(function(){return Q[qi]},function(v){busy=v});
 function feedback(q){
   if(q.t==='C'){
     return '對了！6×'+q.n+' 就是 '+q.n+' 個 6，每根 6 是 5+1。'+(q.n!==6?'寫成 '+q.n+'×6 也一樣多（交換律）。':'');
   }
-  // 沿用先看看的 5+1 拆解，不用連加
+  // 沿用先看看的 5+1 拆解，不用一直加
   return '對了！每根 6 是 5+1，拆開算：6×'+q.n+' = 5×'+q.n+' + 1×'+q.n+' = '+(5*q.n)+' + '+(1*q.n)+' = '+q.ans+'。';
 }
 function wrongText(q){
-  if(q.t==='C')return '數數看有幾組 6（每根 6 是 5+1），再選算式。';
-  return '想想每根 6 是 5+1：先算 5×'+q.n+'，再算 1×'+q.n+'，合起來是多少？';
+  if(q.t==='C')return '數數看有幾組 6，再選算式。';
+  return '一組一組加：'+Array(q.n).fill('6').join(' + ')+'，加到第 '+q.n+' 組，一共是多少？';
 }
 function onDrop(v,z,el){
   if(busy||z.dataset.done)return;
@@ -284,27 +254,12 @@ function onDrop(v,z,el){
   }
 }
 
-CR.draggable({canStart:function(){return !busy},zoneEnabled:function(zone){return !zone.dataset.done},onDrop:onDrop});
+Rods.bindDrag(function(){return busy},onDrop);
 
 /* ---- 事件 ---- */
 var show=CR.bindActivityTabs(function(){return Q.length>0},newRound);
-$('learn').addEventListener('click',function(e){
-  if(e.target.closest('#go')){show(true);return}
-  if(e.target.closest('#flipBtn')){
-    var card=$('flipCard');
-    if(card){
-      card.classList.toggle('flipped');
-      e.target.closest('#flipBtn').textContent=card.classList.contains('flipped')?'轉回來 ↺':'轉個方向看 ↻';
-    }
-    return;
-  }
-  var row=e.target.closest('.pair-row');if(!row)return;
-  sel=+row.dataset.pair;renderLearn();
-});
-$('play').addEventListener('click',function(e){
-  if(e.target.id==='again')newRound();
-  if(e.target.id==='back')show(false);
-});
+Rods.bindLearnPair(show,function(i){sel=i;renderLearn()},{flip:true});
+Rods.bindPlayStandard(newRound,show);
 renderLearn();
 })();
 </script>

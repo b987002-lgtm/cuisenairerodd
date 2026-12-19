@@ -1,0 +1,129 @@
+/* 積木玩數學：加減乘除 35 關共用數棒與版面樣式。
+   各關 inline <style> 只保留該關差異（--u 大小、專屬圖形與版面微調），
+   載入順序 common.css -> rods.css -> inline，差異樣式可覆蓋這裡的共用核心。 */
+.ghost{position:fixed;z-index:99;pointer-events:none;margin:0;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.line{display:flex;flex-wrap:wrap}
+.msg{font-weight:700}
+.sub{margin:0 0 12px}
+.tabs button,.btn{padding:10px 16px;border-radius:12px;border:2px solid var(--accent);background:transparent;color:var(--fg);font:700 1rem inherit;font-family:inherit;cursor:pointer}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+h1{margin:0 0 2px}
+h2{font-size:1.1rem;margin:0 0 10px}
+main{margin:0 auto;padding:16px 14px 40px}
+.info{padding:12px;border-radius:10px;background:var(--soft);font-weight:600}
+.arrow{text-align:center;font-weight:700;opacity:.85}
+.opts{display:flex;flex-wrap:wrap;align-items:center}
+.pair-row{display:flex;border-radius:10px;border:2px solid transparent;cursor:pointer}
+.pair-row[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+.zone{justify-content:center;font-weight:800}
+.zone.hot{border-style:solid}
+.zone.shake{animation:sh .4s}
+.card{border-radius:12px;background:var(--soft);border:2px solid var(--line);font-weight:800}
+.eq{font-weight:800}
+.story{background:var(--soft);padding:10px 12px;border-radius:10px;margin:8px 0;font-weight:600}
+.rod{display:inline-flex;overflow:hidden;background:var(--c)}
+.smallrod{display:inline-block;width:var(--u);height:calc(var(--u) * var(--h,1));background:repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--u) - 1.2px), rgba(0,0,0,.3) calc(var(--u) - 1.2px), rgba(0,0,0,.3) var(--u)), var(--c);box-shadow:0 0 0 1.5px rgba(0,0,0,.55);border-radius:4px;flex-shrink:0}
+.pair-row .expr{font-weight:600}
+.pair-row .expr b{color:var(--accent)}
+.vstack{display:inline-flex;flex-direction:column-reverse;gap:0;flex-shrink:0}/* B20 疊棒中間不留縫，看起來是一根 */
+.dr{border:2px solid transparent}
+.flip-back{transform:rotateY(180deg)}
+.flip-btn{padding:8px 18px;border-radius:10px;border:2px solid var(--accent);background:var(--accent);color:var(--accent-fg);font:700 .95rem inherit;cursor:pointer}
+.flip-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.flip-card{position:relative;transform-style:preserve-3d;transition:transform .7s}
+.flip-card.flipped{transform:rotateY(180deg)}
+.flip-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:var(--card);border-radius:12px;border:2px solid var(--line)}
+.flip-scene{perspective:900px;display:flex;justify-content:center;margin:8px 0}
+.law-cap{font-weight:800}
+.law-card{background:var(--soft);border:2px solid var(--accent);border-radius:12px;padding:12px;margin:14px 0 4px}
+.law-card h3{margin:0 0 6px;font-size:1rem;color:var(--accent)}
+.law-groups{display:flex;align-items:flex-end}
+.law-hint{font-size:.82rem;opacity:.8;font-weight:600}
+.hundreds{color:#eab308;font-weight:800;text-shadow:0 1px 0 rgba(0,0,0,.18)}
+.demo-step{text-align:center;font-weight:700}
+.demo-steps{display:grid}
+.val{align-self:center}
+.btn.sm{padding:6px 12px;font-size:.88rem;border-radius:10px}
+.click-rod{cursor:pointer;user-select:none;-webkit-user-select:none;transition:transform .1s}
+.click-rod:hover{transform:translateY(-2px)}
+.gap5{display:inline-block;width:14px;flex-shrink:0;min-height:calc(var(--u)*10)}
+.op{font-size:1.4rem;font-weight:800;align-self:center;flex-shrink:0}
+.ref-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rod1{display:inline-flex;flex-direction:column-reverse;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(0,0,0,.55);background:#f5f5f5;flex-shrink:0}
+.rod1 .cell{width:var(--u);height:var(--u);transition:background .12s}
+.rod1.gone{background:transparent;box-shadow:none;outline:2px dashed rgba(0,0,0,.55);outline-offset:-2px}
+.rod1.gone .cell{background:transparent}
+.rod10{display:inline-flex;flex-direction:column-reverse;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(0,0,0,.55);background:#fb8c00;flex-shrink:0}
+.rod10 .cell{width:var(--u);height:var(--u);border-top:1.1px solid rgba(0,0,0,.3);transition:background .12s}
+.rod10 .cell:first-child{border-top:0}
+.rod10.gone{background:transparent;box-shadow:none;outline:2px dashed rgba(0,0,0,.55);outline-offset:-2px}
+.rod10.gone .cell{background:transparent;border-top:1.1px dashed rgba(0,0,0,.45)}
+.slot{display:flex}
+.slot.hot{background:var(--soft);border-style:solid}
+.slot.shake{animation:sh .4s}
+.ask-box{padding:14px;border-radius:12px;background:var(--soft);border:2px solid var(--accent);margin:12px 0;text-align:center}
+.ask-eq{font-size:1.3rem;font-weight:800;margin:0 0 12px}
+.ask-title{font-size:1.12rem;font-weight:800;margin:0 0 6px}
+.avatar{display:flex;flex-direction:column;align-items:center;min-width:3.6em;font-weight:700;font-size:.85rem}
+.avatar .face{line-height:1.1}
+.check{background:var(--soft);border:2px dashed var(--bad);border-radius:10px;padding:8px 12px;margin:6px 0 10px;font-weight:700;line-height:1.6}
+.check b{color:var(--bad)}
+.choice-btn{padding:12px 14px;border-radius:12px;border:2.5px solid var(--line);background:var(--card);color:var(--fg);font:800 1.25rem inherit;cursor:pointer;transition:border-color .15s,background .15s,transform .1s}
+.choice-btn.wrong{border-color:var(--bad);color:var(--bad);opacity:.6;animation:sh .35s}
+.choice-btn:active{transform:scale(.98)}
+.choice-btn:hover{border-color:var(--accent);background:var(--soft)}
+.choice-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;max-width:440px;margin:0 auto}
+.compare-stage{padding:12px;border-radius:12px;border:2px dashed var(--line);background:var(--bg);transition:border-color .15s,background .15s}
+.compare-stage.hot{border-color:var(--accent);border-style:solid;background:var(--soft)}
+.compare-stage.shake{animation:sh .4s}
+.demo-btns{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.demo-btns button{padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--fg);font:700 .95rem inherit;cursor:pointer}
+.demo-btns button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+.dr.breakable{cursor:pointer}
+.mul-card{padding:14px;border-radius:12px;background:var(--soft);border:2px solid var(--ok);margin:12px 0;text-align:left}
+.mul-desc{font-size:.92rem;opacity:.92;line-height:1.65}
+.mul-eq{font-size:1.2rem;font-weight:800;margin:6px 0}
+.mul-head{font-size:1.05rem;font-weight:800;color:var(--ok);margin:0 0 8px;display:flex;align-items:center;gap:6px}
+.mul-visual{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:10px;border-radius:10px;background:var(--card);margin:8px 0}
+.people-grid{display:grid;margin:10px 0 12px}
+.person-row{display:flex;align-items:center;gap:10px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line)}
+.pool-box{padding:10px 12px;border-radius:12px;background:var(--soft);margin-bottom:12px}
+.pool-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.pool-items{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:calc(var(--u) + 8px)}
+.rem-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;padding:8px 10px;border-radius:12px;border:2px dashed var(--accent);background:var(--bg)}
+.rod-row{display:inline-flex;flex-wrap:wrap;gap:4px 0;align-items:center;max-width:100%}
+.rod-tag{font-size:.88rem;font-weight:800;opacity:.9;white-space:nowrap;margin-left:4px}
+.slot.ok-slot{border-style:solid;border-color:var(--ok)}
+.step{padding:10px 12px;border-radius:12px;background:var(--soft)}
+.step .people-grid{margin:0}
+.step h3{margin:0 0 8px;font-size:1rem}
+.step p{margin:8px 0 0;line-height:1.65;font-weight:600}
+.steps{display:grid;gap:10px;margin:10px 0}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* A8 分組框：每個數一框，框下標數字，哪幾段屬於哪個數一眼看得出 */
+.num-group{display:inline-flex;flex-direction:column;align-items:center;gap:3px;border:2px solid var(--line);border-radius:10px;padding:5px 6px 3px;flex-shrink:0;background:var(--card)}
+.num-group .g-label{font-weight:800;font-size:.9rem;line-height:1.1}
+/* A12 可點數棒熱區約 40px：padding 撐大可點範圍，背景只畫在內容區，
+   棒本身不變胖太多；挖空虛線框跟著熱區一起放大、更好認 */
+.rod10.click-rod,.rod1.click-rod{min-width:40px;min-height:40px;padding:5px 11px;background-clip:content-box;box-shadow:none;align-items:center;justify-content:center}
+.rod1.click-rod{padding:12px 11px}
+.rod10.click-rod .cell{border-left:1.5px solid rgba(0,0,0,.55);border-right:1.5px solid rgba(0,0,0,.55)}
+.rod1.click-rod .cell{box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.55);border-radius:3px}
+
+/* B23 選項棒加卡片邊框，看得出可以點／拖 */
+.opts .dr{border:2px solid var(--line);background:var(--card);border-radius:10px;padding:5px}
+.opts .dr:hover{border-color:var(--accent)}
+/* B26／C10 重設按鈕縮小、靠角落，不比答案卡醒目 */
+.reset-btn{padding:5px 10px!important;font-size:.85rem!important;opacity:.8;margin-left:auto;align-self:center;width:auto!important;flex:0 0 auto;min-height:36px}
+.btn.sm.reset-btn{padding:5px 10px;font-size:.85rem}
+/* B27 挖空加斜紋，不只靠虛線框 */
+.rod10.gone,.rod1.gone{background:repeating-linear-gradient(45deg,transparent 0 5px,rgba(0,0,0,.16) 5px 7px)}
+/* 示範／翻轉按鈕至少 44px 好按 */
+.flip-btn{min-height:44px}
+.demo-btns button{min-height:44px}
+.tens{color:#fb8c00}
+
+/* B23 注音大小不要倒置：要按的按鈕注音放大，標題注音維持 */
+.tabs button .zy,.btn .zy{font-size:.92rem!important}
+.tabs button{font-size:1.05rem}

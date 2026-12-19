@@ -1,5 +1,5 @@
 /* 小數 D1～D6：百格板、10 數棒、1 數棒與數線。 */
-:root{--decimal:#2f7fb8;--decimal-soft:#dceef9;--decimal-ink:#174d70;--decimal-one:#e58a2e}
+:root{--decimal:#2f7fb8;--decimal-soft:#dceef9;--decimal-ink:#174d70;--decimal-one:#fb8c00}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--decimal:#8fc9ee;--decimal-soft:#243d52;--decimal-ink:#d8efff;--decimal-one:#ffb066}}
 :root[data-theme="dark"]{--decimal:#8fc9ee;--decimal-soft:#243d52;--decimal-ink:#d8efff;--decimal-one:#ffb066}
 .decimal-main{max-width:760px}
@@ -24,7 +24,7 @@
 .ten-rod{display:grid;grid-template-columns:repeat(10,1fr);height:72px;border:3px solid var(--fg);border-radius:12px;overflow:hidden;background:var(--card)}
 .ten-rod span{border-right:2px solid var(--fg);background:var(--card)}
 .ten-rod span:last-child{border-right:0}
-.ten-rod span.filled{background:#e58a2e}
+.ten-rod span.filled{background:#fb8c00}
 .ten-rod-labels{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:900;margin-top:10px}
 .ten-rod-wrap.small{margin:4px auto;width:100%}
 .ten-rod-wrap.small .ten-rod{height:42px;border-width:2px}
@@ -47,7 +47,7 @@
 .ten-rod{display:grid;grid-template-columns:repeat(10,1fr);height:72px;border:3px solid var(--fg);border-radius:12px;overflow:hidden;background:var(--card)}
 .ten-rod span{border-right:2px solid var(--fg);background:var(--card)}
 .ten-rod span:last-child{border-right:0}
-.ten-rod span.filled{background:#e58a2e}
+.ten-rod span.filled{background:#fb8c00}
 .ten-rod-labels{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-weight:900;margin-top:10px}
 .ten-rod-wrap.small{margin:4px auto;width:100%}
 .ten-rod-wrap.small .ten-rod{height:42px;border-width:2px}
@@ -56,7 +56,12 @@
   .decimal-line .tick-label{font-size:.78rem}
 }
 
-.decimal-pair{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.decimal-pair{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:nowrap}
+.decimal-operand{flex:1 1 0;min-width:0;border:3px solid var(--decimal);border-radius:14px;padding:8px 4px;background:var(--card);text-align:center}
+.decimal-operand-num{font-weight:900;font-size:1.25rem;margin-bottom:6px;color:var(--decimal-ink)}
+.decimal-operand .decimal-boards{gap:6px}
+.decimal-operand .decimal-boards.small .hundred-board{width:min(84px,21vw)}
+.decimal-op{flex:0 0 auto;font-size:2rem;font-weight:900}
 .decimal-ruler{position:relative;width:min(560px,100%);margin:18px auto 34px;padding-top:34px}
 .ruler-object{position:absolute;top:8px;left:0;height:14px;border-radius:7px;background:#f59e0b}
 .ruler-axis{position:relative;height:34px;border-top:3px solid currentColor}
@@ -79,7 +84,58 @@
 .road:before{content:"";position:absolute;left:0;right:0;top:15px;border-top:4px dashed #fff}
 .height-ruler{display:flex;gap:12px;align-items:flex-end}
 .height-ruler span{display:flex;align-items:flex-start;justify-content:center;width:82px;padding-top:8px;border:3px solid currentColor;border-bottom:0;font-weight:800;text-align:center}
-.height-ruler span:nth-child(1){height:128px}.height-ruler span:nth-child(2){height:142px}.height-ruler span:nth-child(3){height:156px}
+/* A26：柱高由 JS 依身高數值 inline 設定，不再用 nth-child 固定遞增。 */
 
 .cup-tick{position:absolute;left:0;width:12px;height:1px;background:currentColor;opacity:.5}
 .cup-tick.mid{width:22px;height:2px;opacity:.85}
+
+/* 易懂 B/C：D 顏色統一藍（0.1 藍、0.01 橘）、多板並排、位值對齊 */
+.ten-rod span.filled{background:var(--decimal)}
+.decimal-main .fraction-card:hover{border-color:var(--decimal)}
+.decimal-main .fraction-card.selected{border-color:var(--decimal);background:var(--decimal-soft);box-shadow:0 0 0 3px var(--decimal)}
+.decimal-main .demo-btns button[aria-pressed="true"]{background:var(--decimal);border-color:var(--decimal);color:#fff}
+.decimal-boards{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.decimal-boards.count-2 .hundred-board{width:min(150px,40vw)}
+.decimal-boards.count-3 .hundred-board,.decimal-boards.count-4 .hundred-board{width:min(104px,27vw)}
+.decimal-boards.count-5 .hundred-board,.decimal-boards.count-6 .hundred-board,
+.decimal-boards.count-7 .hundred-board,.decimal-boards.count-8 .hundred-board,
+.decimal-boards.count-9 .hundred-board,.decimal-boards.count-10 .hundred-board{width:min(76px,20vw)}
+.fraction-card .decimal-boards{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;justify-items:center;width:100%}
+.fraction-card .decimal-boards.count-1{grid-template-columns:1fr}
+.fraction-card .decimal-boards.small .hundred-board{width:min(118px,32vw)}
+.fraction-card .decimal-boards.count-3 .hundred-board,.fraction-card .decimal-boards.count-4 .hundred-board{width:min(64px,17vw)}
+.align-box{display:grid;justify-content:center;margin:12px auto 4px;font-weight:900}
+.align-row{display:grid;grid-template-columns:64px 14px 64px 64px;text-align:center;font-size:1.25rem;line-height:1.5}
+.align-head{font-size:.82rem;color:var(--decimal-ink)}
+.align-dot{text-align:center}
+.place-strip{display:flex;justify-content:center;align-items:flex-start;gap:6px;margin:14px 0 4px}
+.place-cell{display:flex;flex-direction:column;align-items:center;min-width:3.4em}
+.place-cell strong{font-size:1.5rem;line-height:1.1}
+.place-cell small{font-weight:850;color:var(--decimal-ink)}
+.place-dot{font-size:1.5rem;font-weight:900}
+.count-panel{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.count-panel-title{font-weight:900;margin-bottom:8px}
+.count-panel-row{display:flex;flex-wrap:wrap;gap:12px}
+.rod-group{flex:1 1 120px;min-width:104px}
+.rod-group-label{font-weight:900;margin-bottom:6px}
+.rod-group-icons{display:flex;flex-wrap:wrap;gap:3px;align-items:flex-end}
+.decimal-ruler{margin:18px auto 8px}
+.ruler-label{top:26px}
+.decimal-ruler .fraction-caption{margin-top:30px}
+.cup{width:150px;height:200px}
+.cup-tick{width:7px;opacity:.35}
+.cup-tick.mid{width:14px}
+.scale-item{width:52px;height:52px;border-radius:50%;background:#dc2626;position:relative;margin-bottom:-6px}
+.scale-item span{position:absolute;left:50%;top:-12px;width:5px;height:16px;background:#92400e;border-radius:3px;transform:rotate(12deg)}
+.scale-item::after{content:"";position:absolute;left:30px;top:-10px;width:20px;height:12px;background:#16a34a;border-radius:0 12px 0 12px}
+.road-sign{font-size:1.25rem}
+.height-ruler span{min-height:0}
+@media(max-width:600px){
+  .decimal-boards.small .hundred-board{width:min(104px,27vw)}
+  .fraction-card .decimal-boards.small .hundred-board{width:min(110px,30vw)}
+}
+.fraction-card .decimal-boards.count-2.small .hundred-board{width:min(68px,17vw)}
+.fraction-card .decimal-boards.count-3.small .hundred-board,
+.fraction-card .decimal-boards.count-4.small .hundred-board{width:min(60px,15vw)}
+.decimal-line{margin:20px 24px 4px}
+.decimal-line .marker{font-size:.92rem}

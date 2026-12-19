@@ -1,7 +1,7 @@
 /* 分數單元共用畫面：整體外框、平均分割、分數卡與數線。 */
-:root{--fraction:#c65d8f;--fraction-soft:#f7dce9;--fraction-ink:#7c2d52}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--fraction:#f0a3c4;--fraction-soft:#4a2b3d;--fraction-ink:#ffd7e8}}
-:root[data-theme="dark"]{--fraction:#f0a3c4;--fraction-soft:#4a2b3d;--fraction-ink:#ffd7e8}
+:root{--fraction:#c65d8f;--fraction-soft:#f7dce9;--fraction-ink:#7c2d52;--area-row:#ef9ec2;--area-col:#ffd166}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--fraction:#f0a3c4;--fraction-soft:#4a2b3d;--fraction-ink:#ffd7e8;--area-row:#a85d84;--area-col:#b28c2e}}
+:root[data-theme="dark"]{--fraction:#f0a3c4;--fraction-soft:#4a2b3d;--fraction-ink:#ffd7e8;--area-row:#a85d84;--area-col:#b28c2e}
 .fraction-main{max-width:760px}
 .fraction-main .sub{opacity:.88}
 .fraction-stage{background:var(--soft);border:2px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
@@ -90,12 +90,9 @@
 .cut-controls button[aria-pressed="true"]{background:var(--fraction);border-color:var(--fraction);color:#fff}
 .area-grid{display:grid;gap:4px;max-width:420px;margin:0 auto}
 .area-cell{aspect-ratio:1;border:3px solid var(--fg);border-radius:6px;background:var(--soft);cursor:pointer;padding:0}
-.area-cell.row-band{background:var(--fraction-soft)}
-.area-cell.col-band{background:#ffe08a}
-.area-cell.row-band.col-band{background:repeating-linear-gradient(45deg,var(--fraction-soft) 0 8px,#fff3c4 8px 16px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .area-cell.col-band{background:#54451f}:root:not([data-theme="light"]) .area-cell.row-band.col-band{background:repeating-linear-gradient(45deg,var(--fraction-soft) 0 8px,#54451f 8px 16px)}}
-:root[data-theme="dark"] .area-cell.col-band{background:#54451f}
-:root[data-theme="dark"] .area-cell.row-band.col-band{background:repeating-linear-gradient(45deg,var(--fraction-soft) 0 8px,#54451f 8px 16px)}
+.area-cell.row-band{background:var(--area-row)}
+.area-cell.col-band{background:var(--area-col)}
+.area-cell.row-band.col-band{background:repeating-linear-gradient(45deg,var(--area-row) 0 8px,var(--area-col) 8px 16px)}
 .area-cell.selected{background:var(--fraction)}
 .area-cell:hover,.area-cell:focus-visible{outline:3px solid var(--fraction);outline-offset:2px}
 .share-bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
@@ -105,10 +102,34 @@
 .share-bin button{margin:8px 3px 0;border:2px solid var(--fraction);background:var(--card);color:var(--fg);border-radius:10px;padding:7px 10px;font:850 .95rem inherit;cursor:pointer}
 .cover-track{max-width:560px;margin:18px auto}
 .cover-target{height:34px;border:3px dashed var(--fg);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;background:var(--soft);min-width:110px}
-.cover-strips{display:flex;margin-top:10px;min-height:46px}
-.cover-strips span{display:flex;align-items:center;justify-content:center;border:3px solid var(--fraction);background:var(--fraction-soft);font-weight:950;color:var(--fraction-ink);min-width:34px}
+.cover-strips{display:flex;flex-wrap:wrap;margin-top:10px;min-height:46px}
+.cover-strips span{display:flex;align-items:center;justify-content:center;border:3px solid var(--fraction);background:var(--fraction-soft);font-weight:950;color:var(--fraction-ink);min-width:0;padding:2px 0;overflow:hidden}
 .cover-strips span.partial{background:repeating-linear-gradient(45deg,var(--fraction-soft) 0 8px,var(--card) 8px 16px)}
 .flip-equation{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;font-size:1.6rem;font-weight:950;margin:18px 0}
 .flip-fraction{border:3px solid var(--fraction);background:var(--fraction-soft);color:var(--fg);border-radius:16px;padding:10px 18px;font:inherit;cursor:pointer}
 .flip-fraction:hover,.flip-fraction:focus-visible{outline:3px solid var(--fraction);outline-offset:3px}
 @media(max-width:600px){.interaction-box{padding:12px}.interaction-controls button{flex:1 1 auto}.share-bins{grid-template-columns:1fr}.flip-equation{gap:10px;font-size:1.35rem}}
+
+/* 易懂 B/C：點選（不拖曳）、圖片選項 2×2、符號一列、下一題按鈕 */
+.choice-hint{font-weight:900;text-align:center;margin:14px 0 8px;font-size:1.05rem}
+.fraction-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fraction-options.symbols-3{grid-template-columns:repeat(3,1fr)}
+.fraction-options.symbols-4{grid-template-columns:repeat(4,1fr)}
+.fraction-card{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;min-width:0;width:100%}
+.fraction-card.wide{grid-column:1/-1;min-width:0}
+.fraction-card.pic{min-height:120px;padding:8px}
+.fraction-card.selected{border-color:var(--fraction);background:var(--fraction-soft);box-shadow:0 0 0 3px var(--fraction)}
+.fraction-card.wrong{opacity:.45}
+.fraction-card:disabled{cursor:default}
+.next-btn{display:block;margin:12px auto 4px;min-height:52px;padding:12px 28px;font-size:1.1rem}
+.demo-btns button{min-height:48px;padding:12px 16px;font-size:1rem}
+.wrong-example{font-size:.72em;text-decoration:line-through;color:#b91c1c}
+.area-grid{width:min(300px,80vw);aspect-ratio:1}
+.area-cell{aspect-ratio:auto}
+.operation-shapes .shape-svg.small{width:min(92px,24vw)}
+@media(max-width:600px){
+  .fraction-card{min-width:0;flex:none}
+  .fraction-card.wide{min-width:0}
+  .fraction-card .shape-svg{width:min(128px,34vw)}
+  .share-bins{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+}

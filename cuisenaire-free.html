@@ -5,7 +5,7 @@
 <title>自由排列區｜積木玩數學</title>
 <meta name="description" content="給小朋友玩的位值排列區。把黃色百格板（100）、橘色十棒（10）、黃色五棒（5）、白色一棒（1）放進百位、十位、個位三個區，畫面會算出合計；也可以輸入 0 到 999 的數字，由程式自動排好積木。沒有題目，也不計分。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="common.css?v=4">
+<link rel="stylesheet" href="common.css?v=5">
 <style>
 :root{--u:20px;--zy:#155eef;--en:#d9381e}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--zy:#66b2ff;--en:#ff876b}}
@@ -75,6 +75,10 @@ main{max-width:760px;margin:0 auto;padding:8px 10px 10px}
 .band[data-zone="t"]{--mh:10}
 .band[data-zone="o"]{--mh:5}
 .band-body .piece{cursor:pointer}
+/* A17：放好的窄棒（1/5/10）熱區至少 40px 寬，1 棒 40×40；padding 撐熱區、背景只畫內容區，棒本身大小不變 */
+.band-body .piece.one,.band-body .piece.five,.band-body .piece.ten{min-width:40px;padding-left:calc((40px - var(--u))/2);padding-right:calc((40px - var(--u))/2);background-clip:content-box;background-origin:content-box;box-shadow:none}
+.band-body .piece.one{min-height:40px;padding-top:calc((40px - var(--u))/2);padding-bottom:calc((40px - var(--u))/2)}
+.band-body .piece.one{filter:drop-shadow(1.5px 0 0 rgba(0,0,0,.55)) drop-shadow(-1.5px 0 0 rgba(0,0,0,.55)) drop-shadow(0 1.5px 0 rgba(0,0,0,.55)) drop-shadow(0 -1.5px 0 rgba(0,0,0,.55))}
 .band-body .piece.g5{margin-right:calc(var(--u)*1.4)}
 
 /* 合計 */
@@ -143,7 +147,7 @@ main{max-width:760px;margin:0 auto;padding:8px 10px 10px}
   <p class="msg" id="msg" aria-live="polite"></p>
 </section>
 </main>
-<script src="common.js?v=6"></script>
+<script src="common.js?v=7"></script>
 <script>
 (function(){
 var MAXTOTAL=999;

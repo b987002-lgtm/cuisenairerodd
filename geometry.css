@@ -4,9 +4,45 @@
 .geo-shape{fill:#c4b5fd;stroke:#5b21b6;stroke-width:4;stroke-linejoin:round}
 .geo-line{fill:none;stroke:#5b21b6;stroke-width:5;stroke-linecap:round}
 .geo-mark{fill:none;stroke:#dc2626;stroke-width:3}
+.geo-edge-mark{fill:none;stroke:#5b21b6;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
 .geo-text{font-size:11px;font-weight:800;fill:currentColor;text-anchor:middle}
+.geo-letter{font-size:17px;font-weight:900;fill:#5b21b6;text-anchor:middle}
 .geo-cell{fill:#fff;stroke:#cbd5e1}.geo-cell-on{fill:#bfdbfe;stroke:#64748b}
 .geo-axis{stroke:#dc2626;stroke-width:2;stroke-dasharray:6 4}.geo-dash{stroke:#64748b;stroke-width:2;stroke-dasharray:6 4;fill:none}
 .geo-right-label{paint-order:stroke;stroke:#c4b5fd;stroke-width:3px;stroke-linejoin:round}
-.geo-row{display:flex;gap:6px;justify-content:center;align-items:flex-start}
-.geo-row .geo-svg{width:min(150px,30vw)}
+/* 三圖並排（G2/G4 的 A、B、C）：整列縮進卡片寬，每圖等寬不裁切 */
+.geo-row{display:flex;gap:6px;justify-content:center;align-items:flex-start;width:100%;max-width:100%;box-sizing:border-box}
+.geo-row .geo-svg{flex:1 1 0;min-width:0;width:calc((100% - 12px)/3);max-width:150px;height:auto}
+.geo-row .geo-text{font-size:15px}
+.geo-row .geo-letter{font-size:19px}
+.geo-row .geo-edge-mark{stroke-width:3}
+/* 圖片選項裡的邊上數字放大，縮小顯示也讀得到 */
+.fraction-card .geo-text{font-size:14px}
+.fraction-card .geo-edge-mark{stroke-width:3}
+
+/* 易懂 B/C：紫色統一、圖放大、直角二字只在示範、選項 2×2 */
+.geo-stage{padding:4px}
+.geo-svg{width:min(320px,86vw)}
+.fraction-card .geo-svg{width:min(150px,38vw)}
+.geo-example .geo-svg{width:150px}
+.geo-shape{fill:#c4b5fd;stroke:#5b21b6}
+.geo-shape-alt{fill:#8b5cf6;stroke:#5b21b6;stroke-width:4;stroke-linejoin:round}
+.geo-mark{stroke:#7c3aed;stroke-width:2.5}
+.geo-axis{stroke:#7c3aed;stroke-width:2.5}
+.geo-cell-on{fill:#ddd6fe;stroke:#7c3aed}
+.geo-vertex{fill:#7c3aed;stroke:#fff;stroke-width:2}
+.geo-gap{fill:#dc2626}
+.geo-cross{font-size:13px;font-weight:900;fill:#b91c1c;text-anchor:middle}
+.geo-body{fill:#5b21b6}
+.geo-big-letter{font-family:"Courier New",monospace;font-size:72px;font-weight:900;fill:#5b21b6}
+.geo-text{font-size:13px;paint-order:stroke;stroke:var(--soft);stroke-width:3px;stroke-linejoin:round}
+.geo-right-label{fill:#3b0764;stroke:#c4b5fd}
+#play .geo-right-label{display:none}
+.decimal-main .fraction-card:hover{border-color:#7c3aed}
+.decimal-main .fraction-card.selected{border-color:#7c3aed;background:#ede9fe;box-shadow:0 0 0 3px #7c3aed}
+.decimal-main .demo-btns button[aria-pressed="true"]{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.decimal-main .whole-label{color:#4c1d95;background:#ede9fe;border-color:#7c3aed}
+@media(prefers-color-scheme:dark){
+  .decimal-main .fraction-card.selected{background:#3b2a5e}
+  .decimal-main .whole-label{color:#ede9fe;background:#3b2a5e}
+}

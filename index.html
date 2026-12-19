@@ -177,6 +177,59 @@ h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{dis
 :root[data-theme="dark"]{--ok:#8bd5a8}
 .group-head .gcount{margin-left:auto}
 .group-bar>i{background:var(--gc,var(--accent))}
+/* A2：手機壓縮頁首，單元頁籤與第一張活動卡進首屏；三語標題與副標保留，只縮小。 */
+@media(max-width:600px){
+  main{padding:12px 12px 32px}
+  header{padding:14px 16px;border-radius:22px;margin-bottom:10px}
+  .brand{gap:12px;flex-wrap:nowrap;align-items:center;margin-bottom:6px}
+  .scale{height:42px;gap:3px}
+  .scale i{width:8px;height:calc(var(--h) * 4px)}
+  h1{font-size:1.5rem;line-height:1.2}
+  h1 .zy{font-size:.72rem;margin-top:2px}
+  h1 .en{font-size:.78rem;margin-top:1px}
+  .sub{font-size:1rem;margin-top:6px}
+  header>p.zy,header>p.en{font-size:.78rem!important;margin-top:1px!important}
+  .meta{margin-top:6px;font-size:.85rem}
+  .tabs{gap:8px;margin-bottom:10px}
+  .tabs button{min-height:56px;padding:8px;border-radius:14px;font-size:1rem}
+  .tabs .ico{width:32px;height:32px;font-size:1.1rem}
+  .group{margin:12px 0 18px}
+  .item{min-height:96px}
+}
+
+/* 注音批 A4：頁籤、活動卡、分組名逐字 ruby 注音（common.js 字典），
+   舊整行 .zy 隱藏；英文縮小降色，不搶中文與注音。 */
+ruby.zy-ruby{ruby-position:over;ruby-align:center}
+ruby.zy-ruby>rt{font-size:max(10px,.5em);font-weight:600;line-height:1.15;letter-spacing:-.04em;white-space:nowrap;color:inherit;opacity:.82;user-select:none;-webkit-user-select:none}
+header .zy.zy-replaced,h1 .zy.zy-replaced{display:none!important}
+h1>div:first-child{line-height:1.85}
+.sub{line-height:1.9}
+.tabs .lbl{line-height:1.75}
+.tabs .lbl .small{font-size:.8rem}
+.group-head{line-height:1.8}
+.item .title{line-height:1.85}
+.item .lvl{line-height:1.8}
+.item .en{font-size:.78rem;opacity:.72}
+.item .saved{line-height:1.8}
+.meta .hint{line-height:1.85}
+@media(max-width:600px){
+  /* 手機首屏：英文輔助行與頁籤副標先收起（中文注音保留），
+     頁頭再壓縮，第一張活動卡進首屏、乘法等頁籤一眼找得到。 */
+  h1 .en,header>p.en{display:none!important}
+  .tabs .lbl .small{display:none!important}
+  header{padding:12px 14px}
+  .scale{height:36px}
+  .scale i{height:calc(var(--h) * 3.4px)}
+  h1{font-size:1.42rem}
+  .sub{font-size:.98rem;margin-top:4px}
+  .meta{margin-top:4px}
+  .tabs button{min-height:58px;padding:7px 8px;gap:6px;font-size:.96rem}
+  .tabs .ico{width:28px;height:28px;font-size:1rem}
+  .group{margin:10px 0 16px}
+  .group-head{padding-bottom:6px}
+  .item{min-height:0;padding:12px 14px}
+  .item .title{font-size:1.08rem}
+}
 </style>
 </head>
 <body>
@@ -205,7 +258,7 @@ h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{dis
 </main>
 
 <script src="curriculum.js?v=14"></script>
-<script src="common.js?v=6"></script>
+<script src="common.js?v=8"></script>
 <script>
 (function(){
   'use strict';
@@ -225,6 +278,13 @@ h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{dis
     return node;
   }
 
+  /* 中文逐字注音（A4）：標題、頁籤、卡片都走 common.js 共用字典。 */
+  function elementZy(tag, className, text) {
+    var node = element(tag, className);
+    node.innerHTML = CR.zhuyinHTML(text);
+    return node;
+  }
+
   function earnedStars(record) {
     if (!record) return 0;
     var value = typeof record === 'object' ? Number(record.stars) : 3;
@@ -238,7 +298,7 @@ h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{dis
     card.style.setProperty('--gc', group.color);
 
     var row = element('div', 'row1');
-    row.appendChild(element('span', 'lvl', activity.cardLabel || ('活動 ' + activity.number)));
+    row.appendChild(elementZy('span', 'lvl', activity.cardLabel || ('活動 ' + activity.number)));
 
     if (activity.countsTowardProgress) {
       var earned = earnedStars(completed[activity.id]);
@@ -254,10 +314,10 @@ h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{dis
     }
 
     card.appendChild(row);
-    card.appendChild(element('h2', 'title', activity.titleZh));
+    card.appendChild(elementZy('h2', 'title', activity.titleZh));
     card.appendChild(element('div', 'en', activity.titleEn));
     if (activity.countsTowardProgress && completed[activity.id]) {
-      card.appendChild(element('span', 'saved', '✓ 已完成'));
+      card.appendChild(elementZy('span', 'saved', '✓ 已完成'));
     }
     return card;
   }
@@ -280,7 +340,9 @@ h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{dis
       var dot = element('span', 'dot');
       dot.style.background = group.color;
       name.appendChild(dot);
-      name.appendChild(document.createTextNode(group.name));
+      var gname = element('span');
+      gname.innerHTML = CR.zhuyinHTML(group.name);
+      name.appendChild(gname);
       head.appendChild(name);
       var counted = activities.filter(function(activity) { return activity.countsTowardProgress; });
       var groupDone = counted.filter(function(activity) { return earnedStars(completed[activity.id]) > 0; }).length;
@@ -327,8 +389,8 @@ h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{dis
     button.setAttribute('aria-pressed', String(index === startIndex));
     button.appendChild(element('span', 'ico', module.icon));
     var label = element('span', 'lbl');
-    label.appendChild(element('span', '', module.titleZh));
-    label.appendChild(element('span', 'small', module.subtitleZh));
+    label.appendChild(elementZy('span', '', module.titleZh));
+    label.appendChild(elementZy('span', 'small', module.subtitleZh));
     button.appendChild(label);
     tabsEl.appendChild(button);
     tabButtons.push(button);
@@ -352,8 +414,15 @@ h1{font-size:clamp(2rem,4vw,3rem);color:var(--fg)}h1 .zy,h1 .en,.tabs .small{dis
   var summary = CR.progressSummary(CURRICULUM.countableActivities().map(function(activity) {
     return activity.id;
   }));
-  document.getElementById('totalLevels').textContent =
-    '已完成 ' + summary.done + ' / ' + summary.total + ' 個活動　★ ' + summary.stars + ' / ' + (summary.total * 3);
+  document.getElementById('totalLevels').innerHTML = CR.zhuyinHTML(
+    '已完成 ' + summary.done + ' / ' + summary.total + ' 個活動　★ ' + summary.stars + ' / ' + (summary.total * 3));
+
+  /* 頁頭標題與副標逐字注音，舊整行注音隱藏（與中文逐字對齊）。 */
+  CR.annotateZhuyin(document.querySelector('h1'));
+  CR.annotateZhuyin(document.querySelector('.sub'));
+  Array.prototype.forEach.call(document.querySelectorAll('header .zy'), function (zy) {
+    zy.classList.add('zy-replaced');
+  });
 
 })();
 </script>

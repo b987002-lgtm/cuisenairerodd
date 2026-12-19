@@ -5,56 +5,46 @@
 <title>十幾的乘法｜積木玩數學</title>
 <meta name="description" content="給小朋友玩的古氏數棒互動練習頁。十幾乘一位數，例如 13×4、15×3。用「先算 10 個多少，再加幾個多少」的拆解策略：十位用橘色 10 棒（10×乘數），個位用個位數棒（個位×乘數）。先看看列出幾個例子。共約 12 題。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="common.css?v=4">
+<link rel="stylesheet" href="common.css?v=6">
+<link rel="stylesheet" href="rods.css?v=4">
 <style>
-:root{--u:clamp(12px,4vw,22px);
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
-h1{font-size:1.4rem;margin:0 0 2px}
-.sub{margin:0 0 12px;opacity:.85}
-h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
-.tabs button,.btn{padding:10px 16px;border-radius:12px;border:2px solid var(--accent);background:transparent;color:var(--fg);font:700 1rem inherit;font-family:inherit;cursor:pointer;line-height:1.25;text-align:center}
+:root{--u:clamp(12px,4vw,22px)}
+main{max-width:720px}
+h1{font-size:1.4rem}
+.sub{opacity:.85}
+h2{line-height:1.5}
+.tabs button,.btn{line-height:1.25;text-align:center}
 .tabs button{min-height:3.2em}
 /* 實心小棒 */
-.smallrod{
-  display:inline-block;
-  width:var(--u);
-  height:calc(var(--u) * var(--h,1));
-  background:
-    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--u) - 1.2px), rgba(0,0,0,.3) calc(var(--u) - 1.2px), rgba(0,0,0,.3) var(--u)),
-    var(--c);
-  box-shadow:0 0 0 1.5px rgba(0,0,0,.55);
-  border-radius:4px;
-  flex-shrink:0;
-}
+
 /* 5+幾 垂直堆疊 */
-.vstack{display:inline-flex;flex-direction:column-reverse;gap:2px;flex-shrink:0}
+
 /* 棒群：一排，允許折行 */
 .train{display:inline-flex;align-items:flex-end;gap:4px;flex-wrap:wrap}
 /* 十位+個位左右並排不折行：乘數 8/9 時縮小數棒，版面才和「左邊/右邊」說明一致 */
-.teen{display:inline-flex;align-items:flex-end;gap:8px;flex-wrap:nowrap;--u:clamp(8px,2.5vw,14px)}
+.teen{display:inline-flex;align-items:flex-end;gap:6px;flex-wrap:wrap;--u:clamp(8px,2.5vw,14px)}
 .teen .train{flex-wrap:nowrap;gap:3px}
 /* 先看看列 */
-.pair-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;padding:10px 12px;border-radius:10px;border:2px solid transparent;cursor:pointer;font-size:1rem;font-weight:700}
-.pair-row[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
-.pair-row .expr{font-size:.92rem;font-weight:600;line-height:1.4}
-.pair-row .expr b{color:var(--accent)}
+.pair-row{align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;padding:6px 10px;font-size:1rem;font-weight:700}
+
+.pair-row .expr{font-size:.92rem;line-height:1.4}
+
 /* 題目 */
-.info{margin-top:12px;padding:12px;border-radius:10px;background:var(--soft);font-weight:600;min-height:3.2em;line-height:1.7}
-.line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 12px}
-.zone{min-width:2em;min-height:2.4em;border:3px dashed var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;padding:6px 10px;font-size:1.2rem;font-weight:800;opacity:.95}
-.zone.hot{background:var(--soft);border-style:solid}
-.zone.shake{animation:sh .4s}
+.info{margin-top:12px;min-height:3.2em;line-height:1.7}
+.line{align-items:center;gap:10px;margin:10px 0 12px}
+.zone{min-width:2em;min-height:2.4em;border:3px dashed var(--accent);border-radius:8px;display:flex;align-items:center;padding:6px 10px;font-size:1.2rem;opacity:.95}
+.zone.hot{background:var(--soft)}
+
 .zone.num{min-width:3.4em;font-size:1.6rem}
-@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.card{min-width:70px;padding:0 12px;height:52px;border-radius:12px;background:var(--soft);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:800;cursor:grab;touch-action:none;user-select:none;white-space:nowrap}
-.ghost{position:fixed;z-index:99;pointer-events:none;margin:0;transform:scale(1.05);filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
-.msg{min-height:3em;margin:8px 0 0;font-weight:700;line-height:1.6}
+
+.opts{gap:10px}
+.card{min-width:70px;padding:0 12px;height:52px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;cursor:grab;touch-action:none;user-select:none;white-space:nowrap}
+.ghost{transform:scale(1.05)}
+.msg{min-height:3em;margin:8px 0 0;line-height:1.6}
 .hint{font-size:.9rem;opacity:.85;line-height:1.6}
-.arrow{text-align:center;font-weight:700;margin:4px 0 10px;opacity:.85}
-.eq{font-size:1.4rem;font-weight:800;letter-spacing:.04em}
-.story{background:var(--soft);padding:10px 12px;border-radius:10px;margin:8px 0;font-weight:600}
+.arrow{margin:4px 0 10px}
+.eq{font-size:1.4rem;letter-spacing:.04em}
+
 </style>
 </head>
 <body>
@@ -68,53 +58,49 @@ h2{font-size:1.1rem;margin:0 0 10px;line-height:1.5}
 <section id="learn"></section>
 <section id="play" hidden></section>
 </main>
-<script src="common.js?v=6"></script>
+<script src="common.js?v=8"></script>
+<script src="rods.js?v=2"></script>
 <script>
 (function(){
-/* 古氏數棒顏色：1白 2紅 3淺綠 4紫 5黃 6深綠 7黑 8棕 9深藍 10橙 */
-var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
+/* 古氏數棒顏色：1白 2紅 3淺綠 4紫 5黃 6深綠 7黑 8棕 9深藍 10橘 */
+var C=Rods.colors;
 var SEQ=['A','A','B','A','C','A','B','D','A','C','B','C'];
-var $=function(id){return document.getElementById(id)};
 var Q=[],qi=0,busy=false,sel=0;
 
 /* ---- 數棒顯示 ---- */
-function rod(h,color){
-  return '<span class="smallrod" style="--c:'+color+';--h:'+h+'" aria-label="'+h+' 格棒"></span>';
-}
-// b 根橘色 10 棒 + b 根 d 格棒
+function rod(h,color){return Rods.smallRodBar(h,color)}
+// 先畫組：b 組，每組一框（1 根橘色 10 棒 + 1 根 d 格棒），看得出是 b 組 (10+d)
 function teenRods(d, b){
   var h='<span class="teen">';
-  // 十位：b 根橘色 10 棒
-  h+='<span class="train">';
-  for(var i=0;i<b;i++) h+=rod(10,C[10]);
-  h+='</span>';
-  h+='<span style="font-size:1.4rem;font-weight:800;align-self:center">+</span>';
-  // 個位：b 根 d 格棒
-  h+='<span class="train">';
-  for(var i=0;i<b;i++) h+=rod(d,C[d]);
-  h+='</span>';
-  h+='</span>';
-  return h;
+  for(var i=0;i<b;i++){
+    h+='<span class="num-group"><span class="train">';
+    h+=rod(10,C[10]);
+    h+=(d>=6&&d<=9)
+      ? '<span class="vstack" aria-label="5+'+(d-5)+'='+d+'">'+rod(5,C[5])+rod(d-5,C[d-5])+'</span>'
+      : rod(d,C[d]);
+    h+='</span><span class="g-label">'+(10+d)+'</span></span>';
+  }
+  return h+'</span>';
 }
 
 /* ---- 先看看：幾個例子 ---- */
 var DEMOS=[[3,4],[5,3],[2,7],[4,5],[6,2],[7,3],[8,4],[9,2]];
 function renderLearn(){
   var h='<h2>十幾乘一位數（點一組看看）</h2>';
-  h+='<p class="hint" style="margin:0 0 10px">左邊是幾根橘色 10 棒，右邊是幾根個位數棒。先算 10 的部分，再算個位的部分。</p>';
+  h+='<p class="hint" style="margin:0 0 10px">每一框是一組：1 根橘色 10 棒，加 1 根個位數棒。先數有幾組，再算一共多少。</p>';
   h+='<div id="pairs">';
   DEMOS.forEach(function(d,i){
     var dd=d[0], bb=d[1], aa=10+dd, ans=aa*bb;
-    h+='<div class="pair-row" data-pair="'+i+'" aria-pressed="'+(sel===i)+'">';
+    h+=Rods.pairRowOpen(i,(sel===i));
     h+=teenRods(dd,bb);
-    h+='<span class="expr">'+aa+' × '+bb+' = 10×'+bb+' + '+dd+'×'+bb+' = <b>'+ans+'</b></span>';
+    h+='<span class="expr">'+aa+' × '+bb+' = '+(sel===i?'10×'+bb+' + '+dd+'×'+bb+' = <b>'+ans+'</b>':'?')+'</span>';
     h+='</div>';
     if(sel===i)h+='<div class="info">'+infoText(i)+'</div>';
   });
   h+='</div>';
   if(sel<0)h+='<div class="info">點上面任一組，看看「10 的部分加個位的部分」怎麼算。</div>';
 
-  h+='<div class="line" style="margin-top:14px"><button class="btn main" id="go">我看懂了，開始練習<br><span class="zy" style="font-size:.75rem">ㄨㄛˇ ㄎㄢˋ ㄉㄨㄥˇ ㄌㄜ˙，ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem">I got it — start</span></button></div>';
+  h+=Rods.goButton();
   $('learn').innerHTML=h;
 }
 function infoText(i){
@@ -127,13 +113,7 @@ function infoText(i){
 }
 
 /* ---- 出題 ---- */
-function buildNumOptions(ans,d,b){
-  // 干擾項只用十幾這個數的倍數（少一組、多一組、再多/少一組），
-  // 不能靠「不是它的倍數」先排除，必須真的算出 (10+d)×b。
-  var a=10+d;
-  var extra=shuffle([ans-2*a,ans+2*a]).filter(function(v){return v>0});
-  return shuffle([ans,ans-a,ans+a,extra[0]]);
-}
+function buildNumOptions(ans,d,b){return Rods.multipleOptions(ans,10+d)}
 function buildC(d,b){
   var correct='10×'+b+'+'+d+'×'+b;
   // 干擾項的值不能等於正確值，彼此也不能等值。
@@ -168,7 +148,7 @@ function makeQ(code,prev){
     if(code==='D'){
       var stories=[
         '每盒有 '+q.a+' 顆糖，'+b+' 盒一共幾顆？',
-        '每排站 '+q.a+' 個人，'+b+' 排一共幾人？',
+        '每排站 '+q.a+' 個小朋友，'+b+' 排一共幾人？',
         '一本書有 '+q.a+' 頁，'+b+' 本一共幾頁？'
       ];
       q.story=stories[rnd(0,2)];
@@ -177,8 +157,7 @@ function makeQ(code,prev){
   return q;
 }
 function newRound(){
-  Q=[];var p=0;
-  SEQ.forEach(function(code){var q=makeQ(code,p);p=q.ans;Q.push(q)});
+  Q=Rods.makeRoundQuestions(SEQ,makeQ,'ans');
   qi=0;busy=false;CR.reset(newRound);renderQ();
 }
 
@@ -187,44 +166,39 @@ function renderQ(){
   var q=Q[qi],h=CR.dots(Q.length,qi);
   if(q.t==='A'||q.t==='D'){
     if(q.t==='D'){
-      h+='<h2>聽故事，用「先算 10 的部分，再算個位」算算看。</h2>';
+      h+='<h2>讀故事，用「先算 10 的部分，再算個位」算算看。</h2>';
       h+='<div class="story">'+q.story+'</div>';
     }else{
       h+='<h2>'+q.a+' × '+q.b+' 是多少？</h2>';
     }
     h+='<div class="line" style="align-items:flex-end;gap:14px">'+teenRods(q.d,q.b)+'</div>';
-    h+='<p class="hint" style="margin:0 0 6px;text-align:center">左邊：'+q.b+' 根橘色 10 棒（10×'+q.b+'）；右邊：'+q.b+' 根 '+q.d+' 格棒（'+q.d+'×'+q.b+'）</p>';
-    h+='<div class="line"><span class="eq">'+q.a+' × '+q.b+' = </span><div class="zone num" data-drop="1">?</div></div>';
-    h+='<p class="arrow">選答案：</p>';
-    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
+    h+='<p class="hint" style="margin:0 0 6px;text-align:center">每一框是 '+q.a+'，先數一數有幾框。</p>';
+    h+='<div class="line"><span class="eq">'+q.a+' × '+q.b+' = </span><div class="zone num" data-drop="1">?</div>'+(q.t==='D'?'<span class="eq"> '+((q.story.match(/(顆|人|頁)(？|\\?)/)||[])[1]||'')+'</span>':'')+'</div>';
+    h+=Rods.arrowHTML('選答案：');
+    h+=Rods.optionsHTML(q.opts);
   }else if(q.t==='B'){
     h+='<h2>算出答案，拖進框裡。</h2>';
     h+='<div class="line"><span class="eq">'+q.a+' × '+q.b+' = </span><div class="zone num" data-drop="1">?</div></div>';
-    h+='<p class="hint" style="margin:0 0 6px;text-align:center">提示：先算 10×'+q.b+'，再加 '+q.d+'×'+q.b+'</p>';
-    h+='<p class="arrow">選答案：</p>';
-    h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+v+'</div>'}).join('')+'</div>';
+    h+='<p class="hint" style="margin:0 0 6px;text-align:center">提示：先想 '+q.b+' 組 10，再想 '+q.b+' 組 '+q.d+'。</p>';
+    h+=Rods.arrowHTML('選答案：');
+    h+=Rods.optionsHTML(q.opts);
   }else{
     h+='<h2>這堆數棒表示哪一個算式？</h2>';
     h+='<div class="line" style="align-items:flex-end;gap:14px">'+teenRods(q.d,q.b)+'</div>';
-    h+='<p class="hint" style="margin:0 0 6px;text-align:center">'+q.b+' 根橘色 10 棒，加 '+q.b+' 根 '+q.d+' 格棒</p>';
+    h+='<p class="hint" style="margin:0 0 6px;text-align:center">每一框是 '+q.a+'，數一數有幾框。</p>';
     h+='<div class="line"><div class="zone" data-drop="1" style="min-width:7em">?</div></div>';
-    h+='<p class="arrow">選算式：</p>';
+    h+=Rods.arrowHTML('選算式：');
     h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'" style="width:auto;padding:0 12px;font-size:1rem">'+v+'</div>'}).join('')+'</div>';
   }
-  h+='<p class="msg" id="msg" aria-live="polite"></p>';
+  h+=Rods.msgHTML();
   $('play').innerHTML=h;
 }
 function renderEnd(){
-  var st=CR.stars(),s='';
-  for(var i=0;i<3;i++)s+=i<st?'★':'☆';
-  $('play').innerHTML='<div class="res"><h2>完成乘法 10！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄔㄥˊ ㄈㄚˇ ㄕˊ</span><br><span class="en" style="font-size:.8rem">Multiplication 10 complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>你完成了這一關，真棒！</p><div class="line" style="justify-content:center"><button class="btn main" id="again">再玩一次<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄗㄞˋ ㄨㄢˊ ㄧ ㄘˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Play again</span></button><button class="btn" id="back">回去看乘法<br><span class="zy" style="font-size:.75rem">ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄔㄥˊ ㄈㄚˇ</span><br><span class="en" style="font-size:.72rem">Back</span></button></div></div>';
+  var st=CR.stars(),s=Rods.starsText(st);
+  $('play').innerHTML='<div class="res"><h2>完成乘法 10！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄔㄥˊ ㄈㄚˇ ㄕˊ</span><br><span class="en" style="font-size:.8rem">Multiplication 10 complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>你完成了這一關，真棒！</p><div class="line" style="justify-content:center">'+Rods.endButtons('回去看示範','ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄔㄥˊ ㄈㄚˇ','Back',false,false)+'</div></div>';
 }
-function right(txt){
-  busy=true;
-  say(txt,'ok');
-  CR.delay(function(){qi++;busy=false;renderQ()},1800);
-}
-function wrong(txt,z){Q[qi].miss=1;if(CR.miss(txt,z))busy=true}
+var right=Rods.createRight({setBusy:function(v){busy=v},advance:function(){qi++},next:renderQ,delay:1800});
+var wrong=Rods.createWrong(function(){return Q[qi]},function(v){busy=v});
 function feedback(q){
   if(q.t==='C'){
     return '對了！就是 10×'+q.b+'+'+q.d+'×'+q.b+'，算出來是 '+(10*q.b)+' + '+(q.d*q.b)+' = '+q.ans+'。';
@@ -232,8 +206,8 @@ function feedback(q){
   return '對了！'+q.a+'×'+q.b+' = 十位 '+q.b+' 根 10 棒（'+(10*q.b)+'）加個位 '+q.b+' 根 '+q.d+' 格棒（'+(q.d*q.b)+'），共 '+q.ans+'。';
 }
 function wrongText(q){
-  if(q.t==='C')return '數數看左邊幾根橘色 10 棒、右邊幾根 '+q.d+' 格棒，再選算式。';
-  return '先算 10×'+q.b+' 是 '+(10*q.b)+'，再加 '+q.d+'×'+q.b+' 是 '+(q.d*q.b)+'。';
+  if(q.t==='C')return '數數看有幾框，每一框裡有 1 根橘色 10 棒和 1 根 '+q.d+' 格棒，再選算式。';
+  return '先數幾框：每一框是 '+q.a+'。再想 '+q.b+' 組 10 加 '+q.b+' 組 '+q.d+'，合起來是多少？';
 }
 function onDrop(v,z,el){
   if(busy||z.dataset.done)return;
@@ -252,19 +226,12 @@ function onDrop(v,z,el){
   }
 }
 
-CR.draggable({canStart:function(){return !busy},zoneEnabled:function(zone){return !zone.dataset.done},onDrop:onDrop});
+Rods.bindDrag(function(){return busy},onDrop);
 
 /* ---- 事件 ---- */
 var show=CR.bindActivityTabs(function(){return Q.length>0},newRound);
-$('learn').addEventListener('click',function(e){
-  if(e.target.closest('#go')){show(true);return}
-  var row=e.target.closest('.pair-row');if(!row)return;
-  sel=+row.dataset.pair;renderLearn();
-});
-$('play').addEventListener('click',function(e){
-  if(e.target.id==='again')newRound();
-  if(e.target.id==='back')show(false);
-});
+Rods.bindLearnPair(show,function(i){sel=i;renderLearn()});
+Rods.bindPlayStandard(newRound,show);
 renderLearn();
 })();
 </script>

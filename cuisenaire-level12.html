@@ -5,29 +5,28 @@
 <title>兩位數加法（進位）｜積木玩數學</title>
 <meta name="description" content="給小朋友玩的古氏數棒互動練習頁。兩位數加兩位數，個位相加滿十要進位到十位，十位再滿十就進位到百位，例如 47+35、56+79。十位用橘色十棒、個位用 1~9 數棒（6~9 以 5+幾垂直堆疊呈現），百位數字用黃色顯示。共約 12 題。">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="common.css?v=4">
+<link rel="stylesheet" href="common.css?v=6">
+<link rel="stylesheet" href="rods.css?v=4">
 <style>
-:root{--u:clamp(11px,3.6vw,20px);
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-main{max-width:720px;margin:0 auto;padding:16px 14px 40px}
-h1{font-size:1.45rem;margin:0 0 2px}
-.sub{margin:0 0 12px;opacity:.8}
-h2{font-size:1.1rem;margin:0 0 10px}
-.tabs button,.btn{padding:10px 16px;border-radius:12px;border:2px solid var(--accent);background:transparent;color:var(--fg);font:700 1rem inherit;font-family:inherit;cursor:pointer;line-height:1.25;text-align:center}
+:root{--u:clamp(11px,3.6vw,20px)}
+main{max-width:720px}
+h1{font-size:1.45rem}
+.sub{opacity:.8}
+
+.tabs button,.btn{line-height:1.25;text-align:center}
 .tabs button{min-height:3.2em}
-.rod{display:inline-flex;flex-direction:column-reverse;border-radius:4px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(0,0,0,.55);vertical-align:bottom;background:var(--c);flex-shrink:0}
+.rod{flex-direction:column-reverse;border-radius:4px;box-shadow:0 0 0 1.5px rgba(0,0,0,.55);vertical-align:bottom;flex-shrink:0}
 .cell{width:var(--u);height:var(--u);border-top:1.2px solid rgba(0,0,0,.3)}
 .cell:last-child{border-top:0}
-.vstack{display:inline-flex;flex-direction:column-reverse;gap:2px;flex-shrink:0}
+
 .train{display:inline-flex;align-items:flex-end;flex-wrap:nowrap;gap:3px;max-width:100%;overflow-x:auto;padding-bottom:2px}
-.gap5{display:inline-block;width:14px;flex-shrink:0;min-height:calc(var(--u)*10)}
+
 .numval{display:inline-flex;align-items:flex-end;gap:6px;flex-shrink:0}
-.op{font-size:1.4rem;font-weight:800;margin:0 4px;align-self:center;flex-shrink:0}
+.op{margin:0 4px}
 .calc-row{display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap;overflow:visible;--u:clamp(8px,2.4vw,12px);padding:6px 2px 10px;margin:4px 0 10px}
-.pair-row{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;overflow:visible;--u:clamp(8px,2.2vw,11px);margin:8px 0;padding:8px;border-radius:10px;border:2px solid transparent;cursor:pointer}
-.pair-row[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
-.val{align-self:center}
-.regroup{display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap;margin:8px 0;--u:6.5px}
+.pair-row{align-items:flex-end;gap:8px;flex-wrap:wrap;overflow:visible;--u:clamp(8px,2.2vw,11px);margin:8px 0;padding:8px}
+
+.regroup{display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap;margin:8px 0;--u:9px}
 .regroup .train{flex-wrap:nowrap;overflow:visible;align-items:flex-end}
 .regroup-part{display:inline-flex;flex-direction:column;align-items:center;gap:4px}
 .regroup-cap{font-size:.82rem;font-weight:700;opacity:.85;white-space:nowrap}
@@ -36,23 +35,23 @@ h2{font-size:1.1rem;margin:0 0 10px}
 .board100 i{display:block;width:var(--u);height:var(--u);border-right:1px solid rgba(0,0,0,.22);border-bottom:1px solid rgba(0,0,0,.22)}
 .board100 i:nth-child(10n){border-right:0}
 .board100 i:nth-last-child(-n+10){border-bottom:0}
-.info{margin-top:12px;padding:12px;border-radius:10px;background:var(--soft);font-weight:600;min-height:3.2em;line-height:1.6}
-.line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
-.zone{min-width:calc(var(--u)*2);min-height:calc(var(--u) + 20px);border:3px dashed var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;padding:6px;font-size:1.2rem;font-weight:800;opacity:.95;flex-wrap:nowrap;gap:3px;overflow-x:auto}
-.zone.hot{background:var(--soft);border-style:solid}
-.zone.shake{animation:sh .4s}
+.info{margin-top:12px;min-height:3.2em;line-height:1.6}
+.line{align-items:center;gap:8px;margin:8px 0 12px}
+.zone{min-width:calc(var(--u)*2);min-height:calc(var(--u) + 20px);border:3px dashed var(--accent);border-radius:8px;display:flex;align-items:center;padding:6px;font-size:1.2rem;opacity:.95;flex-wrap:nowrap;gap:3px;overflow-x:auto}
+.zone.hot{background:var(--soft)}
+
 .zone.num{min-width:3.6em;font-size:1.7rem}
-@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.opts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.card{min-width:76px;padding:0 12px;height:52px;border-radius:12px;background:var(--soft);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.35rem;font-weight:800;cursor:grab;touch-action:none;user-select:none;white-space:nowrap}
-.ghost{position:fixed;z-index:99;pointer-events:none;margin:0;transform:scale(1.05);filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
-.msg{min-height:3em;margin:8px 0 0;font-weight:700;line-height:1.5}
+
+.opts{gap:10px}
+.card{min-width:76px;padding:0 12px;height:52px;display:flex;align-items:center;justify-content:center;font-size:1.35rem;cursor:grab;touch-action:none;user-select:none;white-space:nowrap}
+.ghost{transform:scale(1.05)}
+.msg{min-height:3em;margin:8px 0 0;line-height:1.5}
 .hint{font-size:.9rem;opacity:.8}
-.arrow{text-align:center;font-weight:700;margin:4px 0 10px;opacity:.85}
-.eq{font-size:1.5rem;font-weight:800;letter-spacing:.04em}
-.story{background:var(--soft);padding:10px 12px;border-radius:10px;margin:8px 0;font-weight:600}
+.arrow{margin:4px 0 10px}
+.eq{font-size:1.5rem;letter-spacing:.04em}
+
 .tens{color:#fb8c00;font-weight:800}
-.hundreds{color:#eab308;font-weight:800;text-shadow:0 1px 0 rgba(0,0,0,.18)}
+
 </style>
 </head>
 <body>
@@ -66,44 +65,20 @@ h2{font-size:1.1rem;margin:0 0 10px}
 <section id="learn"></section>
 <section id="play" hidden></section>
 </main>
-<script src="common.js?v=6"></script>
+<script src="common.js?v=8"></script>
+<script src="rods.js?v=2"></script>
 <script>
 (function(){
-var C=['','#f5f5f5','#e53935','#7ed957','#8e24aa','#fdd835','#1b8a3d','#1a1a1a','#8d5524','#1d3f9e','#fb8c00'];
-var N=['','白','紅','淺綠','紫','黃','深綠','黑','棕','深藍','橙'];
+var C=Rods.colors;
+var N=Rods.names;
 var SEQ=['A','A','A','B','A','C','A','D','A','B','A','C']; // 12 題
-var $=function(id){return document.getElementById(id)};
 var Q=[],qi=0,busy=false,sel=0;
 
 /* ---- 數棒顯示 ---- */
-function orange(){
-  var h='<span class="rod" style="--c:#fb8c00" aria-label="橘棒 10">';
-  for(var i=0;i<10;i++)h+='<span class="cell"></span>';
-  return h+'</span>';
-}
-function board100(){
-  var h='<span class="board100" role="img" aria-label="黃色百格板 100">';
-  for(var i=0;i<100;i++)h+='<i></i>';
-  return h+'</span>';
-}
+function orange(){return Rods.orange()}
+function board100(){return Rods.board100(true)}
 // 1~5 單根；6~9 垂直堆疊：黃色 5 棒在下，上面疊 (n-5) 小棒
-function smallRod(n){
-  if(n<=5){
-    var h='<span class="rod" style="--c:'+C[n]+'" aria-label="'+N[n]+'棒 '+n+'">';
-    for(var i=0;i<n;i++)h+='<span class="cell"></span>';
-    return h+'</span>';
-  }
-  var r=n-5;
-  var h='<span class="vstack" aria-label="5+'+r+'='+n+'">';
-  h+='<span class="rod" style="--c:'+C[5]+'" aria-label="黃棒 5">';
-  for(var i=0;i<5;i++)h+='<span class="cell"></span>';
-  h+='</span>';
-  h+='<span class="rod" style="--c:'+C[r]+'" aria-label="'+N[r]+'棒 '+r+'">';
-  for(var i=0;i<r;i++)h+='<span class="cell"></span>';
-  h+='</span>';
-  h+='</span>';
-  return h;
-}
+function smallRod(n){return Rods.smallRod(n)}
 function tensOnes(v){
   var t=Math.floor(v/10), o=v%10;
   var h='<span class="numval">';
@@ -137,18 +112,19 @@ function formatNum(n){
 /* ---- 先看看 ---- */
 var DEMOS=[[47,35],[68,27],[49,46],[56,79],[58,67]];
 function renderLearn(){
-  var h='<h2>點一組看看</h2><div id="pairs">';
+  var h='<h2>點一組看看</h2>';
+  h+='<div class="info">'+(sel<0?'點下面一組，看看個位滿十怎麼進位到十位，十位再滿十怎麼進位到百位。':infoText(sel))+'</div>';
+  h+='<div id="pairs">';
   DEMOS.forEach(function(d,i){
     var a=d[0],b=d[1],s=a+b;
-    h+='<div class="pair-row" data-pair="'+i+'" aria-pressed="'+(sel===i)+'">';
+    h+=Rods.pairRowOpen(i,(sel===i));
     h+='<span class="train">'+tensOnes(a)+'<span class="op">+</span>'+tensOnes(b)+'</span>';
     h+='<span class="op">=</span>';
-    h+='<strong class="val" style="min-width:2.7em;font-size:1.3rem">'+formatNum(s)+'</strong>';
+    h+='<strong class="val" style="min-width:2.7em;font-size:1.3rem">'+(sel===i?formatNum(s):'?')+'</strong>';
     h+='</div>';
   });
   h+='</div>';
-  h+='<div class="info">'+(sel<0?'點上面一組，看看個位滿十怎麼進位到十位，十位再滿十怎麼進位到百位。':infoText(sel))+'</div>';
-  h+='<div class="line" style="margin-top:14px"><button class="btn main" id="go">我看懂了，開始練習<br><span class="zy" style="font-size:.75rem">ㄨㄛˇ ㄎㄢˋ ㄉㄨㄥˇ ㄌㄜ˙，ㄎㄞ ㄕˇ ㄌㄧㄢˋ ㄒㄧˊ</span><br><span class="en" style="font-size:.72rem">I got it — start</span></button></div>';
+  h+=Rods.goButton();
   $('learn').innerHTML=h;
 }
 function infoText(i){
@@ -239,8 +215,7 @@ function makeQ(code,prev){
   return q;
 }
 function newRound(){
-  Q=[];var p=0;
-  SEQ.forEach(function(code){var q=makeQ(code,p);p=q.ans;Q.push(q)});
+  Q=Rods.makeRoundQuestions(SEQ,makeQ,'ans');
   qi=0;busy=false;CR.reset(newRound);renderQ();
 }
 
@@ -251,41 +226,36 @@ function renderQ(){
     h+='<h2>兩堆合起來是多少？把答案拖進框裡。</h2>';
     h+='<div class="calc-row">'+tensOnes(q.a)+'<span class="op">+</span>'+tensOnes(q.b)+'</div>';
     h+='<div class="line"><span class="eq">'+q.a+' + '+q.b+' = </span><div class="zone num" data-drop="1">?</div></div>';
-    h+='<p class="arrow">選答案：</p>';
+    h+=Rods.arrowHTML('選答案：');
     h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+formatNum(v)+'</div>'}).join('')+'</div>';
   }else if(q.t==='B'){
     h+='<h2>算出答案，拖進框裡。</h2>';
     h+='<div class="line"><span class="eq">'+q.a+' + '+q.b+' = </span><div class="zone num" data-drop="1">?</div></div>';
-    h+='<p class="arrow">選答案：</p>';
+    h+=Rods.arrowHTML('選答案：');
     h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+formatNum(v)+'</div>'}).join('')+'</div>';
   }else if(q.t==='C'){
-    h+='<h2>這兩堆合起來，對應哪一個算式？</h2>';
+    h+='<h2>這兩堆合起來，是哪一個算式？</h2>';
     h+='<div class="calc-row">'+tensOnes(q.a)+'<span class="op">+</span>'+tensOnes(q.b)+'</div>';
     h+='<div class="line"><div class="zone" data-drop="1" style="min-width:5em">?</div></div>';
-    h+='<p class="arrow">選算式：</p>';
+    h+=Rods.arrowHTML('選算式：');
     h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'" style="width:auto;padding:0 12px;font-size:1.15rem">'+v+'</div>'}).join('')+'</div>';
   }else{
-    h+='<h2>聽故事，算出一共多少。</h2>';
+    h+='<h2>讀故事，算出一共多少。</h2>';
     h+='<div class="story">'+q.story+'</div>';
     h+='<div class="calc-row">'+tensOnes(q.a)+'<span class="op">+</span>'+tensOnes(q.b)+'</div>';
-    h+='<div class="line"><span class="eq">一共是 </span><div class="zone num" data-drop="1">?</div></div>';
-    h+='<p class="arrow">選答案：</p>';
+    h+='<div class="line"><span class="eq">一共 </span><div class="zone num" data-drop="1">?</div><span class="eq"> '+((q.story.match(/(元|顆|人)(？|\?)/)||[])[1]||'')+'</span></div>';
+    h+=Rods.arrowHTML('選答案：');
     h+='<div class="opts">'+q.opts.map(function(v){return '<div class="card" data-drag="'+v+'">'+formatNum(v)+'</div>'}).join('')+'</div>';
   }
-  h+='<p class="msg" id="msg" aria-live="polite"></p>';
+  h+=Rods.msgHTML();
   $('play').innerHTML=h;
 }
 function renderEnd(){
-  var st=CR.stars(),s='';
-  for(var i=0;i<3;i++)s+=i<st?'★':'☆';
-  $('play').innerHTML='<div class="res"><h2>完成關卡 12！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄍㄨㄢ ㄎㄚˇ ㄕˊ ㄦˋ</span><br><span class="en" style="font-size:.8rem">Level 12 complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>你完成了這一關，真棒！</p><div class="line" style="justify-content:center"><button class="btn main" id="again">再玩一次<br><span class="zy" style="font-size:.75rem;font-weight:500">ㄗㄞˋ ㄨㄢˊ ㄧ ㄘˋ</span><br><span class="en" style="font-size:.72rem;font-weight:500">Play again</span></button><button class="btn" id="back">回去看進位<br><span class="zy" style="font-size:.75rem">ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄐㄧㄣˋ ㄨㄟˋ</span><br><span class="en" style="font-size:.72rem">Back</span></button></div></div>';
+  var st=CR.stars(),s=Rods.starsText(st);
+  $('play').innerHTML='<div class="res"><h2>完成關卡 12！<br><span class="zy" style="font-size:.85rem">ㄨㄢˊ ㄔㄥˊ ㄍㄨㄢ ㄎㄚˇ ㄕˊ ㄦˋ</span><br><span class="en" style="font-size:.8rem">Level 12 complete!</span></h2><div class="stars" aria-label="'+st+' 顆星">'+s+'</div><p>你完成了這一關，真棒！</p><div class="line" style="justify-content:center">'+Rods.endButtons('回去看進位','ㄏㄨㄟˊ ㄑㄩˋ ㄎㄢˋ ㄐㄧㄣˋ ㄨㄟˋ','Back',false,false)+'</div></div>';
 }
-function right(txt){
-  busy=true;
-  say(txt,'ok');
-  CR.delay(function(){qi++;busy=false;renderQ()},1800);
-}
-function wrong(txt,z){Q[qi].miss=1;if(CR.miss(txt,z))busy=true}
+var right=Rods.createRight({setBusy:function(v){busy=v},advance:function(){qi++},next:renderQ,delay:1800});
+var wrong=Rods.createWrong(function(){return Q[qi]},function(v){busy=v});
 function feedback(q){
   var at=Math.floor(q.a/10),ao=q.a%10,bt=Math.floor(q.b/10),bo=q.b%10;
   var os=ao+bo, carryO=(os>=10)?1:0;
@@ -312,23 +282,16 @@ function onDrop(v,z,el){
       right(feedback(q));
     }
   }else{
-    wrong(q.t==='C'?'再看看十位和個位各有幾根，選對的算式。':'再想想看，個位滿十要進 1 個十。',z);
+    wrong(q.t==='C'?'再看看十位和個位各有幾根，選對的算式。':(q.ans>=100?'一步一步：個位滿十，進 1 個十；十位也滿十，再進 1 個百。':'再想想看，個位滿十要進 1 個十。'),z);
   }
 }
 
-CR.draggable({canStart:function(){return !busy},zoneEnabled:function(zone){return !zone.dataset.done},onDrop:onDrop});
+Rods.bindDrag(function(){return busy},onDrop);
 
 /* ---- 事件 ---- */
 var show=CR.bindActivityTabs(function(){return Q.length>0},newRound);
-$('learn').addEventListener('click',function(e){
-  if(e.target.closest('#go')){show(true);return}
-  var row=e.target.closest('.pair-row');if(!row)return;
-  sel=+row.dataset.pair;renderLearn();
-});
-$('play').addEventListener('click',function(e){
-  if(e.target.id==='again')newRound();
-  if(e.target.id==='back')show(false);
-});
+Rods.bindLearnPair(show,function(i){sel=i;renderLearn()});
+Rods.bindPlayStandard(newRound,show);
 renderLearn();
 })();
 </script>
